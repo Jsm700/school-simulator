@@ -151,12 +151,14 @@
   // ---------- 5. Сама ----------
   function genSolo() {
     var t = pick(["frac", "frac", "km", "special"]);
-    if (t === "km") { var e = genKM(); return { eq: kmText(e), kind: "one", root: e.r }; }
+    if (t === "km") { var e = genKM(); return { eq: kmText(e), kind: "one", root: e.r,
+      hints: ["Разкрий скобата: " + num(e.k) + "·x и " + num(e.k) + "·" + pn(-e.m) + ".", "После x вляво, числата вдясно — и не забравяй да смениш знака на това, което пренасяш."] }; }
     if (t === "special") {
       var k = ri(2, 6), m = nz(-6, 6), none = Math.random() < 0.5;
       var n = none ? k * m + nz(-5, 5) : k * m;
       // k(x + m) − kx = n  →  0·x = n − km
-      return { eq: num(k) + "(x" + plus(m) + ") " + M + " " + cx(k) + " = " + num(n), kind: none ? "none" : "all" };
+      return { eq: num(k) + "(x" + plus(m) + ") " + M + " " + cx(k) + " = " + num(n), kind: none ? "none" : "all",
+        hints: ["Разкрий скобата и събери x-овете. Какво става с тях?"] };
     }
     // (x + a)/p + (x − b)/q = c, корен цяло число, c цяло
     var p, q, a, b, r, c, tries = 0;
@@ -166,8 +168,13 @@
     } while (((r + a) % p !== 0 || (r - b) % q !== 0) && tries < 500);
     if ((r + a) % p !== 0 || (r - b) % q !== 0) return genSolo();
     c = (r + a) / p + (r - b) / q;
+    var L = p * q / gcd(p, q), k1 = L / p === 1 ? "" : String(L / p), k2 = L / q === 1 ? "" : String(L / q);
     return { eq: "(x" + plus(a) + ")/" + p + " + (x" + plus(-b) + ")/" + q + " = " + num(c), kind: "one", root: r,
-      hint: "НОК(" + p + "; " + q + ") = " + (p * q / gcd(p, q)) + " — умножи всеки член по него." };
+      hints: ["НОК(" + p + "; " + q + ") = " + L + ". Умножи по " + L + " ВСЕКИ член — и двете дроби вляво, и " + num(c) + " вдясно.",
+        "Дробите се съкращават:\n" + L + "·(x" + plus(a) + ")/" + p + " = " + k1 + "(x" + plus(a) + ")\n" +
+        L + "·(x" + plus(-b) + ")/" + q + " = " + k2 + "(x" + plus(-b) + ")\n" + L + "·" + pn(c) + " = " + num(L * c),
+        "Получаваш:\n" + k1 + "(x" + plus(a) + ") + " + k2 + "(x" + plus(-b) + ") = " + num(L * c) + "\nОттук е като в карта 2."],
+      lcm: L, p: p, q: q, a: a, b: b, c: c };
   }
 
   var MG = { genCase: genCase, genHalf: genHalf, genCatch: genCatch, genCheck: genCheck, genSolo: genSolo,
