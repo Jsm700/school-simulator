@@ -90,7 +90,7 @@ iframe{border:0;width:100%;height:100%;background:var(--bg);display:block}
 <div class="body" id="body"><div class="notes" id="notes"><div class="empty">Вляво избери клас, предмет и урок.</div></div><div id="live"><div class="empty">Тук ще се появи „Опит на живо“.</div></div></div></main>
 <div class="ov" id="ov"><div class="card" id="card"></div></div>
 <script>
-const SUBJ={bulgarian:["📖","Български език и литература","#B9531F"],physics:["⚡","Физика","#2563C9"],biology:["🧬","Биология","#4E8A1E"],chemistry:["⚗️","Химия","#7A3FB8"],geography:["🌍","География","#0E7C86"],history:["🏺","История","#A2452B"],english:["🇬🇧","Английски","#C2364E"],human_nature:["🌱","Човекът и природата","#4E8A1E"],human_society:["🏛️","Човекът и обществото","#A2452B"]};
+const SUBJ={math:["📐","Математика","#D0461F"],bulgarian:["📖","Български език и литература","#B9531F"],physics:["⚡","Физика","#2563C9"],biology:["🧬","Биология","#4E8A1E"],chemistry:["⚗️","Химия","#7A3FB8"],geography:["🌍","География","#0E7C86"],history:["🏺","История","#A2452B"],english:["🇬🇧","Английски","#C2364E"],human_nature:["🌱","Човекът и природата","#4E8A1E"],human_society:["🏛️","Човекът и обществото","#A2452B"]};
 let IDX={},grade=null,group=null,cur=null,ME={loggedIn:false},PASSED=new Set(),afterLogin=null;
 const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||("Грешка "+r.status));return d}
@@ -163,7 +163,7 @@ async function openLesson(key,want){stopExam(true);cur=key;setHash(key,null);
  $("#notes").innerHTML='<h3>Най-важното</h3><ul>'+(L.main_concepts||[]).map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul>'+
   (Object.keys(v).length?'<h3>Речник</h3>'+Object.entries(v).map(([t,d])=>'<div class="term"><b>'+esc(t)+'</b>'+esc(d)+'</div>').join(""):"");
  const meta=(IDX[group].lessons||[]).find(l=>l.kvKey===key)||{};
- const views=[];if(L.hasInteractive)views.push(["opit","🔬 Опит на живо"]);if(meta.hasSong)views.push(["pesen","🎵 Песен"]);views.push(["elena","👩‍🏫 Изпит с Елена"]);
+ const views=[];if(L.hasInteractive)views.push(["opit","🔬 Опит на живо"]);if(meta.hasSong)views.push(["pesen","🎵 Песен"]);if(!L.noElena)views.push(["elena","👩‍🏫 Изпит с Елена"]);
  LV={key,L,meta,views,view:null};
  $("#live").innerHTML='<div class="tabs">'+views.map(v=>'<button data-v="'+v[0]+'">'+v[1]+'</button>').join("")+'<button class="share" id="share">🔗 Копирай линк</button></div><div class="frame"></div>';
  $(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="share"){copyLink(b);return}if(b.dataset.v)show(b.dataset.v)};
