@@ -10,11 +10,15 @@ for c in d['case']:
     e=eqsol(c['text']); a=e.coeff(x,1); b=e.subs(x,0)
     k='one' if a!=0 else ('all' if b==0 else 'none')
     if k!=c['answer']: bad+=1; print('CASE',c)
+for c in d['case']:
+    if c['answer']=='none':
+        e=eqsol(c['text']); const=-e.subs(x,0)  # 0x + (left-right) = 0  ->  0x = -(left-right)
+        if ('0·x = '+str(const).replace('-','\u2212')) not in c['why']: bad+=1; print('CASE why',c,const)
 for h in d['half']:
     e=eqsol(h['eq']); sol=sp.solve(e,x)
     if sol!=[h['root']]: bad+=1; print('HALF root',h)
     s=h['steps']
-    l1 = h['steps'][0]['pre'].split(':',1)[1].strip()+' + ('+str(s[0]['blank'])+')'+s[0]['post']
+    l1 = h['steps'][0]['pre'].strip()+' + ('+str(s[0]['blank'])+')'+s[0]['post']
     if sp.solve(eqsol(l1),x)!=[h['root']]: bad+=1; print('HALF s1',h,l1)
     if s[1]['blank']*h['root']!=int(s[1]['post'].split('=')[1].replace('−','-')): bad+=1; print('HALF s2',h)
 for c in d['catch']:

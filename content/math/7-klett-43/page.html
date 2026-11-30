@@ -14,6 +14,10 @@
 .dots span.cur{background:var(--subj)}.dots span.done{background:var(--ok)}
 .eq{font:800 22px Nunito,sans-serif;background:var(--paper);border-radius:14px;padding:14px;text-align:center;letter-spacing:.3px}
 .ln{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:19px;font-weight:700}
+.lbl{font-size:14px;font-weight:800;color:var(--muted);margin:2px 0 -4px}
+.mline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font:800 22px Nunito,sans-serif;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.mline input{width:78px;min-height:40px;padding:4px 6px;text-align:center;font:800 22px Nunito,sans-serif;background:#fff;border:2px dashed var(--muted);border-radius:10px;color:var(--ink)}
+.mline input.ok{border:2px solid var(--ok);background:var(--okL)}.mline input.bad{border:2px solid var(--bad);background:var(--badL)}
 .ln input{width:96px;text-align:center;min-height:44px;padding:6px}
 .ln input.ok{border-color:var(--ok);background:var(--okL)}.ln input.bad{border-color:var(--bad);background:var(--badL)}
 .small{width:auto!important;min-height:40px;padding:6px 14px;font-size:15px}
@@ -49,10 +53,11 @@ var CARDS=[
  {title:'Кой случай?',n:6,rule:'<b>ax = b</b><br>• a ≠ 0 → <b>един корен</b> <span class="m">x = '+fx('b/a')+'</span><br>• 0·x = число ≠ 0 → <b>няма решение</b><br>• 0·x = 0 → <b>всяко число</b> е решение',run:runCase},
  {title:'Полурешено',n:3,rule:'Попълваш само празното. Ред: разкрий скобата → x вляво, числата вдясно → раздели.<br>Число, което минава от другата страна, <b>сменя знака си</b>.',run:runHalf},
  {title:'Хвани грешката',n:3,rule:'Някой е решил задачата, но в един ред има грешка. Цъкни реда с грешката.',run:runCatch},
- {title:'Провери корена',n:4,rule:'Сложи числото на мястото на x в <b>двете</b> страни. Ако излезе едно и също — коренът е верен.<br>Пример: x = −2 → 3(x − 1) = 3·(−2 − 1) = −9',run:runCheck},
+ {title:'Провери корена',n:4,rule:'Сложи числото на мястото на x в <b>двете</b> страни. Ако излезе едно и също — коренът е верен.<br>Пример: x = −2 → <span class="m">3(x − 1) = 3·(−2 − 1) = −9</span>',run:runCheck},
  {title:'Сама',n:3,rule:'Целият път е твой. Ако x изчезне — помисли кой от трите случая е.',run:runSolo}
 ];
-var ci=0,timerId=null;
+var ci=0,timerId=null,seen={};
+function fresh(fn,keyOf){var t,i=0;do{t=fn();i++;}while(seen[keyOf(t)]&&i<30);seen[keyOf(t)]=1;return t;}
 
 function header(card){
  var top=el('div','top');
@@ -77,7 +82,7 @@ function intro(){
 }
 
 function showCard(){
- app.innerHTML='';var C=CARDS[ci];
+ app.innerHTML='';var C=CARDS[ci];seen={};
  app.appendChild(header(C));
  var h=el('div');h.appendChild(el('div','eyebrow','Карта '+(ci+1)+' от '+CARDS.length));h.appendChild(el('h2',null,C.title));app.appendChild(h);
  app.appendChild(el('div','rule',C.rule));
@@ -98,7 +103,7 @@ function showCard(){
 
 // ---- Карта 1 ----
 function runCase(card,cardIdx,next){
- var t=G.genCase(),first=true;
+ var t=fresh(G.genCase,function(o){return o.text;}),first=true;
  card.appendChild(el('div','eq',mx(t.text)));
  var row=el('div','stack'),box=el('div','fb hidden');
  [['one','Един корен'],['none','Няма решение'],['all','Всяко число е решение']].forEach(function(o){
@@ -112,18 +117,19 @@ function runCase(card,cardIdx,next){
 
 // ---- Карта 2 ----
 function runHalf(card,cardIdx,next){
- var t=G.genHalf(),s=0,allFirst=true;
+ var t=fresh(G.genHalf,function(o){return o.eq;}),s=0,allFirst=true;
  card.appendChild(el('div','eq',mx(t.eq)));
  var holder=el('div','stack');card.appendChild(holder);
  function step(){
   var S=t.steps[s],first=true;
-  var ln=el('div','ln');ln.appendChild(el('span',null,esc(S.pre)));var inp=el('input');inp.type='text';inp.inputMode='text';inp.autocomplete='off';
-  ln.appendChild(inp);ln.appendChild(el('span',null,esc(S.post)));holder.appendChild(ln);
+  holder.appendChild(el('div','lbl','Стъпка '+(s+1)+' · '+esc(S.label)));
+  var ln=el('div','mline');if(S.pre)ln.appendChild(el('span',null,mx(S.pre)));var inp=el('input');inp.type='text';inp.inputMode='text';inp.autocomplete='off';
+  ln.appendChild(inp);if(S.post)ln.appendChild(el('span',null,mx(S.post)));holder.appendChild(ln);
   var row=el('div','row');var chk=el('button','small','Провери');var hb=el('button','small','💡 Подсказка');row.appendChild(chk);row.appendChild(hb);holder.appendChild(row);
   var box=el('div','fb hidden');holder.appendChild(box);
   hb.onclick=function(){fb(box,'neu',mx(S.hint));if(first){first=false;allFirst=false;count(false,cardIdx,'half-hint');}};
   function go(){
-   if(G.same(inp.value,S.blank)){inp.className='ok';inp.disabled=true;row.remove();if(first)count(true,cardIdx,'');
+   if(G.same(inp.value,S.blank)){inp.className='ok';inp.disabled=true;if(S.pre&&s===0)inp.value=(S.blank<0?'\u2212':'+')+Math.abs(S.blank);row.remove();if(first)count(true,cardIdx,'');
     if(box.className.indexOf('neu')<0)box.remove();
     s++;if(s<t.steps.length)step();else{var f=el('div','fb ok','✓ '+mx(t.check));holder.appendChild(f);
      var n=el('button','on','Напред  →');n.style.textAlign='center';n.onclick=function(){next(allFirst);};holder.appendChild(n);}}
@@ -137,7 +143,7 @@ function runHalf(card,cardIdx,next){
 
 // ---- Карта 3 ----
 function runCatch(card,cardIdx,next){
- var t=G.genCatch(),first=true;
+ var t=fresh(G.genCatch,function(o){return o.eq;}),first=true;
  card.appendChild(el('div','eq',mx(t.eq)));
  var row=el('div','stack lines'),box=el('div','fb hidden');
  t.lines.forEach(function(L,i){var b=el('button',null,mx(L));b.onclick=function(){
@@ -152,12 +158,13 @@ function runCatch(card,cardIdx,next){
 
 // ---- Карта 4 ----
 function runCheck(card,cardIdx,next){
- var t=G.genCheck(),first=true;
+ var t=fresh(G.genCheck,function(o){return o.eq;}),first=true;
  card.appendChild(el('div','eq',mx(t.eq)));
  card.appendChild(el('p',null,'Корен ли е <b>x = '+esc(G.num(t.x))+'</b>?'));
- var l1=el('div','ln');l1.appendChild(el('span',null,'Лява страна '+esc(t.lhs)+' ='));var a=el('input');a.type='text';a.autocomplete='off';l1.appendChild(a);
- var l2=el('div','ln');l2.appendChild(el('span',null,'Дясна страна '+esc(t.rhs)+' ='));var b=el('input');b.type='text';b.autocomplete='off';l2.appendChild(b);
- card.appendChild(l1);card.appendChild(l2);
+ card.appendChild(el('div','lbl','Лява страна при x = '+esc(G.num(t.x))));
+ var l1=el('div','mline');l1.appendChild(el('span',null,mx(t.lhs)+' ='));var a=el('input');a.type='text';a.autocomplete='off';l1.appendChild(a);card.appendChild(l1);
+ card.appendChild(el('div','lbl','Дясна страна при x = '+esc(G.num(t.x))));
+ var l2=el('div','mline');l2.appendChild(el('span',null,mx(t.rhs)+' ='));var b=el('input');b.type='text';b.autocomplete='off';l2.appendChild(b);card.appendChild(l2);
  var c1=el('button','small','Провери сметките');card.appendChild(c1);var box=el('div','fb hidden');card.appendChild(box);
  var yn=el('div','row hidden');var y=el('button',null,'Да, корен е'),no=el('button',null,'Не, не е корен');yn.appendChild(y);yn.appendChild(no);card.appendChild(yn);
  c1.onclick=function(){var okA=G.same(a.value,t.left),okB=G.same(b.value,t.right);a.className=okA?'ok':'bad';b.className=okB?'ok':'bad';
@@ -172,11 +179,11 @@ function runCheck(card,cardIdx,next){
 
 // ---- Карта 5 ----
 function runSolo(card,cardIdx,next){
- var t=G.genSolo(),first=true;
+ var t=fresh(G.genSolo,function(o){return o.eq;}),first=true;
  card.appendChild(el('div','eq',mx(t.eq)));
  if(t.hint){var hb=el('button','small','💡 Подсказка');card.appendChild(hb);hb.onclick=function(){hb.remove();card.insertBefore(el('div','fb neu',mx(t.hint)),row);};}
- var row=el('div','ln');row.appendChild(el('span',null,'x ='));var inp=el('input');inp.type='text';inp.autocomplete='off';row.appendChild(inp);
- var go=el('button','small','Провери');row.appendChild(go);card.appendChild(row);
+ var row=el('div','mline');row.appendChild(el('span',null,'x ='));var inp=el('input');inp.type='text';inp.autocomplete='off';row.appendChild(inp);card.appendChild(row);
+ var go=el('button','small','Провери');card.appendChild(go);
  var alt=el('div','row');var bn=el('button','small','Няма решение'),ba=el('button','small','Всяко число');alt.appendChild(bn);alt.appendChild(ba);card.appendChild(alt);
  var box=el('div','fb hidden');card.appendChild(box);
  function done(msg){count(first,cardIdx,'');inp.disabled=go.disabled=bn.disabled=ba.disabled=true;fb(box,'ok','✓ '+msg);

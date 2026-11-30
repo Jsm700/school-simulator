@@ -50,14 +50,26 @@
   // ---------- 1. Кой случай? ----------
   function genCase() {
     var kind = pick(["one", "one", "none", "all"]);
-    var a, b;
-    if (kind === "one") { a = nz(-9, 9); b = a * ri(-6, 6); if (Math.random() < 0.3) b = nz(-12, 12); }
-    else if (kind === "none") { a = 0; b = nz(-15, 15); }
-    else { a = 0; b = 0; }
-    var text = (a === 0 ? "0·x" : cx(a)) + " = " + num(b);
-    var why = kind === "one" ? "a ≠ 0, значи един корен: x = " + frac(b, a)
-      : kind === "none" ? "0 по което и да е число е 0, а не " + num(b) + " — няма решение"
-      : "0 по всяко число е 0 — всяко число е решение";
+    var a, b, text, why, k, m;
+    if (kind === "one") {
+      a = nz(-9, 9); b = a * ri(-6, 6); if (Math.random() < 0.3) b = nz(-12, 12);
+      text = cx(a) + " = " + num(b);
+      why = "a ≠ 0, значи един корен: x = " + frac(b, a);
+    } else {
+      var form = pick(["zero", "same", "bracket"]);
+      k = ri(2, 7); m = nz(-6, 6);
+      b = kind === "none" ? nz(-15, 15) : 0;
+      if (form === "zero") { text = "0\u00b7x = " + num(b); }
+      else if (form === "same") { text = cx(k) + " " + M + " " + cx(k) + " = " + num(b); }
+      else { // k(x + m) = kx + k·m + b
+        text = num(k) + "(x" + plus(m) + ") = " + cx(k) + plus(k * m + b);
+      }
+      var tail = form === "zero" ? "" : "x-овете се унищожават и остава ";
+      why = kind === "none"
+        ? tail + "0\u00b7x = " + num(b) + " — 0 по което и да е число е 0, значи няма решение"
+        : tail + "0\u00b7x = 0 — 0 по всяко число е 0, значи всяко число е решение";
+      if (form === "zero") why = why.charAt(0).toUpperCase() + why.slice(1);
+    }
     return { text: text, answer: kind, why: why };
   }
 
@@ -87,11 +99,11 @@
     return {
       eq: kmText(e),
       steps: [
-        { pre: "Разкрий скобата:  " + cx(e.k), blank: -km, post: plus(e.n) + " = " + cx(e.j) + plus(e.R),
+        { label: "Разкрий скобата", pre: cx(e.k), blank: -km, post: plus(e.n) + " = " + cx(e.j) + plus(e.R),
           hint: num(e.k) + " · " + pn(-e.m) + " = " + num(-km) },
-        { pre: "x вляво, числата вдясно:  (", blank: coef, post: ")x = " + num(rhs),
+        { label: "x вляво, числата вдясно", pre: "(", blank: coef, post: ")x = " + num(rhs),
           hint: num(e.k) + " " + M + " " + e.j + " = " + num(coef) },
-        { pre: "Реши:  x = ", blank: e.r, post: "",
+        { label: "Раздели", pre: "x = ", blank: e.r, post: "",
           hint: "x = " + num(rhs) + "/" + pn(coef) + " = " + num(e.r) },
       ],
       root: e.r,
