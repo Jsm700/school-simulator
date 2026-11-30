@@ -57,6 +57,8 @@ var CARDS=[
  {title:'Сама',n:3,rule:'Целият път е твой. Ако x изчезне — помисли кой от трите случая е.',run:runSolo}
 ];
 var ci=0,timerId=null,seen={};
+function resetScore(){score.right=0;score.total=0;post({type:'score',right:0,total:0});}
+window.addEventListener('message',function(e){var m=e.data||{};if(m.type==='reset'){score.right=0;score.total=0;}});
 function fresh(fn,keyOf){var t,i=0;do{t=fn();i++;}while(seen[keyOf(t)]&&i<30);seen[keyOf(t)]=1;return t;}
 
 function header(card){
@@ -76,7 +78,7 @@ function intro(){
  h.appendChild(el('p','lead','5 карти по около 10 минути. Една задача наведнъж. Числата са нови всеки път.'));app.appendChild(h);
  var c=el('div','card');
  c.appendChild(el('div','rule','Ред на действията: (1) махни знаменателите  (2) разкрий скобите  (3) x вляво, числата вдясно  (4) раздели  (5) провери корена'));
- var b=el('button','on','Започни  →');b.style.textAlign='center';b.onclick=function(){ci=0;showCard();};c.appendChild(b);
+ var b=el('button','on','Започни  →');b.style.textAlign='center';b.onclick=function(){ci=0;resetScore();showCard();};c.appendChild(b);
  var p=el('button','small noprint','🖨 Лист за печат (с отговори на отделна страница)');p.onclick=printSheet;c.appendChild(p);
  app.appendChild(c);
 }
@@ -96,7 +98,7 @@ function showCard(){
    var r=el('button','small','↻ Още една серия от същата карта');r.onclick=function(){showCard();};card.appendChild(r);}
   else{clearInterval(timerId);post({type:'done',right:score.right,total:score.total});
    card.appendChild(el('div','pts','Общо от първия път: '+score.right+' от '+score.total));
-   var a=el('button','on','↻ Нова серия от началото');a.style.textAlign='center';a.onclick=function(){ci=0;showCard();};card.appendChild(a);}
+   var a=el('button','on','↻ Нова серия от началото');a.style.textAlign='center';a.onclick=function(){ci=0;resetScore();showCard();};card.appendChild(a);}
  }
  task();window.scrollTo(0,0);
 }
@@ -108,7 +110,7 @@ function runCase(card,cardIdx,next){
  var row=el('div','stack'),box=el('div','fb hidden');
  [['one','Един корен'],['none','Няма решение'],['all','Всяко число е решение']].forEach(function(o){
   var b=el('button',null,o[1]);b.onclick=function(){
-   if(o[0]===t.answer){b.className='ok';count(first,cardIdx,'');fb(box,'ok','✓ '+mx(t.why));Array.prototype.forEach.call(row.children,function(x){x.disabled=true;});
+   if(o[0]===t.answer){b.className='ok';if(first)count(true,cardIdx,'');fb(box,'ok','✓ '+mx(t.why));Array.prototype.forEach.call(row.children,function(x){x.disabled=true;});
     var n=el('button','on','Напред  →');n.style.textAlign='center';n.onclick=function(){next(first);};card.appendChild(n);}
    else{if(first){count(false,cardIdx,'case:'+t.text);first=false;}b.className='bad';b.disabled=true;fb(box,'bad','Не точно. Виж рамката отгоре: какво е числото пред x?');}
   };row.appendChild(b);});
@@ -147,7 +149,7 @@ function runCatch(card,cardIdx,next){
  card.appendChild(el('div','eq',mx(t.eq)));
  var row=el('div','stack lines'),box=el('div','fb hidden');
  t.lines.forEach(function(L,i){var b=el('button',null,mx(L));b.onclick=function(){
-  if(i+1===t.wrong){b.className='ok';count(first,cardIdx,'');Array.prototype.forEach.call(row.children,function(x){x.disabled=true;});
+  if(i+1===t.wrong){b.className='ok';if(first)count(true,cardIdx,'');Array.prototype.forEach.call(row.children,function(x){x.disabled=true;});
    fb(box,'ok','✓ Хвана я! '+mx(t.why)+'<br>Верният корен е x = '+esc(G.num(t.root))+'.');
    var n=el('button','on','Напред  →');n.style.textAlign='center';n.onclick=function(){next(first);};card.appendChild(n);}
   else{if(first){count(false,cardIdx,'catch');first=false;}b.disabled=true;b.className='no';
@@ -170,7 +172,7 @@ function runCheck(card,cardIdx,next){
  c1.onclick=function(){var okA=G.same(a.value,t.left),okB=G.same(b.value,t.right);a.className=okA?'ok':'bad';b.className=okB?'ok':'bad';
   if(okA&&okB){a.disabled=b.disabled=true;c1.remove();fb(box,'neu','Лявата е '+esc(G.num(t.left))+', дясната е '+esc(G.num(t.right))+'. Е?');yn.className='row';}
   else{if(first){first=false;count(false,cardIdx,'check-calc');}fb(box,'bad','Някоя сметка не е вярна. Замени x с ('+esc(G.num(t.x))+') — със скобите — и смятай бавно.');}};
- function ans(v,btn){if(v===t.ok){btn.className='ok';y.disabled=no.disabled=true;count(first,cardIdx,'');
+ function ans(v,btn){if(v===t.ok){btn.className='ok';y.disabled=no.disabled=true;if(first)count(true,cardIdx,'');
    fb(box,'ok',t.ok?'✓ Точно — двете страни са равни, значи x = '+esc(G.num(t.x))+' е корен.':'✓ Точно — страните са различни, значи не е корен.');
    var n=el('button','on','Напред  →');n.style.textAlign='center';n.onclick=function(){next(first);};card.appendChild(n);}
   else{btn.className='bad';btn.disabled=true;if(first){first=false;count(false,cardIdx,'check-yn');}fb(box,'bad','Сравни двете числа отново.');}}
@@ -188,7 +190,7 @@ function runSolo(card,cardIdx,next){
  var go=el('button','small','Провери');card.appendChild(go);
  var alt=el('div','row');var bn=el('button','small','Няма решение'),ba=el('button','small','Всяко число');alt.appendChild(bn);alt.appendChild(ba);card.appendChild(alt);
  var box=el('div','fb hidden');card.appendChild(box);
- function done(msg){count(first,cardIdx,'');inp.disabled=go.disabled=bn.disabled=ba.disabled=true;fb(box,'ok','✓ '+msg);
+ function done(msg){if(first)count(true,cardIdx,'');inp.disabled=go.disabled=bn.disabled=ba.disabled=true;fb(box,'ok','✓ '+msg);
   var n=el('button','on','Напред  →');n.style.textAlign='center';n.onclick=function(){next(first);};card.appendChild(n);}
  function miss(msg){if(first){first=false;count(false,cardIdx,'solo:'+t.eq);}fb(box,'bad',msg);}
  function tryNum(){if(t.kind==='one'&&G.same(inp.value,t.root)){inp.className='ok';done('Вярно! Провери го сама: сложи x = '+esc(G.num(t.root))+' в двете страни.');}

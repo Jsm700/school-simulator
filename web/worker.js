@@ -31,7 +31,7 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0}
 .top{padding:18px 28px;border-bottom:1px solid var(--line);background:var(--card);display:flex;align-items:center;gap:16px}
 .top .eb{font-size:12px;font-weight:900;letter-spacing:1px;color:var(--subj)}
 .top h1{margin:2px 0 0;font:700 22px Unbounded,sans-serif}
-.score{margin-left:auto;background:var(--okBg);color:var(--ok);font-weight:900;border-radius:999px;padding:8px 16px;display:none}
+.score{margin-left:auto;background:var(--okBg);color:var(--ok);font-weight:900;border-radius:999px;padding:8px 16px;display:none;cursor:pointer}.score:hover{filter:brightness(.95)}.score .x{margin-left:10px;opacity:.55;font-weight:700}
 .body{flex:1;display:grid;grid-template-columns:minmax(300px,380px) 1fr;min-height:0}
 .notes{overflow:auto;padding:22px 24px;border-right:1px solid var(--line)}
 .notes h3{font:700 14px Unbounded,sans-serif;margin:18px 0 10px;color:var(--subj)}
@@ -176,7 +176,8 @@ function show(v){if(!LV)return;if(LV.view==="elena"&&v!=="elena")stopExam(false)
 function rerenderLive(){if(LV&&LV.view==="elena")examTab()}
 async function copyLink(b){const u=location.href;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){}
  if(!ok)prompt("Копирай линка:",u);else{const t=b.textContent;b.textContent="✓ Копирано";setTimeout(()=>b.textContent=t,1500)}}
-window.addEventListener("message",e=>{const m=e.data||{};if(m.type==="score"||m.type==="done"){const el=$("#score");el.style.display="block";el.textContent=(m.type==="done"?"✓ ":"")+m.right+" / "+m.total}});
+window.addEventListener("message",e=>{const m=e.data||{};if(m.type==="score"||m.type==="done"){const el=$("#score");if(!m.total){el.style.display="none";return}el.style.display="block";el.title="Нулирай резултата";el.innerHTML=(m.type==="done"?"✓ ":"")+m.right+" / "+m.total+'<span class="x">✕</span>'}});
+$("#score").onclick=()=>{$("#score").style.display="none";const f=document.querySelector(".frame iframe");try{f&&f.contentWindow.postMessage({type:"reset"},"*")}catch(e){}};
 
 /* ---------- изпит с Елена ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
