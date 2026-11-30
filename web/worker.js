@@ -36,6 +36,7 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0}
 .notes{overflow:auto;padding:22px 24px;border-right:1px solid var(--line)}
 .notes h3{font:700 14px Unbounded,sans-serif;margin:18px 0 10px;color:var(--subj)}
 .notes ul{margin:0;padding-left:18px}.notes li{margin:0 0 10px;line-height:1.45}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;margin:0 3px;font-size:.92em}.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 4px}.m{white-space:nowrap}
 .term{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .term b{display:block;margin-bottom:2px}
 iframe{border:0;width:100%;height:100%;background:var(--bg);display:block}
@@ -92,7 +93,7 @@ iframe{border:0;width:100%;height:100%;background:var(--bg);display:block}
 <script>
 const SUBJ={math:["📐","Математика","#D0461F"],bulgarian:["📖","Български език и литература","#B9531F"],physics:["⚡","Физика","#2563C9"],biology:["🧬","Биология","#4E8A1E"],chemistry:["⚗️","Химия","#7A3FB8"],geography:["🌍","География","#0E7C86"],history:["🏺","История","#A2452B"],english:["🇬🇧","Английски","#C2364E"],human_nature:["🌱","Човекът и природата","#4E8A1E"],human_society:["🏛️","Човекът и обществото","#A2452B"]};
 let IDX={},grade=null,group=null,cur=null,ME={loggedIn:false},PASSED=new Set(),afterLogin=null;
-const $=s=>document.querySelector(s);const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $=s=>document.querySelector(s);const FRX=/([(][^()]*[)]|[−-]?[0-9a-zA-Z]+)[/]([(][^()]*[)]|[0-9a-zA-Z]+)/g;const unp=t=>t[0]==="("&&t[t.length-1]===")"?t.slice(1,-1):t;const fx=h=>h.replace(FRX,(m,a,b)=>'<span class="fr"><span>'+unp(a)+'</span><span>'+unp(b)+'</span></span>');const mtxt=c=>String(c).split("$").map((x,i)=>i%2?'<span class="m">'+fx(esc(x))+'</span>':esc(x)).join("");const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 async function api(path,body){const r=await fetch(path,body===undefined?{}:{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}if(!r.ok)throw new Error(d.error||("Грешка "+r.status));return d}
 function subjOf(k){const r=k.split("_").slice(1).join("_");return Object.keys(SUBJ).find(s=>r.startsWith(s+"_"))||r}
 function setColor(k){document.documentElement.style.setProperty("--subj",(SUBJ[subjOf(k)]||[0,0,"#2563C9"])[2])}
@@ -160,7 +161,7 @@ async function openLesson(key,want){stopExam(true);cur=key;setHash(key,null);
  const L=await (await fetch("/api/lesson/"+encodeURIComponent(key))).json();if(cur!==key)return;
  const s=SUBJ[subjOf(group)]||["📘",""];$("#eb").textContent=s[0]+" "+(s[1]||"").toUpperCase();$("#title").textContent=L.title;
  const v=L.vocabulary||{};
- $("#notes").innerHTML='<h3>Най-важното</h3><ul>'+(L.main_concepts||[]).map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul>'+
+ $("#notes").innerHTML='<h3>Най-важното</h3><ul>'+(L.main_concepts||[]).map(c=>'<li>'+mtxt(c)+'</li>').join("")+'</ul>'+
   (Object.keys(v).length?'<h3>Речник</h3>'+Object.entries(v).map(([t,d])=>'<div class="term"><b>'+esc(t)+'</b>'+esc(d)+'</div>').join(""):"");
  const meta=(IDX[group].lessons||[]).find(l=>l.kvKey===key)||{};
  const views=[];if(L.hasInteractive)views.push(["opit","🔬 Опит на живо"]);if(meta.hasSong)views.push(["pesen","🎵 Песен"]);if(!L.noElena)views.push(["elena","👩‍🏫 Изпит с Елена"]);

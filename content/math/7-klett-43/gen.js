@@ -92,7 +92,7 @@
         { pre: "x вляво, числата вдясно:  (", blank: coef, post: ")x = " + num(rhs),
           hint: num(e.k) + " " + M + " " + e.j + " = " + num(coef) },
         { pre: "Реши:  x = ", blank: e.r, post: "",
-          hint: num(rhs) + " : " + pn(coef) + " = " + num(e.r) },
+          hint: "x = " + num(rhs) + "/" + pn(coef) + " = " + num(e.r) },
       ],
       root: e.r,
       check: "Проверка при x = " + num(e.r) + ":  лява " + num(kmLeft(e, e.r)) + ",  дясна " + num(kmRight(e, e.r)),
