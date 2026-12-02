@@ -50,12 +50,13 @@ function fx(h){return h.replace(FRX,function(m,a,b){return '<span class="fr"><sp
 function mx(s){return String(s).split('\n').map(function(l,i){var h=fx(esc(l));return i?'<span class="m">'+h+'</span>':h;}).join('<br>');}
 
 var CARDS=[
- {title:'Кой случай?',n:6,rule:'<b>ax = b</b><br>• a ≠ 0 → <b>един корен</b> <span class="m">x = '+fx('b/a')+'</span><br>• 0·x = число ≠ 0 → <b>няма решение</b><br>• 0·x = 0 → <b>всяко число</b> е решение',run:runCase},
- {title:'Полурешено',n:3,rule:'Попълваш само празното. Ред: разкрий скобата → x вляво, числата вдясно → раздели.<br>Число, което минава от другата страна, <b>сменя знака си</b>.',run:runHalf},
- {title:'Хвани грешката',n:3,rule:'Някой е решил задачата, но в един ред има грешка. Цъкни реда с грешката.',run:runCatch},
- {title:'Провери корена',n:4,rule:'Сложи числото на мястото на x в <b>двете</b> страни. Ако излезе едно и също — коренът е верен.<br>Пример: x = −2 → <span class="m">3(x − 1) = 3·(−2 − 1) = −9</span>',run:runCheck},
- {title:'Сама',n:3,rule:'Целият път е твой. Ако x изчезне — помисли кой от трите случая е.',run:runSolo}
+ {title:'Кой случай?',n:6,rule2:'Първо <b>разкрий скобите</b> (формулите!). Често x² се унищожава. После виж какво остава: <b>ax = b</b> → един корен, <b>0·x = число ≠ 0</b> → няма решение, <b>0·x = 0</b> → всяко число.',rule:'<b>ax = b</b><br>• a ≠ 0 → <b>един корен</b> <span class="m">x = '+fx('b/a')+'</span><br>• 0·x = число ≠ 0 → <b>няма решение</b><br>• 0·x = 0 → <b>всяко число</b> е решение',run:runCase},
+ {title:'Полурешено',n:3,rule2:'Уравнение с дроби. Ред: НОК → допълнителни множители (и за числото вдясно!) → разкрий скобите → x вляво → раздели.<br>Минусът пред дроб сменя знака на <b>всичко</b> в числителя.',rule:'Попълваш само празното. Ред: разкрий скобата → x вляво, числата вдясно → раздели.<br>Число, което минава от другата страна, <b>сменя знака си</b>.',run:runHalf},
+ {title:'Хвани грешката',n:3,rule2:'Решение с дроби в 4 реда. В един има грешка — множител, знак, пренасяне или деление. Проверявай ред по ред отгоре.',rule:'Някой е решил задачата, но в един ред има грешка. Цъкни реда с грешката.',run:runCatch},
+ {title:'Провери корена',n:4,rule2:'Сложи числото на мястото на x в двете страни. Внимавай: <span class="m">(x − 4)² при x = −1 е (−1 − 4)² = (−5)² = 25</span>.',rule:'Сложи числото на мястото на x в <b>двете</b> страни. Ако излезе едно и също — коренът е верен.<br>Пример: x = −2 → <span class="m">3(x − 1) = 3·(−2 − 1) = −9</span>',run:runCheck},
+ {title:'Сама',n:3,rule2:'Като в учебника: дроби или квадрати. Ако x² се унищожи и x изчезне — кой от трите случая е?',rule:'Целият път е твой. Ако x изчезне — помисли кой от трите случая е.',run:runSolo}
 ];
+var LV=1;function GEN(n){return G[n+(LV===2?'2':'')];}
 var ci=0,timerId=null,seen={};
 function resetScore(){score.right=0;score.total=0;post({type:'score',right:0,total:0});}
 window.addEventListener('message',function(e){var m=e.data||{};if(m.type==='reset'){score.right=0;score.total=0;}});
@@ -78,16 +79,18 @@ function intro(){
  h.appendChild(el('p','lead','5 карти по около 10 минути. Една задача наведнъж. Числата са нови всеки път.'));app.appendChild(h);
  var c=el('div','card');
  c.appendChild(el('div','rule','Ред на действията: (1) махни знаменателите  (2) разкрий скобите  (3) x вляво, числата вдясно  (4) раздели  (5) провери корена'));
- var b=el('button','on','Започни  →');b.style.textAlign='center';b.onclick=function(){ci=0;resetScore();showCard();};c.appendChild(b);
- var p=el('button','small noprint','🖨 Лист за печат (с отговори на отделна страница)');p.onclick=printSheet;c.appendChild(p);
+ [[1,'Ниво 1 — загрявка','прости уравнения, основните ходове'],[2,'Ниво 2 — като в учебника','дроби, квадрати, минус пред скоба']].forEach(function(o){
+  var b=el('button','on','<b>'+o[1]+'  →</b><br><span style="font-weight:600;font-size:14px;opacity:.85">'+o[2]+'</span>');b.style.textAlign='center';
+  b.onclick=function(){LV=o[0];ci=0;resetScore();showCard();};c.appendChild(b);});
+ var row=el('div','row');[1,2].forEach(function(l){var p=el('button','small noprint','🖨 Лист за печат — ниво '+l);p.onclick=function(){LV=l;printSheet();};row.appendChild(p);});c.appendChild(row);
  app.appendChild(c);
 }
 
 function showCard(){
  app.innerHTML='';var C=CARDS[ci];seen={};
  app.appendChild(header(C));
- var h=el('div');h.appendChild(el('div','eyebrow','Карта '+(ci+1)+' от '+CARDS.length));h.appendChild(el('h2',null,C.title));app.appendChild(h);
- app.appendChild(el('div','rule',C.rule));
+ var h=el('div');h.appendChild(el('div','eyebrow','Карта '+(ci+1)+' от '+CARDS.length+' · Ниво '+LV));h.appendChild(el('h2',null,C.title));app.appendChild(h);
+ app.appendChild(el('div','rule',LV===2&&C.rule2?C.rule2:C.rule));
  var card=el('div','card');app.appendChild(card);
  var k=0,cardRight=0,cardTotal=0;
  function next(okFirst){cardTotal++;if(okFirst)cardRight++;k++;if(k<C.n)task();else finish();}
@@ -98,14 +101,16 @@ function showCard(){
    var r=el('button','small','↻ Още една серия от същата карта');r.onclick=function(){showCard();};card.appendChild(r);}
   else{clearInterval(timerId);post({type:'done',right:score.right,total:score.total});
    card.appendChild(el('div','pts','Общо от първия път: '+score.right+' от '+score.total));
-   var a=el('button','on','↻ Нова серия от началото');a.style.textAlign='center';a.onclick=function(){ci=0;resetScore();showCard();};card.appendChild(a);}
+   var a=el('button','on','↻ Нова серия от началото');a.style.textAlign='center';a.onclick=function(){ci=0;resetScore();showCard();};card.appendChild(a);
+   if(LV===1){var u=el('button','on','⬆ Към Ниво 2 — като в учебника');u.style.textAlign='center';u.onclick=function(){LV=2;ci=0;resetScore();showCard();};card.appendChild(u);}
+   var m=el('button','small','← Избор на ниво');m.onclick=function(){clearInterval(timerId);intro();};card.appendChild(m);}
  }
  task();window.scrollTo(0,0);
 }
 
 // ---- Карта 1 ----
 function runCase(card,cardIdx,next){
- var t=fresh(G.genCase,function(o){return o.text;}),first=true;
+ var t=fresh(GEN("genCase"),function(o){return o.text;}),first=true;
  card.appendChild(el('div','eq',mx(t.text)));
  var row=el('div','stack'),box=el('div','fb hidden');
  [['one','Един корен'],['none','Няма решение'],['all','Всяко число е решение']].forEach(function(o){
@@ -119,7 +124,7 @@ function runCase(card,cardIdx,next){
 
 // ---- Карта 2 ----
 function runHalf(card,cardIdx,next){
- var t=fresh(G.genHalf,function(o){return o.eq;}),s=0,allFirst=true;
+ var t=fresh(GEN("genHalf"),function(o){return o.eq;}),s=0,allFirst=true;
  card.appendChild(el('div','eq',mx(t.eq)));
  var holder=el('div','stack');card.appendChild(holder);
  function step(){
@@ -131,7 +136,7 @@ function runHalf(card,cardIdx,next){
   var box=el('div','fb hidden');holder.appendChild(box);
   hb.onclick=function(){fb(box,'neu',mx(S.hint));if(first){first=false;allFirst=false;count(false,cardIdx,'half-hint');}};
   function go(){
-   if(G.same(inp.value,S.blank)){inp.className='ok';inp.disabled=true;if(S.pre&&s===0)inp.value=(S.blank<0?'\u2212':'+')+Math.abs(S.blank);row.remove();if(first)count(true,cardIdx,'');
+   if(G.same(inp.value,S.blank)){inp.className='ok';inp.disabled=true;if(S.signed)inp.value=(S.blank<0?'\u2212':'+')+Math.abs(S.blank);row.remove();if(first)count(true,cardIdx,'');
     if(box.className.indexOf('neu')<0)box.remove();
     s++;if(s<t.steps.length)step();else{var f=el('div','fb ok','✓ '+mx(t.check));holder.appendChild(f);
      var n=el('button','on','Напред  →');n.style.textAlign='center';n.onclick=function(){next(allFirst);};holder.appendChild(n);}}
@@ -145,7 +150,7 @@ function runHalf(card,cardIdx,next){
 
 // ---- Карта 3 ----
 function runCatch(card,cardIdx,next){
- var t=fresh(G.genCatch,function(o){return o.eq;}),first=true;
+ var t=fresh(GEN("genCatch"),function(o){return o.eq;}),first=true;
  card.appendChild(el('div','eq',mx(t.eq)));
  var row=el('div','stack lines'),box=el('div','fb hidden');
  t.lines.forEach(function(L,i){var b=el('button',null,mx(L));b.onclick=function(){
@@ -160,7 +165,7 @@ function runCatch(card,cardIdx,next){
 
 // ---- Карта 4 ----
 function runCheck(card,cardIdx,next){
- var t=fresh(G.genCheck,function(o){return o.eq;}),first=true;
+ var t=fresh(GEN("genCheck"),function(o){return o.eq;}),first=true;
  card.appendChild(el('div','eq',mx(t.eq)));
  card.appendChild(el('p',null,'Корен ли е <b>x = '+esc(G.num(t.x))+'</b>?'));
  card.appendChild(el('div','lbl','Лява страна при x = '+esc(G.num(t.x))));
@@ -181,7 +186,7 @@ function runCheck(card,cardIdx,next){
 
 // ---- Карта 5 ----
 function runSolo(card,cardIdx,next){
- var t=fresh(G.genSolo,function(o){return o.eq;}),first=true;
+ var t=fresh(GEN("genSolo"),function(o){return o.eq;}),first=true;
  card.appendChild(el('div','eq',mx(t.eq)));
  var hs=t.hints||[],hi=0,hb=null,hbox=null;
  if(hs.length){hbox=el('div','stack');card.appendChild(hbox);hb=el('button','small','💡 Подсказка ('+1+' от '+hs.length+')');card.appendChild(hb);
@@ -203,11 +208,11 @@ function runSolo(card,cardIdx,next){
 // ---- Лист за печат ----
 function printSheet(){
  var tasks=[],keys=[],i,t;
- for(i=0;i<4;i++){t=G.genCase();tasks.push(t.text+'   →   един корен / няма решение / всяко число');keys.push(t.text+' → '+({one:'един корен',none:'няма решение',all:'всяко число'})[t.answer]);}
- for(i=0;i<3;i++){t=G.genCheck();tasks.push('Корен ли е x = '+G.num(t.x)+' на  '+t.eq+' ?   лява: _____   дясна: _____');keys.push(t.eq+', x = '+G.num(t.x)+': лява '+G.num(t.left)+', дясна '+G.num(t.right)+' → '+(t.ok?'да':'не'));}
- for(i=0;i<5;i++){t=G.genSolo();tasks.push(t.eq);keys.push(t.eq+' → '+(t.kind==='one'?'x = '+G.num(t.root):t.kind==='none'?'няма решение':'всяко число'));}
+ for(i=0;i<4;i++){t=GEN("genCase")();tasks.push(t.text+'   →   един корен / няма решение / всяко число');keys.push(t.text+' → '+({one:'един корен',none:'няма решение',all:'всяко число'})[t.answer]);}
+ for(i=0;i<3;i++){t=GEN("genCheck")();tasks.push('Корен ли е x = '+G.num(t.x)+' на  '+t.eq+' ?   лява: _____   дясна: _____');keys.push(t.eq+', x = '+G.num(t.x)+': лява '+G.num(t.left)+', дясна '+G.num(t.right)+' → '+(t.ok?'да':'не'));}
+ for(i=0;i<5;i++){t=GEN("genSolo")();tasks.push(t.eq);keys.push(t.eq+' → '+(t.kind==='one'?'x = '+G.num(t.root):t.kind==='none'?'няма решение':'всяко число'));}
  var css='.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;margin:0 3px;font-size:.9em}.fr>span:first-child{border-bottom:1.5px solid #000;padding:0 4px}body{font:16px/1.5 Arial,sans-serif;margin:30px}h1{font-size:20px}li{margin:0 0 34px}.k li{margin:0 0 8px}.pb{page-break-before:always}';
- var h='<html><head><meta charset="utf-8"><title>Урок 43 — лист</title><style>'+css+'</style></head><body><h1>Уравнението ax + b = 0 — лист за упражнение</h1><ol>'+tasks.map(function(s){return '<li>'+mx(s)+'</li>';}).join('')+'</ol>'+
+ var h='<html><head><meta charset="utf-8"><title>Урок 43 — лист</title><style>'+css+'</style></head><body><h1>Уравнението ax + b = 0 — лист за упражнение (ниво '+LV+')</h1><ol>'+tasks.map(function(s){return '<li>'+mx(s)+'</li>';}).join('')+'</ol>'+
   '<div class="pb k"><h1>Отговори (за родителя)</h1><ol>'+keys.map(function(s){return '<li>'+mx(s)+'</li>';}).join('')+'</ol></div></body></html>';
  var w=window.open('','_blank');if(!w){alert('Разреши изскачащи прозорци, за да отпечаташ листа.');return;}
  w.document.write(h);w.document.close();w.focus();setTimeout(function(){w.print();},300);
