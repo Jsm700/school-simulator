@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Опит на живо</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Unbounded:wght@600;700&display=swap">
+/*STYLE*/
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.timer{font:700 14px Unbounded,sans-serif;color:var(--muted);white-space:nowrap}.timer.over{color:var(--accent)}
+.dots{display:flex;gap:6px}.dots span{width:26px;height:8px;border-radius:4px;background:var(--line)}
+.dots span.cur{background:var(--subj)}.dots span.done{background:var(--ok)}
+.cnt{font-size:14px;color:var(--muted);font-weight:800}
+.lbl{font-size:14px;font-weight:800;color:var(--muted);margin:2px 0 -4px}
+.mline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font:800 26px Nunito,sans-serif;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 12px;font-variant-numeric:tabular-nums}
+.mline input,.cell input{font:800 26px Nunito,sans-serif;text-align:center;background:#fff;border:2px dashed var(--muted);border-radius:10px;color:var(--ink);padding:2px 4px}
+.mline input{width:130px;min-height:46px}
+input.ok{border:2px solid var(--ok)!important;background:var(--okL)!important}input.bad{border:2px solid var(--bad)!important;background:var(--badL)!important}
+.colwrap{display:flex;justify-content:center;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 8px;overflow-x:auto}
+table.col{border-collapse:collapse;font:800 26px Nunito,sans-serif;font-variant-numeric:tabular-nums}
+table.col th{font:800 11px Nunito,sans-serif;color:var(--muted);padding:0 2px 4px;text-align:center;line-height:1.1}
+table.col td{width:46px;height:44px;text-align:center;padding:0}
+table.col td.sign{width:26px;color:var(--muted)}
+table.col tr.br td{height:22px;font-size:15px;color:var(--accent);font-weight:800}
+table.col tr.res td{border-top:3px solid var(--ink)}
+table.col td.dot{position:relative}table.col td.dot:after{content:"•";position:absolute;top:-6px;right:8px;color:var(--accent);font-size:18px}
+table.col td.cur{background:#FFF3C4;border-radius:8px}
+.cell input{width:40px;height:42px;padding:0}
+.pts{font:700 15px Unbounded,sans-serif;color:var(--ok)}
+@media print{.noprint{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>/*GEN*/</script>
+<script>
+(function(){
+"use strict";
+var G=window.MG4,app=document.getElementById('app');
+document.documentElement.style.setProperty('--subj','#D0461F');
+var score={right:0,total:0},LV=1,ci=0,timerId=null,seen={};
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function post(m){try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(m));}catch(e){}try{window.parent&&window.parent!==window&&window.parent.postMessage(m,'*');}catch(e){}}
+function count(ok,card,detail){score.total++;if(ok)score.right++;else post({type:'mistake',exercise:card,detail:detail||''});post({type:'score',right:score.right,total:score.total});}
+function resetScore(){score.right=0;score.total=0;post({type:'score',right:0,total:0});}
+window.addEventListener('message',function(e){var m=e.data||{};if(m.type==='reset'){score.right=0;score.total=0;}});
+function fb(box,cls,html){box.className='fb '+cls;box.innerHTML=html;}
+function fresh(fn,key){var t,i=0;do{t=fn(LV);i++;}while(seen[key(t)]&&i<30);seen[key(t)]=1;return t;}
+function nextBtn(card,go){var n=el('button','on','Напред  →');n.style.textAlign='center';n.onclick=go;card.appendChild(n);n.focus();}
+function inp(w){var i=el('input');i.type='text';i.inputMode='numeric';i.autocomplete='off';if(w)i.style.width=w;return i;}
+var F=G.fmt;
+
+var CARDS=[
+ {title:'Разряди',n:6,rule:'1 десетица = 10 единици, 1 стотица = 10 десетици, 1 хиляда = 10 стотици…<br>Когато „взимаме 1“ от по-горния разряд, при съседа стават <b>10 повече</b>.',run:runPlace},
+ {title:'Изваждане в колонка',n:3,rule:'Започни от <b>единиците</b>. Ако горната цифра е по-малка — взимаш 1 от съседа вляво (там става с 1 по-малко), а тук стават 10 повече.',run:runColumn},
+ {title:'Скрити цифри',n:3,rule:'Някои цифри са скрити. Тръгни от единиците и намери всяка. Помни заемите!',run:runHidden},
+ {title:'Намери неизвестното',n:4,rule:'<b>Умаляемо − умалител = разлика.</b><br>Неизвестно умаляемо = разлика + умалител · Неизвестен умалител = умаляемо − разлика · Неизвестно събираемо = сбор − другото събираемо',run:runUnknown},
+ {title:'Провери със събиране',n:4,rule:'Разлика + умалител = умаляемо. Ако се получи друго число — изваждането е грешно.',run:runCheck}
+];
+
+function header(){var top=el('div','top');var d=el('div','dots');CARDS.forEach(function(_,i){d.appendChild(el('span',i<ci?'done':i===ci?'cur':''));});
+ var t=el('div','timer','⏱ 10:00');top.appendChild(d);top.appendChild(t);startTimer(t);return top;}
+function startTimer(t){clearInterval(timerId);var end=Date.now()+600000;timerId=setInterval(function(){var s=Math.round((end-Date.now())/1000);
+ if(s<=0){clearInterval(timerId);t.className='timer over';t.textContent='⏱ Почивка 5 мин!';return;}t.textContent='⏱ '+Math.floor(s/60)+':'+('0'+s%60).slice(-2);},1000);}
+
+function intro(){
+ app.innerHTML='';clearInterval(timerId);
+ var h=el('div');h.appendChild(el('div','eyebrow','🔢 Опит на живо · Уроци 49–58'));h.appendChild(el('h1',null,'Изваждане на многоцифрени числа'));
+ h.appendChild(el('p','lead','5 карти по около 10 минути. Една задача наведнъж. Числата са нови всеки път.'));app.appendChild(h);
+ var c=el('div','card');
+ c.appendChild(el('div','rule','Числата се записват едно под друго: единици под единици, десетици под десетици… Започваш винаги от единиците.'));
+ [[1,'Ниво 1 — с едно преминаване','уроци 49–52'],[2,'Ниво 2 — с повече преминавания','уроци 53–58, и с нули в умаляемото']].forEach(function(o){
+  var b=el('button','on','<b>'+o[1]+'  →</b><br><span style="font-weight:600;font-size:14px;opacity:.85">'+o[2]+'</span>');b.style.textAlign='center';
+  b.onclick=function(){LV=o[0];ci=0;resetScore();showCard();};c.appendChild(b);});
+ var row=el('div','row');[1,2].forEach(function(l){var p=el('button','small noprint','🖨 Лист за печат — ниво '+l);p.onclick=function(){LV=l;printSheet();};row.appendChild(p);});c.appendChild(row);
+ app.appendChild(c);
+}
+
+function showCard(){
+ app.innerHTML='';var C=CARDS[ci];seen={};
+ app.appendChild(header());
+ var h=el('div');h.appendChild(el('div','eyebrow','Карта '+(ci+1)+' от '+CARDS.length+' · Ниво '+LV));h.appendChild(el('h2',null,C.title));app.appendChild(h);
+ app.appendChild(el('div','rule',C.rule));
+ var card=el('div','card');app.appendChild(card);var k=0,R=0,T=0;
+ function next(okFirst){T++;if(okFirst)R++;k++;if(k<C.n)task();else finish();}
+ function task(){card.innerHTML='';card.appendChild(el('div','cnt','Задача '+(k+1)+' от '+C.n));C.run(card,ci,next);}
+ function finish(){card.innerHTML='';
+  card.appendChild(el('div','done-banner','✓ Карта „'+esc(C.title)+'“ е готова! От първия път: '+R+' от '+T));
+  if(ci<CARDS.length-1){var b=el('button','on','Следваща карта  →');b.style.textAlign='center';b.onclick=function(){ci++;showCard();};card.appendChild(b);
+   var r=el('button','small','↻ Още една серия от същата карта');r.onclick=function(){showCard();};card.appendChild(r);}
+  else{clearInterval(timerId);post({type:'done',right:score.right,total:score.total});
+   card.appendChild(el('div','pts','Общо от първия път: '+score.right+' от '+score.total));
+   var a=el('button','on','↻ Нова серия от началото');a.style.textAlign='center';a.onclick=function(){ci=0;resetScore();showCard();};card.appendChild(a);
+   if(LV===1){var u=el('button','on','⬆ Към Ниво 2');u.style.textAlign='center';u.onclick=function(){LV=2;ci=0;resetScore();showCard();};card.appendChild(u);}
+   var m=el('button','small','← Избор на ниво');m.onclick=intro;card.appendChild(m);}
+ }
+ task();window.scrollTo(0,0);
+}
+
+// ---- 1. Разряди ----
+function runPlace(card,ci_,next){
+ var t=fresh(G.genPlace,function(o){return o.text;}),first=true;
+ var parts=t.text.split('☐'),ln=el('div','mline');ln.appendChild(el('span',null,esc(parts[0])));var i=inp('90px');ln.appendChild(i);ln.appendChild(el('span',null,esc(parts[1])));card.appendChild(ln);
+ var go=el('button','small','Провери');card.appendChild(go);var box=el('div','fb hidden');card.appendChild(box);
+ function chk(){if(G.parse(i.value)===t.ans){i.className='ok';i.disabled=true;go.remove();if(first)count(true,ci_,'');fb(box,'ok','✓ '+esc(t.why));nextBtn(card,function(){next(first);});}
+  else{i.className='bad';if(first){first=false;count(false,ci_,'place:'+t.text);}fb(box,'bad','Не е това. Помни: 1 от по-горния разряд = 10 от по-долния.');}}
+ go.onclick=chk;i.onkeydown=function(e){if(e.key==='Enter')chk();};i.focus();
+}
+
+// таблица за колонка: rows = [{sign, digits:[...], cls}] ; връща {table, cells}
+function colTable(L,names){var tb=el('table','col'),hr=el('tr');hr.appendChild(el('th'));for(var c=0;c<L;c++)hr.appendChild(el('th',null,names[L-1-c].replace('-','-<br>')));tb.appendChild(hr);return tb;}
+function digitRow(tb,sign,num,L,cls){var tr=el('tr',cls||''),s=String(num),pad=L-s.length;tr.appendChild(el('td','sign',sign));var tds=[];
+ for(var c=0;c<L;c++){var d=c<pad?'':s.charAt(c-pad);var td=el('td',null,d);tr.appendChild(td);tds.push(td);}tb.appendChild(tr);return tds;}
+
+// ---- 2. Изваждане в колонка ----
+function runColumn(card,ci_,next){
+ var t=fresh(G.genColumn,function(o){return o.text;}),L=t.cols.length,allFirst=true;
+ card.appendChild(el('div','mline',esc(t.text)+' = ?'));
+ var wrap=el('div','colwrap'),tb=colTable(L,G.RANKS_FULL);
+ var brRow=el('tr','br');brRow.appendChild(el('td','sign'));var brT=[];for(var c=0;c<L;c++){var td=el('td');brRow.appendChild(td);brT.push(td);}tb.appendChild(brRow);
+ var topT=digitRow(tb,'',t.a,L),botT=digitRow(tb,'−',t.b,L);
+ var rr=el('tr','res');rr.appendChild(el('td','sign'));var resI=[],rl=String(t.r).length;
+ for(var c2=0;c2<L;c2++){var td2=el('td','cell');if(c2>=L-rl){var ii=inp();td2.appendChild(ii);resI.push(ii);}else resI.push(null);rr.appendChild(td2);}
+ tb.appendChild(rr);wrap.appendChild(tb);card.appendChild(wrap);
+ var row=el('div','row');var go=el('button','small','Провери цифрата'),hb=el('button','small','💡 Подсказка');row.appendChild(go);row.appendChild(hb);card.appendChild(row);
+ var box=el('div','fb hidden');card.appendChild(box);
+ var i=0; // колона отдясно (0 = единици)
+ function idx(i){return L-1-i;}
+ function focus(){[].forEach.call(tb.querySelectorAll('td.cur'),function(x){x.classList.remove('cur');});var k=idx(i);topT[k].classList.add('cur');botT[k].classList.add('cur');resI[k]&&resI[k].focus();}
+ var colFirst=true;
+ function chk(){var k=idx(i),c=t.cols[i],v=G.parse(resI[k].value);
+  if(v===c.res){resI[k].className='ok';resI[k].disabled=true;
+   if(c.borrowOut){brT[k].textContent=(c.top===0&&c.borrowIn)?'9':String(c.top-c.borrowIn+10);if(k>0){var nx=t.cols[i+1];brT[k-1].textContent=nx.top===0?'9':String(nx.top-1);topT[k-1].classList.add('dot');}}
+   if(!colFirst)allFirst=false;colFirst=true;box.className='fb hidden';
+   i++;while(i<L&&!resI[idx(i)])i++;
+   if(i>=L){row.remove();[].forEach.call(tb.querySelectorAll('td.cur'),function(x){x.classList.remove('cur');});count(allFirst,ci_,'');
+    fb(box,'ok','✓ '+esc(t.text)+' = '+esc(F(t.r))+'<br>Проверка: '+esc(F(t.r))+' + '+esc(F(t.b))+' = '+esc(F(t.a))+' ✓');nextBtn(card,function(){next(allFirst);});}
+   else focus();}
+  else{resI[k].className='bad';if(colFirst){colFirst=false;}fb(box,'bad','Не е това. Натисни 💡, ако искаш подсказка за тази колона.');}}
+ hb.onclick=function(){colFirst=false;fb(box,'neu','<b>'+esc(t.cols[i].full)+':</b> '+esc(t.cols[i].hint));};
+ go.onclick=chk;resI.forEach(function(x){if(x)x.onkeydown=function(e){if(e.key==='Enter')chk();};});
+ focus();
+}
+
+// ---- 3. Скрити цифри ----
+function runHidden(card,ci_,next){
+ var t=fresh(G.genHidden,function(o){return o.a+'-'+o.b;}),L=t.L,first=true;
+ var wrap=el('div','colwrap'),tb=colTable(L,G.RANKS_FULL),inputs=[];
+ function row(sign,D,num,name,cls){var tr=el('tr',cls||''),pad=L-String(num).length;tr.appendChild(el('td','sign',sign));
+  for(var c=0;c<L;c++){var td=el('td',c<pad?'':'cell');var h=t.hide.filter(function(x){return x.col===c&&x.row===name;})[0];
+   if(c<pad){}else if(h){var ii=inp();ii.dataset.v=D[c];td.appendChild(ii);inputs.push(ii);}else td.textContent=D[c];tr.appendChild(td);}tb.appendChild(tr);}
+ row('',t.A,t.a,'a');row('−',t.B,t.b,'b');row('',t.R,t.r,'r','res');
+ wrap.appendChild(tb);card.appendChild(wrap);
+ var go=el('button','small','Провери');card.appendChild(go);var hb=el('button','small','💡 Подсказка');card.appendChild(hb);var box=el('div','fb hidden');card.appendChild(box);
+ hb.onclick=function(){fb(box,'neu','Тръгни от единиците. Във всяка колона: горе − долу = резултат (ако горе е по-малко — взимаш 1 от съседа). Скрита горна цифра = резултат + долна (+1, ако е дала заем).');};
+ function chk(){var all=true;inputs.forEach(function(x){if(x.disabled)return;var ok=G.parse(x.value)===+x.dataset.v;x.className=ok?'ok':'bad';if(ok)x.disabled=true;else all=false;});
+  if(all){go.remove();hb.remove();if(first)count(true,ci_,'');fb(box,'ok','✓ Всички скрити цифри са намерени: '+esc(F(t.a))+' − '+esc(F(t.b))+' = '+esc(F(t.r)));nextBtn(card,function(){next(first);});}
+  else{if(first){first=false;count(false,ci_,'hidden');}fb(box,'bad','Червените не са верни — опитай пак. Зелените вече са заключени.');}}
+ go.onclick=chk;inputs.forEach(function(x){x.onkeydown=function(e){if(e.key==='Enter')chk();};});inputs[inputs.length-1].focus();
+}
+
+// ---- 4. Неизвестно ----
+function runUnknown(card,ci_,next){
+ var t=fresh(G.genUnknown,function(o){return o.text;}),first=true,hi=0;
+ var parts=t.text.split('☐'),ln=el('div','mline');ln.appendChild(el('span',null,esc(parts[0])));var i=inp();ln.appendChild(i);ln.appendChild(el('span',null,esc(parts[1])));card.appendChild(ln);
+ var row=el('div','row'),go=el('button','small','Провери'),hb=el('button','small','💡 Подсказка (1 от 2)');row.appendChild(go);row.appendChild(hb);card.appendChild(row);
+ var hbox=el('div','stack');card.appendChild(hbox);var box=el('div','fb hidden');card.appendChild(box);
+ var hints=[t.rule,'Пресметни: '+t.calc.split(' = ').slice(0,-1).join(' = ')+' = ?'];
+ hb.onclick=function(){hbox.appendChild(el('div','fb neu',esc(hints[hi])));hi++;if(hi>=hints.length)hb.remove();else hb.textContent='💡 Още подсказка (2 от 2)';};
+ function chk(){if(G.parse(i.value)===t.ans){i.className='ok';i.disabled=true;row.remove();if(first)count(true,ci_,'');fb(box,'ok','✓ '+esc(t.calc)+'. Провери: сложи го на мястото на ☐ — равенството е вярно.');nextBtn(card,function(){next(first);});}
+  else{i.className='bad';if(first){first=false;count(false,ci_,'unknown:'+t.text);}fb(box,'bad','Не е това. Сложи числото си на мястото на ☐ и провери. 💡 помага.');}}
+ go.onclick=chk;i.onkeydown=function(e){if(e.key==='Enter')chk();};i.focus();
+}
+
+// ---- 5. Провери със събиране ----
+function runCheck(card,ci_,next){
+ var t=fresh(G.genCheck,function(o){return o.a+'-'+o.b;}),first=true,L=String(t.a).length;
+ card.appendChild(el('p',null,'Някой е пресметнал така. <b>Вярно ли е?</b>'));
+ var wrap=el('div','colwrap'),tb=colTable(L,G.RANKS_FULL);digitRow(tb,'',t.a,L);digitRow(tb,'−',t.b,L);digitRow(tb,'',t.shown,L,'res');wrap.appendChild(tb);card.appendChild(wrap);
+ card.appendChild(el('div','lbl','Провери: разликата + умалителя'));
+ var ln=el('div','mline');ln.appendChild(el('span',null,esc(F(t.shown))+' + '+esc(F(t.b))+' ='));var s=inp();ln.appendChild(s);card.appendChild(ln);
+ var c1=el('button','small','Провери сбора');card.appendChild(c1);var box=el('div','fb hidden');card.appendChild(box);
+ var yn=el('div','row hidden'),y=el('button',null,'Вярно е'),no=el('button',null,'Има грешка');yn.appendChild(y);yn.appendChild(no);card.appendChild(yn);
+ c1.onclick=function(){if(G.parse(s.value)===t.sum){s.className='ok';s.disabled=true;c1.remove();fb(box,'neu','Сборът е '+esc(F(t.sum))+', а умаляемото е '+esc(F(t.a))+'. Е?');yn.className='row';}
+  else{s.className='bad';if(first){first=false;count(false,ci_,'check-sum');}fb(box,'bad','Сборът не е верен — събери пак, от единиците.');}};
+ function ans(v,b){if(v===t.ok){b.className='ok';y.disabled=no.disabled=true;if(first)count(true,ci_,'');
+   fb(box,'ok','✓ '+esc(t.why)+(t.ok?'':'<br>Вярно е: '+esc(F(t.a))+' − '+esc(F(t.b))+' = '+esc(F(t.r))+'.'));nextBtn(card,function(){next(first);});}
+  else{b.className='bad';b.disabled=true;if(first){first=false;count(false,ci_,'check-yn');}fb(box,'bad','Сравни сбора с умаляемото още веднъж.');}}
+ y.onclick=function(){ans(true,y);};no.onclick=function(){ans(false,no);};s.onkeydown=function(e){if(e.key==='Enter')c1.onclick();};
+}
+
+// ---- Лист за печат ----
+function printSheet(){
+ var cols=[],keys=[],i,t;
+ for(i=0;i<8;i++){t=G.genColumn(LV);cols.push(t);keys.push(F(t.a)+' − '+F(t.b)+' = '+F(t.r));}
+ var un=[];for(i=0;i<4;i++){t=G.genUnknown(LV);un.push(t.text.replace('☐','____'));keys.push(t.text+'   ☐ = '+F(t.ans));}
+ var css='body{font:18px/1.4 Arial,sans-serif;margin:28px}h1{font-size:20px}.g{display:grid;grid-template-columns:repeat(4,1fr);gap:26px 18px;margin:16px 0 30px}'+
+  'table{border-collapse:collapse;font:20px monospace;margin-left:auto;margin-right:auto}td{padding:2px 3px;text-align:right}tr.l td{border-top:2px solid #000;height:34px}.u li{margin:0 0 30px}.pb{page-break-before:always}.k li{margin:0 0 6px}';
+ var cell=function(t){var w=String(t.a).length;var pad=function(n){var s=String(n);return '&nbsp;'.repeat(w-s.length)+s;};
+  return '<table><tr><td></td><td>'+pad(t.a)+'</td></tr><tr><td>−</td><td>'+pad(t.b)+'</td></tr><tr class="l"><td></td><td></td></tr></table>';};
+ var h='<html><head><meta charset="utf-8"><title>Изваждане — лист</title><style>'+css+'</style></head><body><h1>Изваждане на многоцифрени числа — лист (ниво '+LV+')</h1>'+
+  '<p>Пресметни в колонка и направи проверка със събиране.</p><div class="g">'+cols.map(cell).join('')+'</div><p><b>Намери неизвестното число.</b></p><ol class="u">'+
+  un.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol><div class="pb k"><h1>Отговори (за родителя)</h1><ol>'+keys.map(function(s){return '<li>'+esc(s)+'</li>';}).join('')+'</ol></div></body></html>';
+ var w=window.open('','_blank');if(!w){var m=document.querySelector('.card');if(m)m.appendChild(el('div','fb bad','Браузърът спря новия прозорец. Разреши изскачащи прозорци за сайта.'));return;}
+ w.document.write(h);w.document.close();w.focus();setTimeout(function(){w.print();},300);
+}
+
+intro();
+})();
+</script>
+</body>
+</html>
