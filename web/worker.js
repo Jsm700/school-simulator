@@ -1,6 +1,7 @@
 // uchko-web — десктоп версия на Учко (v1: уроци + „Опит на живо“ + „Песен“ + вход + изпит с Елена)
 // Уроците, опитите и песните са публични (за да могат да се пращат линкове).
 // Всичко, което струва пари (Елена, гласът) или пипа данни на дете (точки, прогрес), е само след вход.
+// След вход: избор на дете (учи, вижда „🏆 Награди“) или „👪 Родител“ (точки, заявки, глоби на всички деца).
 const PAGE = `<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Учко</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -83,12 +84,31 @@ iframe{border:0;width:100%;height:100%;background:var(--bg);display:block}
 .kid{border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px;cursor:pointer;text-align:center;font-weight:800;font-size:17px}
 .kid:hover{border-color:var(--primary)}.kid span{display:block;font-size:30px}.kid small{display:block;color:var(--muted);font-size:13px}
 .link{background:none;border:0;color:var(--muted);font-weight:700;cursor:pointer;text-decoration:underline;padding:0}
+.pts{margin:0 20px 12px;border:2px solid var(--line);background:#FFF8E1;border-radius:14px;padding:8px 12px;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer;color:var(--ink);text-align:left}
+.pts:hover{border-color:var(--energy)}
+.dash{flex:1;overflow:auto;padding:24px 28px;min-height:0}
+.dcard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px 22px;margin:0 auto 18px;max-width:860px}
+.dh{display:flex;gap:12px;align-items:center;margin-bottom:12px}.dh .ki{font-size:36px}.dh h2{margin:0;font:700 20px Unbounded,sans-serif}
+.dcard h3{font:700 14px Unbounded,sans-serif;margin:18px 0 8px;color:var(--primaryDark)}
+.mut{color:var(--muted);font-size:14px;margin:4px 0}
+.lvl{margin:6px 0 12px}.lvt{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px}.lvt span{color:var(--muted);font-weight:700}
+.bar{height:12px;background:var(--bg);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--energy),var(--accent));border-radius:999px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:14px;padding:12px}.stat b{display:block;font:700 20px Unbounded,sans-serif}.stat span{font-size:13px;color:var(--muted);font-weight:700}
+.rq,.lg,.it{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.rq>span,.lg .tt,.it b{flex:1}.rq small,.it small{color:var(--muted);font-weight:700}
+.lg .d{color:var(--muted);font-weight:700;min-width:48px;font-size:13px}.lg .pos{color:var(--ok)}.lg .neg{color:#B42318}
+.btn.sm{padding:7px 14px;font-size:14px;border-radius:12px}
+.concept{max-width:860px;margin:0 auto 18px;background:#EEF4FF;border:1px solid #C9DAF8;border-radius:20px;padding:16px 22px}.concept ul{margin:8px 0 0;padding-left:20px}.concept li{margin:0 0 6px;line-height:1.45}
+.warn{background:var(--halfBg);color:var(--half);border-radius:12px;padding:10px 12px;font-weight:700;margin-top:10px}
+.rowl{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
 @media (max-width:900px){body{grid-template-columns:1fr;overflow:auto;height:auto}.body{grid-template-columns:1fr}aside{max-height:none}.msg{max-width:90%}}
 </style></head><body>
 <aside><div class="brand"><b>Учко</b><span>десктоп · проба</span><button class="who" id="who">🔑 Вход</button></div>
+<button class="pts" id="pts" style="display:none"></button>
 <div class="grades" id="grades"></div><div class="subjects" id="subjects"></div><div class="lessons" id="lessons"></div></aside>
 <main><div class="top"><div><div class="eb" id="eb">ИЗБЕРИ УРОК</div><h1 id="title">Учко на голям екран</h1></div><div class="score" id="score"></div></div>
-<div class="body" id="body"><div class="notes" id="notes"><div class="empty">Вляво избери клас, предмет и урок.</div></div><div id="live"><div class="empty">Тук ще се появи „Опит на живо“.</div></div></div></main>
+<div class="body" id="body"><div class="notes" id="notes"><div class="empty">Вляво избери клас, предмет и урок.</div></div><div id="live"><div class="empty">Тук ще се появи „Опит на живо“.</div></div></div><div class="dash" id="dash" style="display:none"></div></main>
 <div class="ov" id="ov"><div class="card" id="card"></div></div>
 <script>
 const SUBJ={math:["📐","Математика","#D0461F"],bulgarian:["📖","Български език и литература","#B9531F"],physics:["⚡","Физика","#2563C9"],biology:["🧬","Биология","#4E8A1E"],chemistry:["⚗️","Химия","#7A3FB8"],geography:["🌍","География","#0E7C86"],history:["🏺","История","#A2452B"],english:["🇬🇧","Английски","#C2364E"],human_nature:["🌱","Човекът и природата","#4E8A1E"],human_society:["🏛️","Човекът и обществото","#A2452B"]};
@@ -100,7 +120,7 @@ function setColor(k){document.documentElement.style.setProperty("--subj",(SUBJ[s
 
 /* ---------- вход ---------- */
 function kidIcon(c){return c.gender==="female"?"👧":"👦"}
-function renderWho(){const b=$("#who");if(ME.child){b.textContent=kidIcon(ME.child)+" "+ME.child.name;b.classList.add("in")}else{b.textContent="🔑 Вход";b.classList.remove("in")}}
+function renderWho(){const b=$("#who");if(ME.child){b.textContent=kidIcon(ME.child)+" "+ME.child.name;b.classList.add("in")}else if(ME.parent){b.textContent="👪 Родител";b.classList.add("in")}else{b.textContent="🔑 Вход";b.classList.remove("in")}loadPts()}
 async function loadMe(){try{ME=await api("/api/me")}catch(e){ME={loggedIn:false}}renderWho();await loadPassed()}
 async function loadPassed(){PASSED=new Set();if(ME.child){try{(await api("/api/progress")).completed.forEach(k=>PASSED.add(k))}catch(e){}}markPassed()}
 function markPassed(){document.querySelectorAll(".les").forEach(d=>d.classList.toggle("passed",PASSED.has(d.dataset.key)))}
@@ -116,17 +136,79 @@ function showLogin(msg){$("#card").innerHTML='<h2>Вход в Учко</h2><p>'+
  $("#lgo").onclick=go;$("#lp").onkeydown=e=>{if(e.key==="Enter")go()};$("#lc").onkeydown=e=>{if(e.key==="Enter")$("#lp").focus()}}
 function showKids(note){const ks=ME.children||[];
  $("#card").innerHTML='<h2>Кой ще учи?</h2>'+(note?'<p>'+esc(note)+'</p>':'<p>Избери детето. Точките и минатите уроци се записват на него, както в приложението.</p>')+
- '<div class="kids">'+ks.map(c=>'<div class="kid" data-id="'+esc(c.id)+'"><span>'+kidIcon(c)+'</span>'+esc(c.name)+'<small>'+esc(c.grade)+'. клас</small></div>').join("")+'</div>'+
+ '<div class="kids">'+ks.map(c=>'<div class="kid" data-id="'+esc(c.id)+'"><span>'+kidIcon(c)+'</span>'+esc(c.name)+'<small>'+esc(c.grade)+'. клас</small></div>').join("")+'<div class="kid" data-id="__parent"><span>👪</span>Родител<small>точки и награди на децата</small></div></div>'+
  '<div class="err" id="ke"></div><div class="row" style="justify-content:space-between"><button class="link" id="lo">Изход</button><button class="btn ghost" id="kx">Затвори</button></div>';
  $("#ov").classList.add("show");$("#kx").onclick=closeOv;
- $("#lo").onclick=async()=>{try{await api("/api/logout",{})}catch(e){}ME={loggedIn:false};renderWho();stopExam(true);PASSED=new Set();markPassed();closeOv();rerenderLive()};
+ $("#lo").onclick=async()=>{try{await api("/api/logout",{})}catch(e){}ME={loggedIn:false};renderWho();stopExam(true);PASSED=new Set();markPassed();closeOv();hideDash();rerenderLive()};
  $(".kids").onclick=async e=>{const k=e.target.closest(".kid");if(!k)return;
+  if(k.dataset.id==="__parent"){try{ME=await api("/api/parent-mode",{});stopExam(true);PASSED=new Set();markPassed();renderWho();closeOv();parentDash()}catch(x){$("#ke").textContent=x.message}return}
   try{const prev=ME.child&&ME.child.id;ME=await api("/api/child",{childId:k.dataset.id});renderWho();closeOv();
    if(prev&&prev!==ME.child.id)stopExam(true);await loadPassed();
    if(!cur&&ME.child.grade&&Object.keys(IDX).some(x=>x.startsWith(ME.child.grade+"_")))pickGrade(String(ME.child.grade));
    const f=afterLogin;afterLogin=null;if(f)f();else rerenderLive()}catch(e){$("#ke").textContent=e.message}}}
 $("#who").onclick=()=>{if(ME.loggedIn)showKids();else showLogin()};
 $("#ov").onclick=e=>{if(e.target.id==="ov")closeOv()};
+
+/* ---------- точки: дете и родител ---------- */
+const RQ={pending:"⏳ чака родител",delivered:"✅ дадено",cancelled:"↩️ отказано"};
+const CONCEPT='<div class="concept"><b>Как работят точките</b><ul>'+
+ '<li>Точки се печелят за овладени теми в изпита. Урокът се брои за минат, когато всички теми са овладени. Серия от дни, връщане в същия ден и случаен джакпот носят бонус.</li>'+
+ '<li>Опитът (всички спечелени точки) никога не намалява, затова нивото не пада.</li>'+
+ '<li>500 точки = 1 жетон. Обменя ги самото дете.</li>'+
+ '<li>С жетоните детето поисква награда от магазина на семейството. Наградата става чак когато родителят натисне „Дадено“; при „Откажи“ жетоните се връщат.</li>'+
+ '<li>Просрочено домашно без нито един опит за проверка = глоба 20 точки (до 60 на седмица). Родителят може да я опрости.</li></ul></div>';
+let PTSGEN=0;
+function hideDash(){$("#dash").style.display="none";$("#body").style.display=""}
+function openDash(eb,title,html){stopExam(false);$("#body").style.display="none";const d=$("#dash");d.style.display="block";d.innerHTML=html;d.onclick=null;
+ $("#eb").textContent=eb;$("#title").textContent=title;$("#score").style.display="none";
+ document.querySelectorAll(".les.on").forEach(x=>x.classList.remove("on"));cur=null;try{history.replaceState(null,"",location.pathname)}catch(e){}}
+function fmtD(d){const m=String(d||"").match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})/);return m?m[3]+"."+m[2]:String(d||"")}
+function lvl(l){l=l||{};const pct=Math.round((l.progress||0)*100);
+ return '<div class="lvl"><div class="lvt"><b>Ниво '+(l.level||1)+' · '+esc(l.name||"Новак")+'</b><span>'+(l.to?"още "+l.remaining+" т. до „"+esc(l.next_name)+"“":"най-високото ниво")+'</span></div><div class="bar"><i style="width:'+pct+'%"></i></div></div>'}
+function stats(a){return '<div class="stats">'+a.map(x=>'<div class="stat"><b>'+esc(x[1])+'</b><span>'+esc(x[0])+'</span></div>').join("")+'</div>'}
+function logList(log){if(!log||!log.length)return '<p class="mut">Още няма записи.</p>';
+ return log.map(e=>'<div class="lg"><span class="d">'+esc(fmtD(e.date))+'</span><span class="tt">'+esc(e.lesson_title||e.lesson_key||"")+'</span><b class="'+(e.points<0?"neg":"pos")+'">'+(e.points>0?"+":"")+e.points+'</b></div>').join("")}
+function penList(ps,cid){ps=(ps||[]).filter(p=>p.amount>0);if(!ps.length)return '<p class="mut">Няма глоби.</p>';
+ return ps.map(p=>'<div class="rq"><span>'+esc(p.subject||"Домашно")+' <small>· срок '+esc(p.due_date||"")+' · −'+p.amount+' т.</small></span>'+
+  (p.forgiven?'<small>опростена</small>':cid?'<button class="btn sm ghost" data-act="forgive" data-c="'+esc(cid)+'" data-id="'+esc(p.id)+'">Опрости</button>':'')+'</div>').join("")}
+function goalLine(g){return g?'<div class="rq"><span>🎯 Касичка: '+esc(g.title)+' <small>· '+g.saved+' / '+g.cost+' 🪙'+(g.status==="claimed"?" · чака родител":"")+'</small></span></div>':""}
+async function loadPts(){const b=$("#pts");if(!ME.child){b.style.display="none";return}const g=++PTSGEN;
+ try{const d=await api("/api/wallet",{});if(g!==PTSGEN||!ME.child)return;const w=d.wallet;
+  b.innerHTML="⭐ Ниво "+w.level.level+" · "+w.wallet+" т. · 🪙 "+w.tokens+' <span style="float:right">🏆 Награди</span>';b.style.display="block"}catch(e){b.style.display="none"}}
+$("#pts").onclick=()=>kidDash();
+async function kidDash(){if(!ME.child)return;const me=ME.child;openDash("🏆 НАГРАДИ",kidIcon(me)+" "+me.name,'<div class="empty">Зареждам…</div>');
+ let d;try{d=await api("/api/wallet",{})}catch(e){$("#dash").innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
+ if(ME.child!==me)return;const w=d.wallet,rw=d.rewards,pr=w.token_price||500;loadPts();
+ $("#dash").innerHTML=
+  '<section class="dcard">'+lvl(w.level)+stats([["точки",w.wallet],["🪙 жетона",w.tokens],["опит (всичко спечелено)",w.xp]])+
+  '<div class="rowl"><button class="btn" data-x="exch"'+(w.can_exchange>0?"":" disabled")+'>Обмени '+pr+' точки → 1 🪙</button>'+
+  (w.can_exchange>0?"":'<span class="mut">Още '+(pr-w.wallet%pr)+' точки до следващия жетон</span>')+'</div>'+
+  (w.at_risk||[]).map(a=>'<div class="warn">⚠️ Домашно по '+esc(a.subject||"предмет")+' е със срок '+esc(a.when)+'. Без опит за проверка ще има глоба '+a.amount+' т.</div>').join("")+'</section>'+
+  '<section class="dcard"><h3>🎁 Магазин</h3>'+((rw.rewards||[]).map(r=>'<div class="it"><b>'+esc(r.title)+'</b><small>'+r.cost+' 🪙</small><button class="btn sm" data-rw="'+esc(r.id)+'"'+(rw.tokens>=r.cost?"":" disabled")+'>Поискай</button></div>').join("")||'<p class="mut">Родителят още не е сложил награди.</p>')+
+  goalLine(w.goal)+
+  '<h3>Моите заявки</h3>'+((rw.requests||[]).slice(0,8).map(r=>'<div class="rq"><span>'+esc(r.title)+' <small>· '+r.cost+' 🪙</small></span><small>'+(RQ[r.status]||esc(r.status))+'</small></div>').join("")||'<p class="mut">Още няма заявки.</p>')+
+  '<h3>Глоби</h3>'+penList(w.penalties)+
+  '<h3>Последни точки</h3>'+logList(d.log)+'</section>';
+ $("#dash").onclick=async e=>{const b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.x==="exch"){if(!confirm("Да обменя ли "+pr+" точки за 1 жетон?"))return}
+  else if(b.dataset.rw){const r=(rw.rewards||[]).find(x=>x.id===b.dataset.rw);if(!r||!confirm("Да поискам ли „"+r.title+"“ за "+r.cost+" 🪙? Жетоните се връщат, ако родителят откаже."))return}
+  else return;
+  b.disabled=true;try{if(b.dataset.x==="exch")await api("/api/exchange",{});else await api("/api/reward",{rewardId:b.dataset.rw});kidDash()}catch(x){alert(x.message);b.disabled=false}}}
+function pCard(c){const w=c.wallet||{};const pend=(c.requests||[]).filter(r=>r.status==="pending");
+ return '<section class="dcard"><div class="dh"><span class="ki">'+kidIcon(c)+'</span><div><h2>'+esc(c.name)+'</h2><span class="mut">'+esc(c.grade)+'. клас</span></div></div>'+lvl(w.level)+
+  stats([["точки в портфейла",w.wallet||0],["🪙 жетона",w.tokens||0],["минати урока",c.passed||0],["минути днес",Math.round(c.minutes||0)+" / "+(c.goal||120)]])+
+  '<h3>Чака одобрение</h3>'+(pend.length?pend.map(r=>'<div class="rq"><span>'+esc(r.title)+' <small>· '+r.cost+' 🪙</small></span><button class="btn sm go" data-act="deliver" data-c="'+esc(c.id)+'" data-id="'+esc(r.id)+'">Дадено</button><button class="btn sm ghost" data-act="cancel" data-c="'+esc(c.id)+'" data-id="'+esc(r.id)+'">Откажи</button></div>').join(""):'<p class="mut">Няма заявки.</p>')+
+  goalLine(w.goal)+
+  '<h3>Глоби</h3>'+penList(w.penalties,c.id)+
+  '<h3>Последни точки</h3>'+logList(c.log)+'</section>'}
+async function parentDash(){openDash("👪 РОДИТЕЛ","Родителски изглед",'<div class="empty">Зареждам…</div>');
+ let d;try{d=await api("/api/parent/overview",{})}catch(e){$("#dash").innerHTML='<div class="empty">'+esc(e.message)+'</div>';return}
+ if(!ME.parent)return;const ks=d.children||[];const shop=(ks[0]&&ks[0].rewards)||[];
+ $("#dash").innerHTML=CONCEPT+(ks.length?ks.map(pCard).join(""):'<section class="dcard"><p class="mut">В семейството още няма деца.</p></section>')+
+  (shop.length?'<section class="dcard"><h3>🎁 Магазинът на семейството</h3>'+shop.map(r=>'<div class="it"><b>'+esc(r.title)+'</b><small>'+r.cost+' 🪙</small></div>').join("")+'</section>':"");
+ $("#dash").onclick=async e=>{const b=e.target.closest("[data-act]");if(!b||b.disabled)return;
+  const q={deliver:"Наградата е дадена?",cancel:"Да откажа ли заявката? Жетоните се връщат на детето.",forgive:"Да опростя ли глобата? Точките се връщат."}[b.dataset.act];if(q&&!confirm(q))return;
+  b.disabled=true;try{await api("/api/parent/act",{childId:b.dataset.c,act:b.dataset.act,id:b.dataset.id});parentDash()}catch(x){alert(x.message);b.disabled=false}}}
 
 /* ---------- навигация ---------- */
 async function init(){IDX=await (await fetch("/api/index")).json();
@@ -136,7 +218,7 @@ async function init(){IDX=await (await fetch("/api/index")).json();
  await loadMe();
  let saved=null;try{saved=localStorage.getItem("uchko_grade")}catch(e){}
  if(ME.child&&gs.includes(String(ME.child.grade)))saved=String(ME.child.grade);
- if(!route())pickGrade(gs.includes(saved)?saved:gs[0]);}
+ if(!route()){pickGrade(gs.includes(saved)?saved:gs[0]);if(ME.parent)parentDash()}}
 function parseHash(){const h=decodeURIComponent(location.hash.slice(1));if(!h)return null;const i=h.lastIndexOf("/");return i>0?{key:h.slice(0,i),view:h.slice(i+1)}:{key:h,view:null}}
 function route(){const r=parseHash();if(!r)return false;const gk=Object.keys(IDX).find(k=>(IDX[k].lessons||[]).some(l=>l.kvKey===r.key));if(!gk)return false;
  pickGrade(gk.split("_")[0],gk);pickGroup(gk,r.key,r.view);return true}
@@ -155,7 +237,7 @@ function pickGroup(k,key,view){group=k;setColor(k);
  $("#lessons").onclick=e=>{const d=e.target.closest(".les");if(d)openLesson(d.dataset.key)};
  if(key){openLesson(key,view);const el=document.querySelector('.les[data-key="'+CSS.escape(key)+'"]');if(el)el.scrollIntoView({block:"center"})}}
 let LV=null;
-async function openLesson(key,want){stopExam(true);cur=key;setHash(key,null);
+async function openLesson(key,want){stopExam(true);hideDash();cur=key;setHash(key,null);
  document.querySelectorAll(".les").forEach(d=>d.classList.toggle("on",d.dataset.key===key));
  $("#notes").innerHTML='<div class="empty">Зареждам…</div>';$("#score").style.display="none";
  const L=await (await fetch("/api/lesson/"+encodeURIComponent(key))).json();if(cur!==key)return;
@@ -248,7 +330,7 @@ async function finish(){if(!EX||EX.busy)return;const total=EX.topics.length,cove
  if(!confirm(complete?"Всички теми са овладени! Урокът ще се отбележи като минат.":"Овладени теми: "+covered+" от "+total+". Точки получаваш само за тях, а урокът се брои за минат, когато овладееш всички. Приключваш ли?"))return;
  stopAudio();stopRec();const ex=EX;
  try{const s=SUBJ[subjOf(group)]||["",""];const r=await api("/api/award",{lessonKey:ex.key,subject:s[1],lessonTitle:ex.title,topicsTotal:total,topicsCovered:covered});
-  if(complete){PASSED.add(ex.key);markPassed()}
+  if(complete){PASSED.add(ex.key);markPassed()}loadPts();
   const extras=[];if(r.is_jackpot)extras.push("🎰 ДЖАКПОТ — двойни точки!");if(r.same_day_bonus>0)extras.push("🔁 +"+r.same_day_bonus+" за връщане пак днес");if(r.current_streak>1)extras.push("серия: "+r.current_streak+" дни");
   ex.finished=true;stopExam(true);
   $(".frame").innerHTML='<div class="result"><div style="font-size:48px">'+(complete?"🎉":"👍")+'</div><div class="big">+'+(r.points||0)+' точки</div><p>'+covered+" "+(covered===1?"овладяна тема":"овладени теми")+(extras.length?"<br>"+extras.join(" · "):"")+'</p><button class="btn ghost" id="again">Нов изпит</button></div>';
@@ -381,7 +463,7 @@ async function handleApi(p, req, env) {
 
   if (p === "/api/me") {
     const r = await backend(`/families/${s.fid}/children`);
-    return json({ loggedIn: true, child: s.child || null, children: r.ok ? r.data.map(childView) : [] });
+    return json({ loggedIn: true, parent: !!s.parent && !s.child, child: s.child || null, children: r.ok ? r.data.map(childView) : [] });
   }
   if (p === "/api/child") {
     const r = await backend(`/families/${s.fid}/children`);
@@ -394,8 +476,75 @@ async function handleApi(p, req, env) {
     });
   }
 
+  if (p === "/api/parent-mode") {
+    const r = await backend(`/families/${s.fid}/children`);
+    if (!r.ok) return fail("Сървърът не отговаря. Опитай пак след минута.", 502);
+    return json({ loggedIn: true, parent: true, child: null, children: r.data.map(childView) }, 200, {
+      "set-cookie": await sessionCookie({ fid: s.fid, code: s.code, parent: true }, env),
+    });
+  }
+  if (p.startsWith("/api/parent/")) {
+    if (!s.parent || s.child) return fail("Само за родител.", 403);
+    const r = await backend(`/families/${s.fid}/children`);
+    if (!r.ok) return fail("Сървърът не отговаря. Опитай пак след минута.", 502);
+    if (p === "/api/parent/overview") {
+      const children = await Promise.all(r.data.map(async (k) => {
+        const [w, pr, act, pts, rw] = await Promise.all([
+          backend(`/children/${k.id}/wallet`),
+          backend(`/children/${k.id}/progress`),
+          backend(`/children/${k.id}/activity/today`),
+          backend(`/children/${k.id}/points`),
+          backend(`/children/${k.id}/rewards`),
+        ]);
+        return {
+          ...childView(k),
+          wallet: (w.ok && w.data) || {},
+          passed: ((pr.ok && pr.data && pr.data.completed_kv_keys) || []).length,
+          minutes: (act.ok && act.data && act.data.total_minutes) || 0,
+          goal: (act.ok && act.data && act.data.goal_minutes) || 120,
+          log: ((pts.ok && pts.data && pts.data.log) || []).slice(0, 12),
+          requests: (rw.ok && rw.data && rw.data.requests) || [],
+          rewards: (rw.ok && rw.data && rw.data.rewards) || [],
+        };
+      }));
+      return json({ children });
+    }
+    if (p === "/api/parent/act") {
+      const k = r.data.find((x) => x.id === body.childId);
+      if (!k) return fail("Няма такова дете в семейството.", 404);
+      const id = encodeURIComponent(String(body.id || ""));
+      let path;
+      if (body.act === "deliver" || body.act === "cancel") path = `/children/${k.id}/rewards/requests/${id}/${body.act}`;
+      else if (body.act === "forgive") path = `/children/${k.id}/penalties/${id}/forgive`;
+      else return fail("Непознато действие.");
+      const x = await backend(path, { method: "POST" });
+      return x.ok ? json({ ok: true }) : fail((x.data && x.data.detail) || "Сървърът не отговаря.", x.status >= 500 ? 502 : 400);
+    }
+    return fail("Not found", 404);
+  }
+
   const c = s.child;
   if (!c) return fail("Избери кое дете учи.", 401);
+
+  if (p === "/api/wallet") {
+    const [w, rw, pts] = await Promise.all([
+      backend(`/children/${c.id}/wallet`),
+      backend(`/children/${c.id}/rewards`),
+      backend(`/children/${c.id}/points`),
+    ]);
+    if (!w.ok) return fail("Сървърът за точки не отговаря.", 502);
+    return json({
+      wallet: w.data,
+      rewards: (rw.ok && rw.data) || { rewards: [], requests: [], tokens: 0 },
+      log: ((pts.ok && pts.data && pts.data.log) || []).slice(0, 10),
+    });
+  }
+  if (p === "/api/exchange" || p === "/api/reward") {
+    const x = p === "/api/exchange"
+      ? await backend(`/children/${c.id}/tokens/exchange`, { method: "POST", body: { count: 1 } })
+      : await backend(`/children/${c.id}/rewards/request`, { method: "POST", body: { reward_id: String(body.rewardId || "") } });
+    return x.ok ? json({ ok: true }) : fail((x.data && x.data.detail) || "Сървърът не отговаря.", x.status >= 500 ? 502 : 400);
+  }
 
   if (p === "/api/progress") {
     const r = await backend(`/children/${c.id}/progress`);
