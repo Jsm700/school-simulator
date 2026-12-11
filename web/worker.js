@@ -47,6 +47,9 @@ iframe{border:0;width:100%;height:100%;background:var(--bg);display:block}
 .tabs button.on{background:var(--subj);border-color:var(--subj);color:#fff}
 .tabs .share{margin-left:auto;border-style:dashed}
 .frame{flex:1;min-height:0;display:flex;flex-direction:column}
+.vend{position:absolute;inset:0;background:rgba(14,24,42,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff}
+.vend .vt{font:800 22px Nunito,system-ui,sans-serif}.vend .vs{font-size:15px;opacity:.85;margin-top:-6px}
+.vend .btn2{border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:14px;padding:10px 20px;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}
 .empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:18px;text-align:center;padding:40px;flex-direction:column;gap:16px}
 .btn{border:0;background:var(--primary);color:#fff;border-radius:14px;padding:12px 22px;font:800 16px Nunito,system-ui,sans-serif;cursor:pointer}
 .btn:disabled{opacity:.5;cursor:default}.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--line)}.btn.go{background:var(--ok)}
@@ -254,7 +257,14 @@ async function openLesson(key,want){stopExam(true);hideDash();cur=key;setHash(ke
 function show(v){if(!LV)return;if(LV.view==="elena"&&v!=="elena")stopExam(false);LV.view=v;setHash(LV.key,v);
  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
  if(v==="elena"){examTab();return}
- if(v==="filmche"){$(".frame").innerHTML='<video src="'+esc(LV.meta.video)+'" controls playsinline preload="metadata" style="width:100%;height:100%;background:#0e182a;display:block"></video>';return}
+ if(v==="filmche"){const fr=$(".frame");fr.style.position="relative";fr.innerHTML='<video src="'+esc(LV.meta.video)+'" controls playsinline preload="metadata" style="width:100%;height:100%;background:#0e182a;display:block"></video>';
+  const vd=fr.querySelector("video");vd.addEventListener("ended",()=>{if(LV.view!=="filmche"||fr.querySelector(".vend"))return;
+   const nx=["opit","elena","pesen"].find(k=>LV.views.some(x=>x[0]===k));const lab={opit:"🔬 Към опита на живо",elena:"👩‍🏫 Към изпита с Елена",pesen:"🎵 Към песента"};
+   const o=document.createElement("div");o.className="vend";
+   o.innerHTML='<div class="vt">Видя как става. Сега е твой ред!</div>'+(nx?'<button class="btn" data-go="'+nx+'">'+lab[nx]+'</button>':'')+
+    (nx==="opit"&&String(group).indexOf("_math_")>0?'<div class="vs">Там, на първия екран, е и „🖨 Лист за печат“.</div>':'')+'<button class="btn2" data-go="again">↻ Пусни пак</button>';
+   o.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.go==="again"){o.remove();vd.currentTime=0;vd.play()}else show(b.dataset.go)};fr.appendChild(o)});return}
+ $(".frame").style.position="";
  $(".frame").innerHTML='<iframe src="/'+v+'/'+encodeURIComponent(LV.key)+'" title="'+esc(LV.views.find(x=>x[0]===v)[1])+'" allow="autoplay"></iframe>'}
 function rerenderLive(){if(LV&&LV.view==="elena")examTab()}
 async function copyLink(b){const u=location.href;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){}
