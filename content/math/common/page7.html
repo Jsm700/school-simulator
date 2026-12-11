@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Опит на живо</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Unbounded:wght@600;700&display=swap">
+/*STYLE*/
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.timer{font:700 14px Unbounded,sans-serif;color:var(--muted);white-space:nowrap}
+.timer.over{color:var(--accent)}
+.dots{display:flex;gap:6px}.dots span{width:26px;height:8px;border-radius:4px;background:var(--line)}
+.dots span.cur{background:var(--subj)}.dots span.done{background:var(--ok)}
+.eq{font:800 22px Nunito,sans-serif;background:var(--paper);border-radius:14px;padding:14px;text-align:center;letter-spacing:.3px}
+.ln{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:19px;font-weight:700}
+.lbl{font-size:14px;font-weight:800;color:var(--muted);margin:2px 0 -4px}
+.mline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font:800 22px Nunito,sans-serif;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.mline input{width:78px;min-height:40px;padding:4px 6px;text-align:center;font:800 22px Nunito,sans-serif;background:#fff;border:2px dashed var(--muted);border-radius:10px;color:var(--ink)}
+.mline input.ok{border:2px solid var(--ok);background:var(--okL)}.mline input.bad{border:2px solid var(--bad);background:var(--badL)}
+.ln input{width:96px;text-align:center;min-height:44px;padding:6px}
+.ln input.ok{border-color:var(--ok);background:var(--okL)}.ln input.bad{border-color:var(--bad);background:var(--badL)}
+.small{width:auto!important;min-height:40px;padding:6px 14px;font-size:15px}
+.cnt{font-size:14px;color:var(--muted);font-weight:800}
+.mt{margin-top:4px}
+.lines button{font-size:19px;text-align:center}
+.lines button.no{opacity:.45;text-decoration:line-through}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;margin:0 3px;font-size:.9em}.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 4px}.m{white-space:nowrap}
+.pts{font:700 15px Unbounded,sans-serif;color:var(--ok)}
+@media print{.noprint{display:none}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{width:auto;flex:0 0 auto;min-width:64px;text-align:center;font-size:19px}
+.chips button.sel{background:var(--blueL);border-color:var(--blue)}
+.prob{font-size:17px;font-weight:700;background:var(--paper);border-radius:14px;padding:12px 14px;line-height:1.5}
+.tbl{border-collapse:collapse;margin:0 auto;font-weight:800}.tbl td,.tbl th{border:1px solid var(--line);padding:6px 10px;text-align:center}.tbl th{background:var(--paper);font-size:14px;color:var(--muted)}
+.mline input.w{width:120px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>/*GEN*/</script>
+<script>
+(function(){
+"use strict";
+var G=window.MG,L=window.LESSON,app=document.getElementById('app');
+document.documentElement.style.setProperty('--subj',L.color||'#D0461F');
+var score={right:0,total:0};
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function post(m){try{window.ReactNativeWebView&&window.ReactNativeWebView.postMessage(JSON.stringify(m));}catch(e){}try{window.parent&&window.parent!==window&&window.parent.postMessage(m,'*');}catch(e){}}
+function count(ok,card,detail){score.total++;if(ok)score.right++;else post({type:'mistake',exercise:card,detail:detail||''});post({type:'score',right:score.right,total:score.total});}
+function fb(box,cls,html){box.className='fb '+cls;box.innerHTML=html;}
+var FRX=/([{][^{}]*[}]|[(][^()]*[)]|[\u2212-]?[0-9a-zA-Z]+)[/]([(][^()]*[)]|[0-9]+|[a-zA-Z]+[0-9]*)/g;
+function unp(t){var f=t.charAt(0),l=t.charAt(t.length-1);return (f==='('&&l===')')||(f==='{'&&l==='}')?t.slice(1,-1):t;}
+function fx(h){return h.replace(FRX,function(m,a,b){return '<span class="fr"><span>'+unp(a)+'</span><span>'+unp(b)+'</span></span>';});}
+function mx(s){return String(s).split('\n').map(function(l,i){var h=fx(esc(l).replace(/km\/h/g,'km\u2215h').replace(/m\/s/g,'m\u2215s'));return i?'<span class="m">'+h+'</span>':h;}).join('<br>');}
+function rich(s){return s&&s.html?s.html:mx(s);}
+var LV=1,ci=0,timerId=null,seen={},CARDS=L.cards;
+function resetScore(){score.right=0;score.total=0;post({type:'score',right:0,total:0});}
+window.addEventListener('message',function(e){var m=e.data||{};if(m.type==='reset'){score.right=0;score.total=0;}});
+function fresh(fn,keyOf){var t,i=0;do{t=fn(LV);i++;}while(seen[keyOf(t)]&&i<30);seen[keyOf(t)]=1;return t;}
+function nextBtn(card,go){var n=el('button','on','Напред  →');n.style.textAlign='center';n.onclick=go;card.appendChild(n);}
+function header(){var top=el('div','top');var d=el('div','dots');CARDS.forEach(function(_,i){d.appendChild(el('span',i<ci?'done':i===ci?'cur':''));});
+ var t=el('div','timer','⏱ 10:00');top.appendChild(d);top.appendChild(t);startTimer(t);return top;}
+function startTimer(t){clearInterval(timerId);var end=Date.now()+600000;timerId=setInterval(function(){var s=Math.round((end-Date.now())/1000);
+ if(s<=0){clearInterval(timerId);t.className='timer over';t.textContent='⏱ Почивка 5 мин!';return;}t.textContent='⏱ '+Math.floor(s/60)+':'+('0'+s%60).slice(-2);},1000);}
+
+function intro(){
+ app.innerHTML='';clearInterval(timerId);
+ var h=el('div');h.appendChild(el('div','eyebrow','📐 Опит на живо · '+esc(L.eyebrow)));h.appendChild(el('h1',null,mx(L.title)));
+ h.appendChild(el('p','lead','5 карти по около 10 минути. Една задача наведнъж. Числата са нови всеки път.'));app.appendChild(h);
+ var c=el('div','card');c.appendChild(el('div','rule',L.introRule));
+ L.levels.forEach(function(o,i){var b=el('button','on','<b>Ниво '+(i+1)+' — '+o[0]+'  →</b><br><span style="font-weight:600;font-size:14px;opacity:.85">'+o[1]+'</span>');b.style.textAlign='center';
+  b.onclick=function(){LV=i+1;ci=0;resetScore();showCard();};c.appendChild(b);});
+ var row=el('div','row');[1,2].forEach(function(l){var p=el('button','small noprint','🖨 Лист за печат — ниво '+l);p.onclick=function(){LV=l;printSheet();};row.appendChild(p);});c.appendChild(row);
+ app.appendChild(c);
+}
+function showCard(){
+ app.innerHTML='';var C=CARDS[ci];seen={};app.appendChild(header());
+ var h=el('div');h.appendChild(el('div','eyebrow','Карта '+(ci+1)+' от '+CARDS.length+' · Ниво '+LV));h.appendChild(el('h2',null,C.title));app.appendChild(h);
+ app.appendChild(el('div','rule',LV===2&&C.rule2?C.rule2:C.rule));
+ var card=el('div','card');app.appendChild(card);var k=0,R=0,T=0;
+ function next(okFirst){T++;if(okFirst)R++;k++;if(k<C.n)task();else finish();}
+ function task(){card.innerHTML='';card.appendChild(el('div','cnt','Задача '+(k+1)+' от '+C.n));RUN[C.kind](card,ci,next,fresh(G[C.gen],function(o){return JSON.stringify(o.key||o.q||o.lines||'');}));}
+ function finish(){card.innerHTML='';
+  card.appendChild(el('div','done-banner','✓ Карта „'+esc(C.title)+'“ е готова! От първия път: '+R+' от '+T));
+  if(ci<CARDS.length-1){var b=el('button','on','Следваща карта  →');b.style.textAlign='center';b.onclick=function(){ci++;showCard();};card.appendChild(b);
+   var r=el('button','small','↻ Още една серия от същата карта');r.onclick=function(){showCard();};card.appendChild(r);}
+  else{clearInterval(timerId);post({type:'done',right:score.right,total:score.total});
+   card.appendChild(el('div','pts','Общо от първия път: '+score.right+' от '+score.total));
+   var a=el('button','on','↻ Нова серия от началото');a.style.textAlign='center';a.onclick=function(){ci=0;resetScore();showCard();};card.appendChild(a);
+   if(LV===1){var u=el('button','on','⬆ Към Ниво 2 — '+L.levels[1][0]);u.style.textAlign='center';u.onclick=function(){LV=2;ci=0;resetScore();showCard();};card.appendChild(u);}
+   var m=el('button','small','← Избор на ниво');m.onclick=intro;card.appendChild(m);}
+ }
+ task();window.scrollTo(0,0);
+}
+function head(card,t){if(t.fig)card.appendChild(el('div','eq',rich(t.fig)));if(t.prob)card.appendChild(el('div','prob',rich(t.prob)));if(t.q)card.appendChild(el('div','eq',rich(t.q)));if(t.ask)card.appendChild(el('div','lbl',rich(t.ask)));}
+function hintsBox(card,row,t){var hbox=el('div','stack');var hi=0;if(t.hints&&t.hints.length){var hb=el('button','small','💡 Подсказка');row.appendChild(hb);
+ hb.onclick=function(){hbox.appendChild(el('div','fb neu',rich(t.hints[hi])));hi++;if(hi>=t.hints.length)hb.remove();};}return hbox;}
+
+var RUN={
+ // избор: {q, opts, ans, why}
+ quiz:function(card,ci_,next,t){var first=true;head(card,t);var row=el('div','stack'),box=el('div','fb hidden');
+  G.shuffle(t.opts).forEach(function(o){var b=el('button',null,rich(o));b.onclick=function(){
+   if(o===t.ans){b.className='ok';Array.prototype.forEach.call(row.children,function(x){x.disabled=true;});if(first)count(true,ci_,'');fb(box,'ok','✓ '+rich(t.why));nextBtn(card,function(){next(first);});}
+   else{b.className='bad';b.disabled=true;if(first){first=false;count(false,ci_,'quiz');}fb(box,'bad',t.wrong?rich(t.wrong):'Не е това. Помисли пак.');}};row.appendChild(b);});
+  card.appendChild(row);card.appendChild(box);},
+ // полета: {q, fields:[{label, val, after}], anyOrder, none:bool (верният отговор е „няма решение“), allowNone, why, hints}
+ inputs:function(card,ci_,next,t){var first=true;head(card,t);var ins=[];
+  (t.fields||[]).forEach(function(f){var ln=el('div','mline');if(f.label)ln.appendChild(el('span',null,rich(f.label)));var i=document.createElement('input');i.autocomplete='off';if(f.wide)i.className='w';ln.appendChild(i);
+   if(f.after)ln.appendChild(el('span',null,rich(f.after)));card.appendChild(ln);ins.push(i);});
+  var row=el('div','row'),go=el('button','small','Провери');row.appendChild(go);var nb=null;
+  if(t.allowNone){nb=el('button','small','∅ Няма решение');row.appendChild(nb);}
+  var hbox=hintsBox(card,row,t);card.appendChild(row);card.appendChild(hbox);var box=el('div','fb hidden');card.appendChild(box);
+  function win(){ins.forEach(function(x){x.disabled=true;});row.remove();if(first)count(true,ci_,'');fb(box,'ok','✓ '+rich(t.why));nextBtn(card,function(){next(first);});}
+  function lose(msg){if(first){first=false;count(false,ci_,'inputs');}fb(box,'bad',msg);}
+  function chk(){if(t.none){ins.forEach(function(x){x.className='bad';});lose('Провери пак — има ли изобщо решение?');return;}
+   var v=ins.map(function(x){return G.parse(x.value);}),e=1e-9,ok=[];
+   if(t.anyOrder){var left=t.fields.map(function(f){return f.val;});v.forEach(function(x,i){var j=left.findIndex(function(y){return y!==null&&Math.abs(y-x)<e;});ok[i]=j>=0;if(j>=0)left[j]=null;});}
+   else ok=v.map(function(x,i){return Math.abs(x-t.fields[i].val)<e;});
+   ins.forEach(function(x,i){x.className=ok[i]?'ok':'bad';});
+   if(ok.every(Boolean))win();else lose(t.wrong?rich(t.wrong):'Червените не са верни. 💡 помага.');}
+  go.onclick=chk;if(nb)nb.onclick=function(){if(t.none){nb.className='ok';win();}else{nb.className='bad';lose('Има решение. Провери пак.');}};
+  ins.forEach(function(x){x.onkeydown=function(e){if(e.key==='Enter')chk();};});if(ins[0])ins[0].focus();},
+ // хвани грешката: {lines, bad, why}
+ lines:function(card,ci_,next,t){var first=true;if(t.prob)card.appendChild(el('div','prob',rich(t.prob)));card.appendChild(el('div','lbl','В един ред има грешка. Цъкни го.'));
+  var row=el('div','stack lines'),box=el('div','fb hidden');
+  t.lines.forEach(function(l,i){var b=el('button',null,(i+1)+'.&nbsp; '+rich(l));if(i===0&&!t.firstCanBeBad){b.disabled=true;b.style.opacity='.8';}
+   b.onclick=function(){if(i===t.bad){b.className='ok';Array.prototype.forEach.call(row.children,function(x){x.disabled=true;});if(first)count(true,ci_,'');fb(box,'ok','✓ '+rich(t.why));nextBtn(card,function(){next(first);});}
+    else{b.className='bad';b.disabled=true;if(first){first=false;count(false,ci_,'lines');}fb(box,'bad','Този ред е верен. Провери другите.');}};row.appendChild(b);});
+  card.appendChild(row);card.appendChild(box);},
+ // отметни всички верни: {q, ask, chips:[{t, ok}], why}
+ chips:function(card,ci_,next,t){var first=true;head(card,t);var sel={},row=el('div','chips');
+  t.chips.forEach(function(c,i){var b=el('button',null,rich(c.t));b.onclick=function(){sel[i]=!sel[i];b.classList.toggle('sel',!!sel[i]);b.classList.remove('bad');};row.appendChild(b);});
+  card.appendChild(row);var go=el('button','small','Провери');card.appendChild(go);var box=el('div','fb hidden');card.appendChild(box);
+  go.onclick=function(){var ok=t.chips.every(function(c,i){return !!sel[i]===!!c.ok;});
+   if(ok){go.remove();Array.prototype.forEach.call(row.children,function(b,i){b.disabled=true;if(t.chips[i].ok){b.className='ok';}});if(first)count(true,ci_,'');fb(box,'ok','✓ '+rich(t.why));nextBtn(card,function(){next(first);});}
+   else{if(first){first=false;count(false,ci_,'chips');}Array.prototype.forEach.call(row.children,function(b,i){if(sel[i]&&!t.chips[i].ok)b.classList.add('bad');});fb(box,'bad',t.wrong?rich(t.wrong):'Не съвсем. Червените не са верни — или липсва някой верен.');}};}
+};
+
+function printSheet(){
+ var items=L.print(LV,G),css='.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.12;margin:0 3px;font-size:.9em}.fr>span:first-child{border-bottom:1.5px solid #000;padding:0 4px}body{font:17px/1.5 Arial,sans-serif;margin:30px}h1{font-size:20px}li{margin:0 0 40px}.k li{margin:0 0 8px}.pb{page-break-before:always}';
+ var h='<html><head><meta charset="utf-8"><title>'+esc(L.title)+' — лист</title><style>'+css+'</style></head><body><h1>'+mx(L.title)+' — лист (ниво '+LV+')</h1><p>'+esc(L.printLead)+'</p><ol>'+
+  items.map(function(s){return '<li>'+rich(s.q)+'</li>';}).join('')+'</ol><div class="pb k"><h1>Отговори (за родителя)</h1><ol>'+items.map(function(s){return '<li>'+rich(s.a)+'</li>';}).join('')+'</ol></div></body></html>';
+ var w=window.open('','_blank');if(!w){var m=document.querySelector('.card');if(m)m.appendChild(el('div','fb bad','Браузърът спря новия прозорец. Разреши изскачащи прозорци за сайта.'));return;}
+ w.document.write(h);w.document.close();w.focus();setTimeout(function(){w.print();},400);
+}
+intro();
+})();
+</script>
+</body>
+</html>

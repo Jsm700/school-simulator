@@ -1,5 +1,6 @@
 # Качва урок по математика в KV и добавя/обновява реда му в index (не пипа другите уроци)
 # CF_TOKEN=… python3 upload_lesson.py група meta.json built.html kvKey id "Заглавие" "Подзаглавие"
+# ВНИМАНИЕ: KV връща стария index до ~60 s след запис. При няколко урока подред — изчакай 65 s между качванията или добави редовете с един общ запис.
 import json, os, sys, requests
 A="4239e8beb5ed1adb6a01f4a619056002"; N="af61fdafd9204f7fa5f357da9bb17256"; T=os.environ["CF_TOKEN"]
 B=f"https://api.cloudflare.com/client/v4/accounts/{A}/storage/kv/namespaces/{N}"; H={"Authorization":f"Bearer {T}"}
