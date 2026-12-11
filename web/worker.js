@@ -232,7 +232,7 @@ function pickGrade(g,gk){grade=g;try{localStorage.setItem("uchko_grade",g)}catch
  if(!gk)pickGroup(ks[0]);}
 function pickGroup(k,key,view){group=k;setColor(k);
  document.querySelectorAll("#subjects .chip").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
- $("#lessons").innerHTML=(IDX[k].lessons||[]).map((l,i)=>'<div class="les" data-key="'+esc(l.kvKey)+'"><div class="n">'+esc(String(l.id).length<=4?l.id:i+1)+'</div><div><div class="t">'+esc(l.title)+'</div><div class="s">'+esc(l.subtitle||"")+'</div>'+(l.hasInteractive?'<div class="tag">🔬 опит на живо</div>':'')+(l.hasSong?'<div class="tag">🎵 песен</div>':'')+'</div></div>').join("");
+ $("#lessons").innerHTML=(IDX[k].lessons||[]).map((l,i)=>'<div class="les" data-key="'+esc(l.kvKey)+'"><div class="n">'+esc(String(l.id).length<=4?l.id:i+1)+'</div><div><div class="t">'+esc(l.title)+'</div><div class="s">'+esc(l.subtitle||"")+'</div>'+(l.hasInteractive?'<div class="tag">🔬 опит на живо</div>':'')+(l.video?'<div class="tag">🎬 филмче</div>':'')+(l.hasSong?'<div class="tag">🎵 песен</div>':'')+'</div></div>').join("");
  markPassed();
  $("#lessons").onclick=e=>{const d=e.target.closest(".les");if(d)openLesson(d.dataset.key)};
  if(key){openLesson(key,view);const el=document.querySelector('.les[data-key="'+CSS.escape(key)+'"]');if(el)el.scrollIntoView({block:"center"})}}
@@ -246,7 +246,7 @@ async function openLesson(key,want){stopExam(true);hideDash();cur=key;setHash(ke
  $("#notes").innerHTML='<h3>Най-важното</h3><ul>'+(L.main_concepts||[]).map(c=>'<li>'+mtxt(c)+'</li>').join("")+'</ul>'+
   (Object.keys(v).length?'<h3>Речник</h3>'+Object.entries(v).map(([t,d])=>'<div class="term"><b>'+esc(t)+'</b>'+esc(d)+'</div>').join(""):"");
  const meta=(IDX[group].lessons||[]).find(l=>l.kvKey===key)||{};
- const views=[];if(L.hasInteractive)views.push(["opit","🔬 Опит на живо"]);if(meta.hasSong)views.push(["pesen","🎵 Песен"]);if(!L.noElena)views.push(["elena","👩‍🏫 Изпит с Елена"]);
+ const views=[];if(String(meta.video||"").indexOf("https://media.uchko.bg/")===0)views.push(["filmche","🎬 Филмче"]);if(L.hasInteractive)views.push(["opit","🔬 Опит на живо"]);if(meta.hasSong)views.push(["pesen","🎵 Песен"]);if(!L.noElena)views.push(["elena","👩‍🏫 Изпит с Елена"]);
  LV={key,L,meta,views,view:null};
  $("#live").innerHTML='<div class="tabs">'+views.map(v=>'<button data-v="'+v[0]+'">'+v[1]+'</button>').join("")+'<button class="share" id="share">🔗 Копирай линк</button></div><div class="frame"></div>';
  $(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="share"){copyLink(b);return}if(b.dataset.v)show(b.dataset.v)};
@@ -254,6 +254,7 @@ async function openLesson(key,want){stopExam(true);hideDash();cur=key;setHash(ke
 function show(v){if(!LV)return;if(LV.view==="elena"&&v!=="elena")stopExam(false);LV.view=v;setHash(LV.key,v);
  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
  if(v==="elena"){examTab();return}
+ if(v==="filmche"){$(".frame").innerHTML='<video src="'+esc(LV.meta.video)+'" controls playsinline preload="metadata" style="width:100%;height:100%;background:#0e182a;display:block"></video>';return}
  $(".frame").innerHTML='<iframe src="/'+v+'/'+encodeURIComponent(LV.key)+'" title="'+esc(LV.views.find(x=>x[0]===v)[1])+'" allow="autoplay"></iframe>'}
 function rerenderLive(){if(LV&&LV.view==="elena")examTab()}
 async function copyLink(b){const u=location.href;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){}

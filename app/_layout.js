@@ -42,6 +42,12 @@ export default function Layout() {
           }}
         />
         <Stack.Screen
+          name="video"
+          options={{
+            animation: "slide_from_right",
+          }}
+        />
+        <Stack.Screen
           name="song"
           options={{
             animation: "slide_from_right",

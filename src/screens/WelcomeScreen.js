@@ -330,6 +330,11 @@ export default function WelcomeScreen({ navigation, onDisconnect, onExitChildVie
     });
   };
 
+  const handleStartVideo = () => {
+    if (!selectedLesson) return;
+    navigation.navigate("Video", { lesson: selectedLesson });
+  };
+
   const handleStartSong = () => {
     if (!selectedLesson) return;
     navigation.navigate("Song", { lesson: selectedLesson });
@@ -544,6 +549,7 @@ export default function WelcomeScreen({ navigation, onDisconnect, onExitChildVie
                   <View style={{ flex: 1 }}>
                     <Text style={styles.lessonTitle}>{lesson.title}</Text>
                     {lesson.hasInteractive ? <Text style={styles.labTag}>🔬 с опит на живо</Text> : null}
+                    {lesson.video ? <Text style={styles.videoTag}>🎬 с филмче</Text> : null}
                     {lesson.hasSong ? <Text style={styles.songTag}>🎵 с песен</Text> : null}
                     {!!lesson.subtitle && <Text style={styles.lessonSub} numberOfLines={2}>{lesson.subtitle}</Text>}
                   </View>
@@ -603,8 +609,13 @@ export default function WelcomeScreen({ navigation, onDisconnect, onExitChildVie
       {selectedLesson && (
         <View style={styles.actionBar}>
           <Text style={styles.actionTitle} numberOfLines={1}>{selectedLesson.title}</Text>
-          {(selectedLesson.hasInteractive || selectedLesson.hasSong) && (
+          {(selectedLesson.hasInteractive || selectedLesson.hasSong || !!selectedLesson.video) && (
             <View style={styles.actionRow}>
+              {!!selectedLesson.video && (
+                <TouchableOpacity style={[styles.videoBtn, { flex: 1 }]} onPress={handleStartVideo} activeOpacity={0.85}>
+                  <Text style={styles.labBtnText}>🎬 Филмче</Text>
+                </TouchableOpacity>
+              )}
               {selectedLesson.hasInteractive && (
                 <TouchableOpacity style={[styles.labBtn, { flex: 1 }]} onPress={handleStartInteractive} activeOpacity={0.85}>
                   <Text style={styles.labBtnText}>🔬 Опит на живо</Text>
@@ -724,6 +735,7 @@ const styles = StyleSheet.create({
   lessonTitle: { fontSize: 15, fontWeight: "800", color: colors.text },
   lessonSub: { fontSize: 13, color: colors.muted, marginTop: 2 },
   labTag: { fontSize: 12, fontWeight: "900", color: "#9A6B00", marginTop: 2 },
+  videoTag: { fontSize: 12, fontWeight: "900", color: "#1D4ED8", marginTop: 2 },
   songTag: { fontSize: 12, fontWeight: "900", color: "#C2410C", marginTop: 2 },
   reviveTag: { fontSize: 16 },
 
@@ -805,6 +817,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   labBtnText: { color: colors.ink, fontSize: 16, fontWeight: "900" },
+  videoBtn: {
+    backgroundColor: "#DBEAFE", borderWidth: 2, borderColor: "#3B82F6",
+    borderRadius: radius.lg, minHeight: 48, alignItems: "center", justifyContent: "center",
+    marginBottom: spacing.sm,
+  },
   songBtn: {
     backgroundColor: colors.accentLight, borderWidth: 2, borderColor: colors.accent,
     borderRadius: radius.lg, minHeight: 48, alignItems: "center", justifyContent: "center",
