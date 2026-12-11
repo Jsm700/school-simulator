@@ -12,6 +12,60 @@ SUBJ, TITLE = "Математика · 7. клас", "Уравнението ax 
 def at(T, k, f=0.0): a, b = T[k]; return a + (b - a) * f
 def ap(t, t0, d=0.45): return fade(t, t0, d)
 
+
+# ---------- 0. Какво е ax + b = 0 ----------
+def badge(cx, x, y, n, k, col=VIOLET):
+    if k <= 0: return
+    cx.set_source_rgba(*col, k); cx.arc(x, y, 17, 0, 2 * math.pi); cx.fill()
+    text(cx, str(n), x, y + 8, 22, (1, 1, 1), k, "c")
+
+EXAMPLES = [  # (реплика, част, оригинал, нормален вид, етикет)
+    ("d2", 0.0, [("2x", {}), ("+", {}), ("8", {}), ("=", {}), ("0", {})], None, [("a = 2,  b = 8", {})]),
+    ("d3", 0.05, [("5x", {}), ("=", {}), ("15", {})], [("5x", {}), ("−", {}), ("15", {}), ("=", {}), ("0", {})], [("a = 5,  b = −15", {})]),
+    ("d4", 0.05, [("3(x − 2)", {}), ("=", {}), ("0", {})], [("3x", {}), ("−", {}), ("6", {}), ("=", {}), ("0", {})], [("a = 3,  b = −6", {})]),
+    ("d5", 0.05, [("4x + 1", {}), ("=", {}), ("x + 7", {})], [("3x", {}), ("−", {}), ("6", {}), ("=", {}), ("0", {})], [("a = 3,  b = −6", {})]),
+    ("d6", 0.02, [("§1|2", {}), ("x + 1", {}), ("=", {}), ("0", {})], None, [("a =", {}), ("§1|2", {}), (",  b = 1", {})]),
+    ("d6", 0.45, [("7 − x", {}), ("=", {}), ("0", {})], [("−x", {}), ("+", {}), ("7", {}), ("=", {}), ("0", {})], [("a = −1,  b = 7", {})]),
+]
+
+def scene_def(cx, t, T):
+    header(cx, SUBJ, TITLE, "Какво е ax + b = 0")
+    k0 = ap(t, 0.2) * (1 - ap(t, T["d1"][0] - 0.4, 0.5))
+    if k0 > 0:
+        text(cx, "ax + b = 0", 640, 360, 110, BLUE, k0, "c")
+        text(cx, "линейно уравнение с едно неизвестно", 640, 430, 30, MUTED, k0, "c")
+    k = ap(t, T["d1"][0] - 0.1)
+    if k <= 0: return
+    toks = [("a", {"c": BLUE, "a": k, "blink": at(T, "d1", 0.33)}), ("x", {"c": VIOLET, "a": k, "blink": at(T, "d1", 0.02)}), (" + ", {"a": k}),
+            ("b", {"c": ACCENT, "a": k, "blink": at(T, "d1", 0.55)}), (" = ", {"a": k}), ("0", {"a": k})]
+    _, _, pos = eq(cx, toks, 640, 200, 64, t, gap=4)
+    lab = [(0, "число пред x", BLUE, 0.33, "r", 262), (1, "неизвестното", VIOLET, 0.05, "c", 290), (3, "число без x", ACCENT, 0.55, "l", 262)]
+    for i, s, col, f, al, yy in lab:
+        kk = ap(t, at(T, "d1", f)); xc = pos[i][0] + pos[i][1] / 2
+        lx = xc + 8 if al == "r" else xc - 8 if al == "l" else xc
+        cx.set_source_rgba(*col, kk); cx.set_line_width(2); cx.move_to(xc, 212); cx.line_to(xc, yy - 22); cx.stroke()
+        text(cx, s, lx, yy, 22, col, kk, al)
+    kc = ap(t, at(T, "d1", 0.85))
+    text(cx, "a и b — коефициенти", 1020, 205, 22, MUTED, kc, "c")
+    for n, (lid, f, orig, norm, tag) in enumerate(EXAMPLES):
+        ke = ap(t, at(T, lid, f))
+        if ke <= 0: continue
+        col, row = n % 2, n // 2
+        x0, y0 = 50 + col * 600, 306 + row * 92
+        cx.set_source_rgba(1, 1, 1, ke); rrect(cx, x0, y0, 580, 84, 16); cx.fill()
+        cx.set_source_rgba(*LINE, ke); cx.set_line_width(2); rrect(cx, x0, y0, 580, 84, 16); cx.stroke()
+        x1, w1, _ = eq(cx, [(s, dict(o, a=ke)) for s, o in orig], x0 + 22, y0 + 44, 30, t, "l")
+        kn = ap(t, at(T, lid, f + (0.5 if lid != "d6" else 0.3))) if norm else 0
+        if norm and kn > 0:
+            arrow(cx, x1 + w1 + 16, y0 + 34, x1 + w1 + 62, y0 + 34, kn, MUTED, 3)
+            eq(cx, [(s, dict(o, a=kn, c=BLUE)) for s, o in norm], x1 + w1 + 78, y0 + 44, 30, t, "l")
+        kt = ap(t, at(T, lid, f + (0.75 if lid in ("d3",) else 0.6 if lid != "d6" else 0.35))) if norm else ap(t, at(T, lid, f + 0.4))
+        eq(cx, [(s, dict(o, a=kt, c=ACCENT)) for s, o in tag], x0 + 22, y0 + 74, 20, t, "l", gap=6)
+    kb = ap(t, at(T, "d7", 0.05))
+    if kb > 0:
+        cx.set_source_rgba(*VIOLET, kb); rrect(cx, 160, 600, 960, 76, 20); cx.fill()
+        text(cx, "6 различни на вид — 1 тип:  ax + b = 0", 640, 650, 32, (1, 1, 1), kb, "c")
+
 # ---------- 1. Везната ----------
 def balls(cx, xs, y, n, per_row, r, alphas=None, lift=None):
     for i in range(n):
@@ -23,17 +77,12 @@ def balls(cx, xs, y, n, per_row, r, alphas=None, lift=None):
 
 def scene_scale(cx, t, T):
     header(cx, SUBJ, TITLE, "Уравнението е везна")
-    # заглавна карта
-    k0 = ap(t, 0.2) * (1 - ap(t, at(T, "v1", 0.8), 0.6))
-    if k0 > 0:
-        text(cx, "ax + b = 0", 640, 360, 110, BLUE, k0, "c")
-        text(cx, "линейно уравнение с едно неизвестно", 640, 430, 30, MUTED, k0, "c")
-    k = ap(t, at(T, "v1", 0.85), 0.7)
+    k = ap(t, 0.15, 0.7)
     if k <= 0: return
     cx.save(); cx.translate(0, 30 * (1 - k))
     px, py, L = 640, 290, 300
     ang = 0.0
-    tw = t - at(T, "v1", 0.85)
+    tw = t - 0.15
     if 0 < tw < 3: ang = 0.09 * math.exp(-1.5 * tw) * math.sin(tw * 6)
     # стойка
     cx.set_source_rgba(*INK, k); cx.move_to(px - 70, 590); cx.line_to(px + 70, 590); cx.line_to(px, 550); cx.close_path(); cx.fill()
@@ -129,7 +178,7 @@ def scene_same(cx, t, T):
     if k > 0:
         cx.set_source_rgba(*LINE, k); cx.rectangle(639, 210, 2, 300); cx.fill()
         text(cx, "Дълъг запис: от двете страни", 330, 230, 26, BLUE, k, "c")
-        text(cx, "Кратко правило: пренасяне", 950, 230, 26, ACCENT, ap(t, at(T, "n2", 0.5)) * out1, "c")
+        text(cx, "Кратко правило: пренасяне", 965, 230, 26, ACCENT, ap(t, at(T, "n2", 0.5)) * out1, "c"); badge(cx, 790, 221, 1, ap(t, at(T, "n2", 0.5)) * out1)
         st = ap(t, at(T, "n2", 0.25), 0.6)
         eq(cx, [("3x", {"a": k}), ("+ 6", {"a": k, "strike": st}), ("− 6", {"a": k, "c": BLUE, "strike": st}), ("=", {"a": k}), ("0", {"a": k}), ("− 6", {"a": k, "c": BLUE})], 330, 320, 40, t)
         eq(cx, [("3x", {"a": ap(t, at(T, "n2", 0.4)) * out1}), ("=", {"a": ap(t, at(T, "n2", 0.4)) * out1}), ("−6", {"a": ap(t, at(T, "n2", 0.4)) * out1})], 330, 400, 44, t)
@@ -160,25 +209,35 @@ def scene_same(cx, t, T):
         text(cx, "Делим двете страни на 3", 330, 230, 26, BLUE, k, "c")
         eq(cx, [("3x", {"a": k}), (": 3", {"a": k, "c": BLUE}), ("=", {"a": k}), ("−6", {"a": k}), (": 3", {"a": k, "c": BLUE})], 330, 300, 40, t)
         k3 = ap(t, at(T, "n3", 0.35))
-        text(cx, "Неизвестен множител =", 950, 222, 24, ACCENT, k3, "c")
+        text(cx, "Неизвестен множител =", 965, 222, 24, ACCENT, k3, "c"); badge(cx, 762, 214, 2, k3)
         text(cx, "произведение : известния множител", 950, 252, 24, ACCENT, k3, "c")
         eq(cx, [("x", {"a": k3}), ("=", {"a": k3}), ("−6 : 3", {"a": k3})], 950, 300, 40, t)
         k4 = ap(t, at(T, "n3", 0.9))
         eq(cx, [("x", {"a": k4, "c": OK}), ("=", {"a": k4, "c": OK}), ("−2", {"a": k4, "c": OK})], 330, 370, 44, t)
         eq(cx, [("x", {"a": k4, "c": OK}), ("=", {"a": k4, "c": OK}), ("−2", {"a": k4, "c": OK})], 950, 370, 44, t)
-    k = ap(t, at(T, "n4", 0.05))
+    k = ap(t, at(T, "n4", 0.03))
     if k > 0:
-        cx.set_source_rgba(1, 1, 1, k); rrect(cx, 160, 430, 960, 110, 18); cx.fill()
-        cx.set_source_rgba(*LINE, k); cx.set_line_width(2); rrect(cx, 160, 430, 960, 110, 18); cx.stroke()
-        eq(cx, [("10 : x", {"a": k}), ("=", {"a": k}), ("5", {"a": k})], 330, 500, 40, t)
-        k5 = ap(t, at(T, "n4", 0.3))
-        text(cx, "Неизвестен делител = делимо : частно", 800, 470, 22, ACCENT, k5, "c")
-        eq(cx, [("x", {"a": k5}), ("=", {"a": k5}), ("10 : 5", {"a": k5}), ("=", {"a": ap(t, at(T, "n4", 0.6))}), ("2", {"a": ap(t, at(T, "n4", 0.6)), "c": OK})], 800, 520, 40, t)
+        cx.set_source_rgba(1, 1, 1, k); rrect(cx, 100, 410, 1080, 150, 18); cx.fill()
+        cx.set_source_rgba(*LINE, k); cx.set_line_width(2); rrect(cx, 100, 410, 1080, 150, 18); cx.stroke()
+        badge(cx, 140, 446, 3, k); text(cx, "Правилото на кръста", 168, 454, 24, ACCENT, k)
+        y = 515; S = 46
+        _, _, pos = eq(cx, [("§10|x", {"a": k}), ("=", {"a": k}), ("§5|1", {"a": k})], 300, y, S, t, gap=36)
+        kx = ap(t, at(T, "n4", 0.3), 0.8)
+        if kx > 0:
+            (xa, wa), (xb, wb) = pos[0], pos[2]
+            cx.set_source_rgba(*VIOLET, 0.85); cx.set_line_width(3)
+            for (x1, y1, x2, y2) in [(xa + wa * 0.5, y - S * 0.6, xb + wb * 0.5, y + S * 0.3), (xa + wa * 0.5, y + S * 0.3, xb + wb * 0.5, y - S * 0.6)]:
+                cx.move_to(x1, y1); cx.line_to(lerp(x1, x2, kx), lerp(y1, y2, kx)); cx.stroke()
+        k2 = ap(t, at(T, "n4", 0.42))
+        eq(cx, [("10 · 1", {"a": k2, "c": VIOLET}), ("=", {"a": k2}), ("5 · x", {"a": k2, "c": VIOLET})], 640, y, 40, t)
+        text(cx, "= умножаваме двете страни по x и по 1", 640, 552, 20, MUTED, ap(t, at(T, "n4", 0.62)), "c")
+        k3 = ap(t, at(T, "n4", 0.85))
+        eq(cx, [("5x", {"a": k3}), ("=", {"a": k3}), ("10", {"a": k3}), ("→", {"a": k3, "c": MUTED}), ("x", {"a": k3, "c": OK}), ("=", {"a": k3, "c": OK}), ("2", {"a": k3, "c": OK})], 990, y, 40, t)
     k = ap(t, at(T, "n5", 0.1))
     if k > 0:
-        cx.set_source_rgba(*VIOLET, k); rrect(cx, 160, 565, 960, 110, 20); cx.fill()
-        text(cx, "Не са три метода, а един.", 640, 610, 32, (1, 1, 1), k, "c")
-        text(cx, "Правилата са преки пътища: едно и също от двете страни.", 640, 652, 26, (1, 1, 1), ap(t, at(T, "n5", 0.45)), "c")
+        cx.set_source_rgba(*VIOLET, k); rrect(cx, 160, 575, 960, 100, 20); cx.fill()
+        text(cx, "Три правила — не три метода, а един.", 640, 615, 32, (1, 1, 1), k, "c")
+        text(cx, "Преки пътища за: едно и също от двете страни.", 640, 655, 26, (1, 1, 1), ap(t, at(T, "n5", 0.45)), "c")
 
 # ---------- 3. Твой ред: спри и реши ----------
 def pause_icon(cx, x, y, s, a):
@@ -307,7 +366,7 @@ def scene_end(cx, t, T):
     text(cx, "„Към опита на живо“ — там е и листът за печат.", 640, 490, 32, BLUE, k, "c")
     text(cx, "Математиката се учи, като се решава.", 640, 600, 28, INK, ap(t, at(T, "e1", 0.85)), "c")
 
-SCENES = [(["v1", "v2", "v3"], scene_scale), (["p1", "p2", "p3", "p4", "p5"], scene_example), (["n1", "n2", "n3", "n4", "n5"], scene_same), (["s1", "s2", "s3"], scene_you),
+SCENES = [(["v1", "d1", "d2", "d3", "d4", "d5", "d6", "d7"], scene_def), (["v2", "v3"], scene_scale), (["p1", "p2", "p3", "p4", "p5"], scene_example), (["n1", "n2", "n3", "n4", "n5"], scene_same), (["s1", "s2", "s3"], scene_you),
           (["g1", "g2", "g3", "g4", "g5", "g6"], scene_minus), (["c1"], scene_cases), (["e1"], scene_end)]
 
 if __name__ == "__main__":

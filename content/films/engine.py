@@ -60,11 +60,23 @@ def blink(t, t0, dur=1.4):
     if t < t0 or t > t0 + dur: return 0.0
     return 0.5 - 0.5 * math.cos((t - t0) / dur * 6 * math.pi)
 
+# ---------- дроб ----------
+def frac_w(cx, s, size):
+    n, d = s[1:].split("|"); return max(text_w(cx, n, size * 0.7), text_w(cx, d, size * 0.7)) + 10
+
+def frac(cx, s, x, y, size, color=INK, alpha=1.0):
+    """s = "§числител|знаменател"; x = лявата граница, y = базовата линия на реда"""
+    n, d = s[1:].split("|"); w = frac_w(cx, s, size); fs = size * 0.7
+    text(cx, n, x + w / 2, y - size * 0.48, fs, color, alpha, "c")
+    cx.set_source_rgba(*color, alpha); cx.rectangle(x, y - size * 0.36, w, max(2.5, size * 0.06)); cx.fill()
+    text(cx, d, x + w / 2, y + size * 0.36, fs, color, alpha, "c")
+    return w
+
 # ---------- уравнение от токени ----------
 # tok = (текст, {"c": цвят, "a": алфа, "blink": t0, "strike": k 0..1, "ring": k 0..1, "box": k})
 def eq(cx, toks, x, y, size, t=0.0, align="c", gap=None):
     gap = size * 0.22 if gap is None else gap
-    ws = [text_w(cx, s, size) for s, _ in toks]
+    ws = [frac_w(cx, s, size) if s.startswith("§") else text_w(cx, s, size) for s, _ in toks]
     total = sum(ws) + gap * (len(toks) - 1)
     x0 = x - total / 2 if align == "c" else x
     pos = []; xx = x0
@@ -74,7 +86,8 @@ def eq(cx, toks, x, y, size, t=0.0, align="c", gap=None):
         if b > 0:
             cx.save(); cx.set_source_rgba(*ENERGY, 0.55 * b); rrect(cx, xx - 6, y - size * 0.82, w + 12, size * 1.05, 10); cx.fill(); cx.restore()
             col = mix(col, ACCENT, b)
-        text(cx, s, xx, y, size, col, a)
+        if s.startswith("§"): frac(cx, s, xx, y, size, col, a)
+        else: text(cx, s, xx, y, size, col, a)
         if o.get("strike", 0) > 0:
             k = o["strike"]; cx.set_source_rgba(*BAD, a); cx.set_line_width(size * 0.07)
             cx.move_to(xx - 4, y - size * 0.3); cx.line_to(xx - 4 + (w + 8) * k, y - size * 0.3 - 6 * k); cx.stroke()
