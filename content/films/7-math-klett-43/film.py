@@ -228,11 +228,8 @@ def scene_end(cx, t, T):
     text(cx, "Видя как става.", 640, 250, 36, MUTED, ap(t, 0.2), "c")
     text(cx, "Сега е твой ред!", 640, 340, 72, VIOLET, ap(t, at(T, "e1", 0.15)), "c")
     k = ap(t, at(T, "e1", 0.7))
-    if k > 0:
-        cx.set_source_rgba(*BLUE, k); rrect(cx, 300, 410, 320, 80, 18); cx.fill()
-        text(cx, "Опит на живо", 460, 462, 32, (1, 1, 1), k, "c")
-        cx.set_source_rgba(*INK, k); cx.set_line_width(3); rrect(cx, 660, 410, 320, 80, 18); cx.stroke()
-        text(cx, "Лист за печат", 820, 462, 32, INK, k, "c")
+    text(cx, "Когато филмчето свърши, натисни бутона", 640, 440, 28, MUTED, k, "c")
+    text(cx, "„Към опита на живо“ — там е и листът за печат.", 640, 490, 32, BLUE, k, "c")
     text(cx, "Математиката се учи, като се решава.", 640, 600, 28, INK, ap(t, at(T, "e1", 0.85)), "c")
 
 SCENES = [(["v1", "v2", "v3"], scene_scale), (["p1", "p2", "p3", "p4", "p5"], scene_example), (["s1", "s2", "s3"], scene_you),
