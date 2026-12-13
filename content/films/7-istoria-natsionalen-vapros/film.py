@@ -1,0 +1,410 @@
+# Филмче „Българският национален въпрос (1878–1919)“ (история 7 кл., Булвест/Клет, уроци 13–19)
+# python3 film.py → film.mp4 ;  python3 film.py 12 40 → кадри в /tmp/frames ; FAKE=1 — преглед без глас
+# Историческите граници са схематични: днешните брегове/граници (Natural Earth), изрязани с ръчно начертани линии (shapely).
+import math, os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from engine import *
+from lines import LINES
+import geo
+from shapely.geometry import Polygon, MultiPolygon
+from shapely.ops import unary_union
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SUBJ, TITLE = "История и цивилизации · 7. клас", "Българският национален въпрос"
+SEA = (0.83, 0.90, 0.96); GRAYL = (0.89, 0.88, 0.85); WHITE = (1, 1, 1)
+FREE = (0.55, 0.80, 0.52); HALF = (0.98, 0.83, 0.40); OTT = (0.93, 0.60, 0.50); LOST = (0.85, 0.25, 0.22); GAIN = (0.40, 0.70, 0.95)
+
+P = geo.make_proj(24.4, 42.0, 440, 420, 6100)
+
+def cgeom(n):
+    polys = []
+    for poly in geo.COUNTRIES[n]:
+        rings = [r for r in poly if len(r) > 3]
+        if rings:
+            g = Polygon(rings[0], rings[1:]).buffer(0)
+            polys.append(g)
+    return unary_union(polys)
+
+NEIGH = ["Bulgaria", "Macedonia", "Greece", "Albania", "Serbia", "Kosovo", "Montenegro", "Turkey", "Romania", "Bosnia and Herz.", "Croatia",
+         "Hungary", "Moldova", "Ukraine", "Italy", "Slovenia", "Cyprus", "N. Cyprus"]
+G = {n: cgeom(n) for n in NEIGH if n in geo.COUNTRIES}
+LAND = unary_union([G[n] for n in ("Bulgaria", "Macedonia", "Greece", "Albania", "Serbia", "Kosovo", "Turkey")])
+BG = G["Bulgaria"]
+
+# ръчни контури (дълж., шир.) — после се изрязват по сушата
+NORTH = Polygon([(22.0, 44.6), (29.2, 44.6), (29.2, 42.72), (27.9, 42.72), (26.45, 42.85), (25.33, 42.76), (24.2, 42.72), (24.05, 42.45), (23.6, 42.15), (22.9, 42.05), (22.0, 42.05)])
+SOUTH = Polygon([(24.05, 42.45), (24.2, 42.72), (25.33, 42.76), (26.45, 42.85), (27.9, 42.72), (29.2, 42.72), (29.2, 42.05), (28.2, 42.05), (27.4, 42.05), (26.4, 41.75),
+                 (25.6, 41.85), (25.0, 41.9), (24.5, 41.95), (24.0, 42.1)])
+MAC = Polygon([(20.3, 42.2), (21.3, 42.35), (22.4, 42.35), (23.0, 42.1), (23.6, 42.15), (24.0, 42.1), (24.5, 41.95), (24.75, 40.85), (24.75, 39.8), (22.3, 39.8), (21.0, 40.0),
+               (20.2, 40.35), (20.3, 41.3)])
+THR = Polygon([(24.5, 41.95), (25.0, 41.9), (25.6, 41.85), (26.4, 41.75), (27.4, 42.05), (28.2, 42.05), (28.05, 41.62), (26.07, 40.73), (25.6, 40.3), (24.75, 40.3), (24.75, 40.85)])
+SS = Polygon([(22.6, 44.3), (27.3, 44.3), (29.2, 43.8), (29.2, 42.0), (28.0, 41.95), (26.6, 41.75), (26.1, 41.4), (25.5, 40.6), (24.4, 40.5), (23.9, 40.85), (23.3, 41.0),
+              (22.8, 40.95), (22.4, 40.55), (22.0, 40.15), (21.0, 40.25), (20.55, 40.45), (20.4, 41.2), (20.5, 42.0), (21.2, 42.25), (21.8, 42.6), (22.0, 43.1), (22.3, 43.3),
+              (22.5, 43.7), (22.65, 44.3)])
+SDOB = Polygon([(26.6, 44.05), (26.6, 44.4), (29.2, 44.4), (29.2, 43.4), (28.17, 43.4)])
+
+PRINC = BG.intersection(NORTH)
+RUM = BG.intersection(SOUTH)
+MACG = LAND.intersection(MAC)
+THRG = LAND.intersection(THR)
+SSG = LAND.intersection(SS)
+SDOBG = BG.intersection(SDOB)
+PIRIN = BG.intersection(MAC)
+BG_THR = BG.intersection(THR)                     # Кърджалийско и Родопите (в днешна България)
+WTHR_GR = G["Greece"].intersection(THR)            # Западна Тракия (днес в Гърция)
+ETHR_TR = G["Turkey"].intersection(THR)            # Одринска Тракия до линията Мидия–Енос
+BG1885 = PRINC.union(RUM)
+BG1913 = BG1885.union(PIRIN).union(BG_THR).union(WTHR_GR).difference(SDOBG)
+BG1919 = BG.difference(SDOBG)
+
+def proj_geom(g):
+    out = []
+    gs = g.geoms if hasattr(g, "geoms") else [g]
+    for p in gs:
+        if p.is_empty or p.geom_type != "Polygon": continue
+        out.append([P(x, y) for x, y in p.exterior.coords])
+        for r in p.interiors: out.append([P(x, y) for x, y in r.coords])
+    return out
+
+GP = {n: proj_geom(g) for n, g in G.items()}
+R = {k: proj_geom(v) for k, v in dict(PRINC=PRINC, RUM=RUM, MAC=MACG, THR=THRG, SS=SSG, SDOB=SDOBG, PIRIN=PIRIN, BGTHR=BG_THR, WTHR=WTHR_GR, ETHR=ETHR_TR,
+                                         BG1885=BG1885, BG1913=BG1913, BG1919=BG1919).items()}
+
+def at(T, k, f=0.0): a, b = T[k]; return a + (b - a) * f
+def ap(t, t0, d=0.45): return fade(t, t0, d)
+
+def path(cx, polys):
+    cx.new_path()
+    for pts in polys:
+        cx.move_to(*pts[0])
+        for p in pts[1:]: cx.line_to(*p)
+        cx.close_path()
+
+def base_map(cx):
+    cx.save(); cx.rectangle(0, 106, 1280, 614); cx.clip()
+    cx.set_source_rgb(*SEA); cx.paint()
+    cx.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    for n, polys in GP.items():
+        path(cx, polys); cx.set_source_rgb(*GRAYL); cx.fill_preserve()
+        cx.set_source_rgba(1, 1, 1, 0.9); cx.set_line_width(1.2); cx.stroke()
+    cx.restore()
+
+def region(cx, key, col, k, dash=False, outline=None):
+    if k <= 0: return
+    cx.save(); cx.rectangle(0, 106, 1280, 614); cx.clip(); cx.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    path(cx, R[key])
+    if not dash:
+        cx.set_source_rgba(*col, 0.92 * k); cx.fill_preserve()
+        cx.set_source_rgba(*(outline or (1, 1, 1)), k); cx.set_line_width(1.6); cx.stroke()
+    else:
+        cx.set_source_rgba(*col, 0.18 * k); cx.fill_preserve()
+        cx.set_source_rgba(*col, k); cx.set_line_width(3.5); cx.set_dash([12, 8]); cx.stroke()
+    cx.restore()
+
+def hatch(cx, key, col, k):
+    """щриховка — загубени/спорни земи"""
+    if k <= 0: return
+    cx.save(); cx.rectangle(0, 106, 1280, 614); cx.clip(); cx.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
+    path(cx, R[key]); cx.clip()
+    cx.set_source_rgba(*col, 0.25 * k); cx.paint()
+    cx.set_source_rgba(*col, 0.85 * k); cx.set_line_width(3)
+    for i in range(-800, 1400, 16): cx.move_to(i, 106); cx.line_to(i + 614, 720)
+    cx.stroke(); cx.restore()
+
+def panel(cx, x, y, w, h, k):
+    if k <= 0: return
+    cx.set_source_rgba(1, 1, 1, 0.94 * k); rrect(cx, x, y, w, h, 18); cx.fill()
+
+def label(cx, lon, lat, s, k, size=22, col=INK):
+    if k <= 0: return
+    x, y = P(lon, lat); w = text_w(cx, s, size)
+    cx.set_source_rgba(1, 1, 1, 0.78 * k); rrect(cx, x - w / 2 - 7, y - size * 0.85, w + 14, size * 1.15, 6); cx.fill()
+    text(cx, s, x, y, size, col, k, "c")
+
+def dot(cx, lon, lat, s, k, side="r", size=20, col=INK, star=False):
+    if k <= 0: return
+    x, y = P(lon, lat)
+    if star:
+        cx.save(); cx.translate(x, y); cx.set_source_rgba(*LOST, k); cx.new_path()
+        for i in range(10):
+            r = 13 if i % 2 == 0 else 5.5; a = -math.pi / 2 + i * math.pi / 5
+            cx.line_to(r * math.cos(a), r * math.sin(a))
+        cx.close_path(); cx.fill(); cx.restore()
+    else:
+        cx.set_source_rgba(*WHITE, k); cx.arc(x, y, 7, 0, 2 * math.pi); cx.fill()
+        cx.set_source_rgba(*col, k); cx.arc(x, y, 4.5, 0, 2 * math.pi); cx.fill()
+    if s:
+        tx = x + 14 if side == "r" else x - 14
+        w = text_w(cx, s, size); bx = tx if side == "r" else tx - w
+        cx.set_source_rgba(1, 1, 1, 0.75 * k); rrect(cx, bx - 5, y - size * 0.75 + 6, w + 10, size * 1.1, 5); cx.fill()
+        text(cx, s, tx, y + 7, size, col, k, "l" if side == "r" else "r")
+
+def legend(cx, items, k, x=905, y=560, bg=True):
+    ks = [k] * len(items) if not isinstance(k, list) else k
+    if bg and max(ks) > 0:
+        panel(cx, 890, y - 18, 360, len(items) * 56 + 20, max(ks))
+    for i, (col, s, kind) in enumerate(items):
+        kk = ks[i]
+        if kk <= 0: continue
+        yy = y + i * 56
+        if kind == "dash":
+            cx.set_source_rgba(*col, kk); cx.set_line_width(3.5); cx.set_dash([8, 5]); rrect(cx, x, yy, 30, 28, 6); cx.stroke(); cx.set_dash([])
+        elif kind == "hatch":
+            cx.save(); rrect(cx, x, yy, 30, 28, 6); cx.clip(); cx.set_source_rgba(*col, 0.3 * kk); cx.paint()
+            cx.set_source_rgba(*col, kk); cx.set_line_width(3)
+            for j in range(-30, 40, 8): cx.move_to(x + j, yy); cx.line_to(x + j + 28, yy + 28)
+            cx.stroke(); cx.restore()
+        elif kind == "star":
+            cx.save(); cx.translate(x + 15, yy + 14); cx.set_source_rgba(*col, kk); cx.new_path()
+            for j in range(10):
+                r = 13 if j % 2 == 0 else 5.5; a = -math.pi / 2 + j * math.pi / 5
+                cx.line_to(r * math.cos(a), r * math.sin(a))
+            cx.close_path(); cx.fill(); cx.restore()
+        else:
+            cx.set_source_rgba(*col, kk); rrect(cx, x, yy, 30, 28, 6); cx.fill()
+        ls = wrap(cx, s, 290, 19)
+        for j, line in enumerate(ls[:2]): text(cx, line, x + 42, yy + 21 + j * 23 - (11 if len(ls) > 1 else 0), 19, INK, kk)
+
+def yearbox(cx, year, sub, k, col=ACCENT, y=140, h=150):
+    if k <= 0: return
+    panel(cx, 890, y, 360, h, k)
+    text(cx, year, 1070, y + 70, 46, col, k, "c")
+    for i, s in enumerate(wrap(cx, sub, 320, 22)): text(cx, s, 1070, y + 104 + i * 28, 22, MUTED, k, "c")
+
+def note(cx):
+    text(cx, "схема", 870, 705, 15, MUTED, 0.8, "r")
+
+# ---------- сцени ----------
+def scene_intro(cx, t, T):
+    header(cx, SUBJ, TITLE, "Мечтата")
+    base_map(cx); note(cx)
+    k = ap(t, at(T, "a1", 0.5), 1.0)
+    panel(cx, 890, 140, 360, 160, ap(t, 0.3))
+    text(cx, "Всички българи", 1070, 205, 30, INK, ap(t, 0.3), "c"); text(cx, "в една държава", 1070, 245, 30, BLUE, ap(t, at(T, "a1", 0.3)), "c")
+    kss = ap(t, T["a2"][0], 1.2)
+    region(cx, "SS", FREE, kss)
+    if kss > 0:
+        yearbox(cx, "март 1878", "Санстефански мирен договор", kss, OK, 320)
+        for i, (lo, la, s) in enumerate(((25.2, 43.45, "Мизия"), (25.6, 42.2, "Тракия"), (21.6, 41.45, "Македония"))):
+            label(cx, lo, la, s, ap(t, at(T, "a2", 0.55 + 0.12 * i)), 24, INK)
+    k3 = ap(t, T["a3"][0] - 0.1)
+    if k3 > 0:
+        yearbox(cx, "юли 1878", "Берлински конгрес — Великите сили преразглеждат договора", k3, BAD, 490, 175)
+
+def scene_berlin(cx, t, T):
+    header(cx, SUBJ, TITLE, "Берлинският договор (1878)")
+    base_map(cx); note(cx)
+    region(cx, "SS", BAD, 1 - ap(t, at(T, "b1", 0.2), 0.8) * 0.65, dash=True)
+    k1 = ap(t, at(T, "b1", 0.3), 0.8); k2 = ap(t, at(T, "b2", 0.15), 0.8); k3 = ap(t, at(T, "b3", 0.1), 0.8)
+    region(cx, "PRINC", FREE, k1); region(cx, "RUM", HALF, k2)
+    region(cx, "MAC", OTT, k3); region(cx, "THR", OTT, k3)
+    label(cx, 25.1, 43.45, "Княжество България", k1, 22)
+    label(cx, 25.6, 42.3, "Източна Румелия", k2, 22)
+    label(cx, 21.6, 41.45, "Македония", k3, 22); label(cx, 26.4, 41.25, "Одринска Тракия", k3, 22)
+    kb = ap(t, at(T, "b3", 0.55))
+    label(cx, 21.9, 43.35, "→ Сърбия", kb, 20, BAD); label(cx, 28.4, 44.55, "Сев. Добруджа → Румъния", kb, 20, BAD)
+    legend(cx, [(FREE, "свободни", "fill"), (HALF, "полусвободни", "fill"), (OTT, "под османска власт", "fill")], [k1, k2, k3], 905, 160, bg=False)
+    k4 = ap(t, T["b4"][0] - 0.1)
+    if k4 > 0:
+        panel(cx, 890, 330, 360, 250, k4)
+        text(cx, "Национален въпрос", 1070, 380, 30, BAD, k4, "c")
+        for i, s in enumerate(wrap(cx, "стремежът всички българи да бъдат обединени в една държава", 320, 24)):
+            text(cx, s, 1070, 425 + i * 32, 24, INK, ap(t, at(T, "b4", 0.3)), "c")
+
+def scene_resist(cx, t, T):
+    header(cx, SUBJ, TITLE, "След Берлин")
+    base_map(cx); note(cx)
+    region(cx, "PRINC", FREE, 1); region(cx, "RUM", HALF, 1); region(cx, "MAC", OTT, 1); region(cx, "THR", OTT, 1)
+    k1 = ap(t, at(T, "c1", 0.15))
+    yearbox(cx, "1878", "комитети „Единство“", k1, BLUE, 140, 130)
+    kk = ap(t, at(T, "c1", 0.45))
+    dot(cx, 23.15, 41.80, "Кресна", kk, "l", 20, BAD, star=True); dot(cx, 23.47, 41.88, "Разлог", kk, "r", 20, BAD, star=True)
+    if kk > 0: panel(cx, 890, 290, 360, 80, kk); text(cx, "Кресненско-Разложко въстание", 1070, 340, 21, BAD, kk, "c")
+    k2 = ap(t, at(T, "c2", 0.1))
+    if k2 > 0:
+        panel(cx, 890, 390, 360, 200, k2)
+        text(cx, "Българската екзархия", 1070, 435, 26, VIOLET, k2, "c")
+        text(cx, "над 1200 училища", 1070, 480, 30, INK, ap(t, at(T, "c2", 0.6)), "c")
+        text(cx, "в Македония и Тракия", 1070, 515, 22, MUTED, ap(t, at(T, "c2", 0.6)), "c")
+        for i, (lo, la, s, sd) in enumerate(((22.94, 40.64, "Солун", "r"), (26.56, 41.68, "Одрин", "r"), (21.33, 41.03, "Битоля", "l"), (21.43, 42.0, "Скопие", "l"),
+                                              (28.97, 41.01, "Цариград", "l"))):
+            dot(cx, lo, la, s, ap(t, at(T, "c2", 0.2 + 0.1 * i)), sd, 19, VIOLET)
+
+def scene_union(cx, t, T):
+    header(cx, SUBJ, TITLE, "Съединението (1885)")
+    base_map(cx); note(cx)
+    region(cx, "MAC", OTT, 1); region(cx, "THR", OTT, 1)
+    ku = ap(t, at(T, "d1", 0.55), 1.2)
+    region(cx, "PRINC", FREE, 1); region(cx, "RUM", mix(HALF, FREE, ku), 1)
+    dot(cx, 24.75, 42.15, "Пловдив", ap(t, at(T, "d1", 0.4)), "r", 22, OK)
+    yearbox(cx, "6.IX.1885", "Съединение на Източна Румелия с Княжество България", ap(t, at(T, "d1", 0.25)), OK, 140, 180)
+    k2 = ap(t, at(T, "d2", 0.15))
+    dot(cx, 23.04, 42.85, "Сливница", k2, "l", 22, BAD, star=True)
+    if k2 > 0:
+        x0, y0 = P(21.9, 43.32); x1, y1 = P(22.9, 42.95); arrow(cx, x0, y0, x1, y1, ap(t, at(T, "d2", 0.1), 0.8), BAD, 5)
+        panel(cx, 890, 340, 360, 110, k2); text(cx, "Сръбско-българска война", 1070, 385, 24, BAD, k2, "c")
+        text(cx, "победа при Сливница", 1070, 422, 22, INK, k2, "c")
+    k3 = ap(t, at(T, "d2", 0.6))
+    if k3 > 0: panel(cx, 890, 470, 360, 90, k3); text(cx, "Топхански акт (1886)", 1070, 512, 24, OK, k3, "c"); text(cx, "признаване", 1070, 542, 20, MUTED, k3, "c")
+
+def scene_mac(cx, t, T):
+    header(cx, SUBJ, TITLE, "Македония и Одринско")
+    base_map(cx); note(cx)
+    region(cx, "BG1885", FREE, 1)
+    region(cx, "MAC", OTT, 1); region(cx, "THR", OTT, 1)
+    k1 = ap(t, at(T, "e1", 0.3))
+    yearbox(cx, "1893", "революционна организация", k1, VIOLET, 140, 130)
+    if k1 > 0:
+        panel(cx, 890, 290, 360, 90, ap(t, at(T, "e1", 0.7)))
+        text(cx, "Гоце Делчев · Даме Груев", 1070, 345, 23, INK, ap(t, at(T, "e1", 0.7)), "c")
+    k2 = ap(t, at(T, "e2", 0.1))
+    if k2 > 0:
+        yearbox(cx, "1903", "Илинденско-Преображенско въстание", k2, BAD, 400, 160)
+        dot(cx, 21.25, 41.37, "Крушево (Илинден)", ap(t, at(T, "e2", 0.2)), "r", 20, BAD, star=True)
+        dot(cx, 27.55, 41.95, "Странджа (Преображение)", ap(t, at(T, "e2", 0.3)), "l", 20, BAD, star=True)
+        kr = ap(t, at(T, "e2", 0.65), 0.8)
+        if kr > 0:
+            for i, (a, b) in enumerate(((22.0, 41.6), (25.0, 41.6))):
+                x0, y0 = P(a, b); x1, y1 = P(a + 0.6 + 0.3 * i, b + 0.75); arrow(cx, x0, y0, x1, y1, kr, VIOLET, 5)
+            label(cx, 23.5, 42.85, "бежанци", kr, 22, VIOLET)
+
+def scene_indep(cx, t, T):
+    header(cx, SUBJ, TITLE, "Независимостта (1908)")
+    base_map(cx); note(cx)
+    region(cx, "MAC", OTT, 1); region(cx, "THR", OTT, 1)
+    kg = ap(t, at(T, "f1", 0.35), 1.0)
+    region(cx, "BG1885", mix(FREE, (0.30, 0.66, 0.36), kg), 1)
+    dot(cx, 25.63, 43.08, "Търново", ap(t, at(T, "f1", 0.2)), "r", 22, OK)
+    yearbox(cx, "22.IX.1908", "обявяване на независимостта", ap(t, at(T, "f1", 0.1)), OK, 140, 150)
+    k2 = ap(t, at(T, "f1", 0.5))
+    if k2 > 0:
+        panel(cx, 890, 310, 360, 130, k2)
+        text(cx, "Княжество", 1070, 360, 26, MUTED, k2, "c"); text(cx, "→ Царство България", 1070, 405, 28, OK, ap(t, at(T, "f1", 0.6)), "c")
+
+def scene_balkan(cx, t, T):
+    header(cx, SUBJ, TITLE, "Балканските войни (1912–1913)")
+    base_map(cx); note(cx)
+    after = ap(t, T["g4"][0] - 0.2, 1.0)
+    # преди мира: България + завоюваната Тракия, Македония — спорна
+    if after < 1:
+        a = 1 - after
+        region(cx, "BG1885", FREE, a)
+        region(cx, "MAC", OTT, a * (1 - ap(t, at(T, "g1", 0.6)) * 0.4))
+        kt = ap(t, at(T, "g2", 0.1), 1.0)
+        region(cx, "THR", mix(OTT, (0.70, 0.88, 0.62), kt), a)
+        hatch(cx, "MAC", VIOLET, ap(t, at(T, "g3", 0.1)) * a)
+    if after > 0:
+        region(cx, "BG1913", FREE, after)
+        region(cx, "PIRIN", GAIN, after * ap(t, at(T, "g4", 0.75))); region(cx, "WTHR", GAIN, after * ap(t, at(T, "g4", 0.75))); region(cx, "BGTHR", GAIN, after * ap(t, at(T, "g4", 0.75)))
+        hatch(cx, "SDOB", LOST, ap(t, at(T, "g4", 0.5)))
+        region(cx, "MAC", OTT, 0)
+    k1 = ap(t, at(T, "g1", 0.1)) * (1 - ap(t, T["g3"][0] - 0.3))
+    if k1 > 0:
+        yearbox(cx, "1912", "Балкански съюз: България, Сърбия, Гърция, Черна гора", k1, BLUE, 140, 170)
+    kod = ap(t, at(T, "g2", 0.4))
+    dot(cx, 26.56, 41.68, "Одрин", kod * (1 - after), "r", 22, OK, star=True)
+    if kod > 0 and t < T["g3"][0] - 0.2:
+        panel(cx, 890, 330, 360, 110, kod); text(cx, "март 1913", 1070, 375, 30, OK, kod, "c"); text(cx, "щурмът на Одрин", 1070, 415, 22, INK, kod, "c")
+    k3 = ap(t, T["g3"][0] - 0.2) * (1 - after)
+    if k3 > 0:
+        yearbox(cx, "юни 1913", "Междусъюзническа война", k3, BAD, 140, 130)
+        label(cx, 21.6, 41.45, "спорна Македония", k3, 22, VIOLET)
+    if after > 0:
+        yearbox(cx, "юли 1913", "Букурещки мир — първа национална катастрофа", after, BAD, 140, 170)
+        legend(cx, [(LOST, "загубена Южна Добруджа", "hatch"), (GAIN, "запазени: Пиринско и Тракия с излаз на Бяло море", "fill")],
+               [ap(t, at(T, "g4", 0.5)), ap(t, at(T, "g4", 0.75))], 905, 340)
+
+def scene_ww1(cx, t, T):
+    header(cx, SUBJ, TITLE, "Първата световна война")
+    base_map(cx); note(cx)
+    k2 = ap(t, T["h2"][0], 1.0)
+    region(cx, "BG1913", FREE, 1 - k2); region(cx, "BG1919", FREE, k2)
+    hatch(cx, "SDOB", LOST, 1)
+    hatch(cx, "WTHR", LOST, ap(t, at(T, "h2", 0.4)))
+    k1 = ap(t, at(T, "h1", 0.1)) * (1 - k2)
+    if k1 > 0:
+        yearbox(cx, "1915–1918", "с Германия и Австро-Унгария", k1, BLUE, 140, 140)
+        dot(cx, 22.73, 41.18, "Дойран", ap(t, at(T, "h1", 0.55)), "l", 22, OK, star=True)
+    if k2 > 0:
+        yearbox(cx, "27.XI.1919", "Ньойски договор — втора национална катастрофа", k2, BAD, 140, 170)
+        legend(cx, [(LOST, "Западна Тракия — без излаз на Бяло море", "hatch"), (LOST, "Западните покрайнини", "star"), (LOST, "Южна Добруджа (от 1913)", "hatch")],
+               [ap(t, at(T, "h2", 0.4)), ap(t, at(T, "h2", 0.3)), ap(t, at(T, "h2", 0.5))], 905, 340)
+        kw = ap(t, at(T, "h2", 0.3))
+        for lo, la in ((22.7, 43.0), (22.45, 42.5), (22.65, 41.45)):
+            dot(cx, lo, la, "", kw, "r", 18, LOST, star=True)
+
+def scene_err(cx, t, T):
+    header(cx, SUBJ, TITLE, "Внимавай!")
+    k = ap(t, at(T, "k1", 0.1))
+    text(cx, "Някой е написал:", 640, 200, 30, MUTED, k, "c")
+    cx.set_source_rgba(1, 1, 1, k); rrect(cx, 150, 235, 980, 140, 20); cx.fill()
+    ks = ap(t, at(T, "k2", 0.05), 0.6)
+    text(cx, "Националният въпрос възниква", 640, 293, 36, mix(INK, BAD, ks), k, "c")
+    text(cx, "със Санстефанския договор.", 640, 345, 36, mix(INK, BAD, ks), k, "c")
+    if ks > 0:
+        cx.set_source_rgba(*BAD, ks); cx.set_line_width(5)
+        for yy in (282, 334): cx.move_to(270, yy); cx.line_to(270 + 740 * ks, yy - 3); cx.stroke()
+        text(cx, "Грешно!", 640, 440, 52, BAD, ks, "c")
+    k2 = ap(t, at(T, "k2", 0.35))
+    if k2 > 0:
+        cx.set_source_rgba(*OK, 0.12 * k2); rrect(cx, 150, 480, 980, 160, 20); cx.fill()
+        text(cx, "Сан Стефано обединява българските земи.", 640, 540, 30, INK, k2, "c")
+        text(cx, "Берлинският договор ги разкъсва → национален въпрос.", 640, 595, 30, OK, ap(t, at(T, "k2", 0.6)), "c")
+
+EV = [("Берлински договор", "1878"), ("Съединението", "1885"), ("Илинденско-Преображенско въстание", "1903"), ("Независимостта", "1908")]
+SHUF = [1, 3, 0, 2]   # реда, в който са показани картите в началото
+
+def scene_you(cx, t, T):
+    header(cx, SUBJ, TITLE, "Спри и помисли")
+    c0, c1 = T["s1"][1], T["s2"][0]
+    text(cx, "Подреди по време:", 80, 175, 32, INK, ap(t, 0.2))
+    for slot, ei in enumerate(SHUF):
+        y0 = 210 + slot * 105; y1 = 210 + ei * 105
+        kmove = ap(t, at(T, "s2", 0.05 + 0.2 * ei), 0.7)
+        y = lerp(y0, y1, kmove); ka = ap(t, at(T, "s1", 0.15 + 0.1 * slot))
+        if ka <= 0: continue
+        cx.set_source_rgba(1, 1, 1, ka); rrect(cx, 80, y, 720, 85, 16); cx.fill()
+        box(cx, 80, y, 720, 85, kmove * ka, OK)
+        text(cx, EV[ei][0], 110, y + 54, 28, INK, ka)
+        if kmove > 0:
+            text(cx, EV[ei][1], 770, y + 55, 32, OK, kmove, "r")
+            cx.set_source_rgba(*OK, kmove); cx.arc(48, y + 42, 22, 0, 2 * math.pi); cx.fill(); text(cx, str(ei + 1), 48, y + 52, 26, WHITE, kmove, "c")
+    kr = ap(t, at(T, "s1", 0.5)) * (1 - ap(t, c1 - 0.2, 0.4))
+    if kr > 0:
+        panel(cx, 880, 200, 360, 260, kr)
+        cx.set_source_rgba(*VIOLET, kr); rrect(cx, 955, 230, 11, 32, 4); cx.fill(); rrect(cx, 975, 230, 11, 32, 4); cx.fill()
+        text(cx, "Спри и помисли", 1000, 257, 24, VIOLET, kr)
+        Xc, Yc, R0 = 1060, 360, 40
+        cx.set_source_rgba(*LINE, kr); cx.set_line_width(8); cx.new_path(); cx.arc(Xc, Yc, R0, 0, 2 * math.pi); cx.stroke()
+        if t >= c0:
+            f = min(1, (t - c0) / max(0.1, c1 - c0))
+            cx.set_source_rgba(*VIOLET, kr); cx.new_path(); cx.arc(Xc, Yc, R0, -math.pi / 2, -math.pi / 2 + 2 * math.pi * (1 - f)); cx.stroke()
+            text(cx, str(max(1, math.ceil(c1 - t))), Xc, Yc + 12, 34, VIOLET, kr, "c")
+
+def scene_end(cx, t, T):
+    header(cx, SUBJ, TITLE, "")
+    rows = [("1878 Берлин", "разкъсване → национален въпрос", BAD, 0.12), ("1885 Съединение", "успех", OK, 0.42), ("1908 Независимост", "успех", OK, 0.5),
+            ("1913 и 1919", "две национални катастрофи", BAD, 0.68)]
+    for i, (a, b, col, f) in enumerate(rows):
+        kk = ap(t, at(T, "x1", f))
+        cx.set_source_rgba(*col, 0.12 * kk); rrect(cx, 180, 150 + i * 90, 920, 74, 16); cx.fill()
+        text(cx, a, 220, 197 + i * 90, 30, col, kk); text(cx, b, 1060, 197 + i * 90, 26, INK, kk, "r")
+    text(cx, "Сега е твой ред!", 640, 600, 72, VIOLET, ap(t, at(T, "x1", 0.9)), "c")
+
+SCENES = [(["a1", "a2", "a3"], scene_intro), (["b1", "b2", "b3", "b4"], scene_berlin), (["c1", "c2"], scene_resist), (["d1", "d2"], scene_union),
+          (["e1", "e2"], scene_mac), (["f1"], scene_indep), (["g1", "g2", "g3", "g4"], scene_balkan), (["h1", "h2"], scene_ww1), (["k1", "k2"], scene_err),
+          (["s1", "s2"], scene_you), (["x1"], scene_end)]
+
+if __name__ == "__main__":
+    if os.environ.get("FAKE"):
+        tl, t0 = [], 0.8
+        for lid, s, extra in LINES: d = len(s) * 0.07; tl.append((lid, t0, t0 + d)); t0 += d + 1.2 + extra
+        total = t0
+    else:
+        tl, total = timeline(LINES, os.path.join(HERE, "audio")); total += 1.5
+    print("дължина", round(total, 1), "s")
+    if len(sys.argv) > 1:
+        os.makedirs("/tmp/frames", exist_ok=True)
+        render(SCENES, tl, total, None, "/tmp/frames/f.mp4", only=[float(a) for a in sys.argv[1:]])
+    else:
+        render(SCENES, tl, total, os.path.join(HERE, "audio", "_all.wav"), os.path.join(HERE, "film.mp4")); print("готово")
