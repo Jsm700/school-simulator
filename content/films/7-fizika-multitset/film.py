@@ -176,7 +176,7 @@ DIAL = {"OFF": -90, "DCV": -160, "DCA": -20}
 
 def multimeter(cx, x, y, k, disp="", disp_col=INK, ang=-90, dial_lbl=True, hl=None, s=1.0):
     """x, y — център на корпуса; връща координатите на буксите"""
-    if k <= 0: return {}
+    if k <= 0: return {nm: (x + i * 90 * s, y + 170 * s) for nm, i in JACKS.items()}
     w, h = 300 * s, 470 * s
     cx.set_source_rgba(*YEL, k); rrect(cx, x - w / 2, y - h / 2, w, h, 30 * s); cx.fill()
     cx.set_source_rgba(*INK, k); cx.set_line_width(3); rrect(cx, x - w / 2, y - h / 2, w, h, 30 * s); cx.stroke()
