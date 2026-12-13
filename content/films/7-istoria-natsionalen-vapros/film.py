@@ -32,7 +32,7 @@ LAND = unary_union([G[n] for n in ("Bulgaria", "Macedonia", "Greece", "Albania",
 BG = G["Bulgaria"]
 
 # ръчни контури (дълж., шир.) — после се изрязват по сушата
-NORTH = Polygon([(22.0, 44.6), (29.2, 44.6), (29.2, 42.72), (27.9, 42.72), (26.45, 42.85), (25.33, 42.76), (24.2, 42.72), (24.05, 42.45), (23.6, 42.15), (22.9, 42.05), (22.0, 42.05)])
+NORTH = Polygon([(22.0, 44.6), (29.2, 44.6), (29.2, 42.72), (27.9, 42.72), (26.45, 42.85), (25.33, 42.76), (24.2, 42.72), (24.05, 42.45), (24.0, 42.1), (23.6, 42.15), (22.9, 42.05), (22.0, 42.05)])
 SOUTH = Polygon([(24.05, 42.45), (24.2, 42.72), (25.33, 42.76), (26.45, 42.85), (27.9, 42.72), (29.2, 42.72), (29.2, 42.05), (28.2, 42.05), (27.4, 42.05), (26.4, 41.75),
                  (25.6, 41.85), (25.0, 41.9), (24.5, 41.95), (24.0, 42.1)])
 MAC = Polygon([(20.3, 42.2), (21.3, 42.35), (22.4, 42.35), (23.0, 42.1), (23.6, 42.15), (24.0, 42.1), (24.5, 41.95), (24.75, 40.85), (24.75, 39.8), (22.3, 39.8), (21.0, 40.0),
@@ -50,6 +50,7 @@ THRG = LAND.intersection(THR)
 SSG = LAND.intersection(SS)
 SDOBG = BG.intersection(SDOB)
 PIRIN = BG.intersection(MAC)
+MACLOST = MACG.difference(BG)
 BG_THR = BG.intersection(THR)                     # Кърджалийско и Родопите (в днешна България)
 WTHR_GR = G["Greece"].intersection(THR)            # Западна Тракия (днес в Гърция)
 ETHR_TR = G["Turkey"].intersection(THR)            # Одринска Тракия до линията Мидия–Енос
@@ -67,8 +68,18 @@ def proj_geom(g):
     return out
 
 GP = {n: proj_geom(g) for n, g in G.items()}
-R = {k: proj_geom(v) for k, v in dict(PRINC=PRINC, RUM=RUM, MAC=MACG, THR=THRG, SS=SSG, SDOB=SDOBG, PIRIN=PIRIN, BGTHR=BG_THR, WTHR=WTHR_GR, ETHR=ETHR_TR,
+R = {k: proj_geom(v) for k, v in dict(PRINC=PRINC, RUM=RUM, MAC=MACG, THR=THRG, SS=SSG, SDOB=SDOBG, MACLOST=MACLOST, PIRIN=PIRIN, BGTHR=BG_THR, WTHR=WTHR_GR, ETHR=ETHR_TR,
                                          BG1885=BG1885, BG1913=BG1913, BG1919=BG1919).items()}
+
+LT = {lid: txt for lid, txt, _ in LINES}
+class _FR(dict):
+    def __missing__(self, lid):
+        txt = LT[lid].replace("\u0300", "")
+        d = {}
+        class W(dict):
+            def __missing__(s2, w): i = txt.find(w); assert i >= 0, (lid, w); return max(0.0, i / len(txt) - 0.02)
+        self[lid] = W(); return self[lid]
+FR = _FR()
 
 def at(T, k, f=0.0): a, b = T[k]; return a + (b - a) * f
 def ap(t, t0, d=0.45): return fade(t, t0, d)
@@ -295,9 +306,10 @@ def scene_balkan(cx, t, T):
         hatch(cx, "MAC", VIOLET, ap(t, at(T, "g3", 0.1)) * a)
     if after > 0:
         region(cx, "BG1913", FREE, after)
-        region(cx, "PIRIN", GAIN, after * ap(t, at(T, "g4", 0.75))); region(cx, "WTHR", GAIN, after * ap(t, at(T, "g4", 0.75))); region(cx, "BGTHR", GAIN, after * ap(t, at(T, "g4", 0.75)))
-        hatch(cx, "SDOB", LOST, ap(t, at(T, "g4", 0.5)))
-        region(cx, "MAC", OTT, 0)
+        kz = after * ap(t, at(T, "g4", FR["g4"]["Запазва"])); region(cx, "PIRIN", GAIN, kz); region(cx, "WTHR", GAIN, kz); region(cx, "BGTHR", GAIN, kz)
+        hatch(cx, "MACLOST", LOST, ap(t, at(T, "g4", FR["g4"]["Македония"])))
+        hatch(cx, "SDOB", LOST, ap(t, at(T, "g4", FR["g4"]["Южна"])))
+        label(cx, 21.5, 41.5, "загубена", ap(t, at(T, "g4", FR["g4"]["Македония"])), 22, BAD)
     k1 = ap(t, at(T, "g1", 0.1)) * (1 - ap(t, T["g3"][0] - 0.3))
     if k1 > 0:
         yearbox(cx, "1912", "Балкански съюз: България, Сърбия, Гърция, Черна гора", k1, BLUE, 140, 170)
@@ -311,8 +323,9 @@ def scene_balkan(cx, t, T):
         label(cx, 21.6, 41.45, "спорна Македония", k3, 22, VIOLET)
     if after > 0:
         yearbox(cx, "юли 1913", "Букурещки мир — първа национална катастрофа", after, BAD, 140, 170)
-        legend(cx, [(LOST, "загубена Южна Добруджа", "hatch"), (GAIN, "запазени: Пиринско и Тракия с излаз на Бяло море", "fill")],
-               [ap(t, at(T, "g4", 0.5)), ap(t, at(T, "g4", 0.75))], 905, 340)
+        legend(cx, [(LOST, "загубени: по-голямата част от Македония", "hatch"), (LOST, "загубена: Южна Добруджа", "hatch"),
+                    (GAIN, "запазени: Пиринско и Тракия с излаз на Бяло море", "fill")],
+               [ap(t, at(T, "g4", FR["g4"]["Македония"])), ap(t, at(T, "g4", FR["g4"]["Южна"])), ap(t, at(T, "g4", FR["g4"]["Запазва"]))], 905, 340)
 
 def scene_ww1(cx, t, T):
     header(cx, SUBJ, TITLE, "Първата световна война")
@@ -351,35 +364,42 @@ def scene_err(cx, t, T):
         text(cx, "Сан Стефано обединява българските земи.", 640, 540, 30, INK, k2, "c")
         text(cx, "Берлинският договор ги разкъсва → национален въпрос.", 640, 595, 30, OK, ap(t, at(T, "k2", 0.6)), "c")
 
-EV = [("Берлински договор", "1878"), ("Съединението", "1885"), ("Илинденско-Преображенско въстание", "1903"), ("Независимостта", "1908")]
-SHUF = [1, 3, 0, 2]   # реда, в който са показани картите в началото
+EV = [("Берлинският договор", "1878", "Берлинският"), ("Съединението", "1885", "Съединѐнието"), ("Илинденско-Преображенското въстание", "1903", "Илѝнденско"),
+      ("Независимостта", "1908", "независимостта")]
+SHUF = [1, 3, 0, 2]   # кое събитие стои на всеки ред в лявата колона
 
 def scene_you(cx, t, T):
     header(cx, SUBJ, TITLE, "Спри и помисли")
     c0, c1 = T["s1"][1], T["s2"][0]
-    text(cx, "Подреди по време:", 80, 175, 32, INK, ap(t, 0.2))
+    text(cx, "Подреди по време:", 60, 165, 30, INK, ap(t, 0.2))
+    text(cx, "Разбъркани", 330, 205, 20, MUTED, ap(t, 0.2), "c"); text(cx, "По реда на времето", 930, 205, 20, MUTED, ap(t, at(T, "s1", 0.3)), "c")
+    # празни места отдясно
+    for i in range(4):
+        y = 225 + i * 108; ks = ap(t, at(T, "s1", 0.3 + 0.05 * i))
+        if ks <= 0: continue
+        cx.set_source_rgba(*MUTED, 0.6 * ks); cx.set_line_width(2.5); cx.set_dash([10, 7]); rrect(cx, 660, y, 560, 88, 16); cx.stroke(); cx.set_dash([])
+        cx.set_source_rgba(*MUTED, 0.5 * ks); cx.arc(634, y + 44, 20, 0, 2 * math.pi); cx.fill(); text(cx, str(i + 1), 634, y + 53, 24, WHITE, ks, "c")
     for slot, ei in enumerate(SHUF):
-        y0 = 210 + slot * 105; y1 = 210 + ei * 105
-        kmove = ap(t, at(T, "s2", 0.05 + 0.2 * ei), 0.7)
-        y = lerp(y0, y1, kmove); ka = ap(t, at(T, "s1", 0.15 + 0.1 * slot))
+        ka = ap(t, at(T, "s1", 0.12 + 0.08 * slot))
         if ka <= 0: continue
-        cx.set_source_rgba(1, 1, 1, ka); rrect(cx, 80, y, 720, 85, 16); cx.fill()
-        box(cx, 80, y, 720, 85, kmove * ka, OK)
-        text(cx, EV[ei][0], 110, y + 54, 28, INK, ka)
-        if kmove > 0:
-            text(cx, EV[ei][1], 770, y + 55, 32, OK, kmove, "r")
-            cx.set_source_rgba(*OK, kmove); cx.arc(48, y + 42, 22, 0, 2 * math.pi); cx.fill(); text(cx, str(ei + 1), 48, y + 52, 26, WHITE, kmove, "c")
-    kr = ap(t, at(T, "s1", 0.5)) * (1 - ap(t, c1 - 0.2, 0.4))
+        km = ap(t, at(T, "s2", FR["s2"][EV[ei][2]]), 0.8) if t > c1 - 0.5 else 0.0
+        x = lerp(60, 660, km); y = lerp(225 + slot * 108, 225 + ei * 108, km); w = lerp(540, 560, km)
+        cx.set_source_rgba(1, 1, 1, ka); rrect(cx, x, y, w, 88, 16); cx.fill()
+        box(cx, x, y, w, 88, km, OK)
+        for j, ln in enumerate(wrap(cx, EV[ei][0], w - 120, 25)): text(cx, ln, x + 26, y + (54 if len(wrap(cx, EV[ei][0], w - 120, 25)) == 1 else 38 + j * 30), 25, INK, ka)
+        if km > 0.6:
+            kk = (km - 0.6) / 0.4; text(cx, EV[ei][1], x + w - 22, y + 56, 32, OK, kk, "r")
+            cx.set_source_rgba(*OK, kk); cx.arc(634, y + 44, 21, 0, 2 * math.pi); cx.fill(); text(cx, str(ei + 1), 634, y + 53, 24, WHITE, kk, "c")
+    kr = ap(t, at(T, "s1", 0.6)) * (1 - ap(t, c1 - 0.2, 0.4))
     if kr > 0:
-        panel(cx, 880, 200, 360, 260, kr)
-        cx.set_source_rgba(*VIOLET, kr); rrect(cx, 955, 230, 11, 32, 4); cx.fill(); rrect(cx, 975, 230, 11, 32, 4); cx.fill()
-        text(cx, "Спри и помисли", 1000, 257, 24, VIOLET, kr)
-        Xc, Yc, R0 = 1060, 360, 40
-        cx.set_source_rgba(*LINE, kr); cx.set_line_width(8); cx.new_path(); cx.arc(Xc, Yc, R0, 0, 2 * math.pi); cx.stroke()
+        Xc, Yc, R0 = 1180, 152, 26
+        cx.set_source_rgba(*VIOLET, kr); rrect(cx, 905, 135, 9, 26, 3); cx.fill(); rrect(cx, 920, 135, 9, 26, 3); cx.fill()
+        text(cx, "Спри и помисли", 940, 157, 22, VIOLET, kr)
+        cx.set_source_rgba(*LINE, kr); cx.set_line_width(6); cx.new_path(); cx.arc(Xc, Yc, R0, 0, 2 * math.pi); cx.stroke()
         if t >= c0:
             f = min(1, (t - c0) / max(0.1, c1 - c0))
             cx.set_source_rgba(*VIOLET, kr); cx.new_path(); cx.arc(Xc, Yc, R0, -math.pi / 2, -math.pi / 2 + 2 * math.pi * (1 - f)); cx.stroke()
-            text(cx, str(max(1, math.ceil(c1 - t))), Xc, Yc + 12, 34, VIOLET, kr, "c")
+            text(cx, str(max(1, math.ceil(c1 - t))), Xc, Yc + 9, 24, VIOLET, kr, "c")
 
 def scene_end(cx, t, T):
     header(cx, SUBJ, TITLE, "")
