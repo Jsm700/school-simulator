@@ -190,7 +190,7 @@ def scene_today(cx, t, T):
     if kv > 0:
         x, y = to_scr(cam, *P(12.45, 41.90))
         cx.set_source_rgba(*BAD, kv); cx.set_line_width(4); cx.new_path(); cx.arc(x, y, 18, 0, 2 * math.pi); cx.stroke()
-        panel(cx, 880, 330, 370, 110, kv); text(cx, "Ватикан – най-малката", 1065, 378, 26, BAD, kv, "c"); text(cx, "в град Рим", 1065, 415, 22, MUTED, kv, "c")
+        panel(cx, 880, 330, 370, 110, kv); text(cx, "Ватикана – най-малката", 1065, 378, 26, BAD, kv, "c"); text(cx, "в град Рим", 1065, 415, 22, MUTED, kv, "c")
 
 def scene_structure(cx, t, T):
     header(cx, SUBJ, TITLE, "Държавно устройство")
