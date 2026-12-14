@@ -261,6 +261,8 @@ def scene_union(cx, t, T):
     region(cx, "PRINC", FREE, 1); region(cx, "RUM", mix(HALF, FREE, ku), 1)
     dot(cx, 24.75, 42.15, "Пловдив", ap(t, at(T, "d1", 0.4)), "r", 22, OK)
     yearbox(cx, "6.IX.1885", "Съединение на Източна Румелия с Княжество България", ap(t, at(T, "d1", 0.25)), OK, 140, 180)
+    ks = ap(t, at(T, "d1b", FR["d1b"]["Сърбия"])) * (1 - ap(t, at(T, "d2", 0.15)))
+    label(cx, 21.3, 43.75, "Сърбия", ks, 24, BAD)
     k2 = ap(t, at(T, "d2", 0.15))
     dot(cx, 23.04, 42.85, "Сливница", k2, "l", 22, BAD, star=True)
     if k2 > 0:
@@ -297,6 +299,12 @@ def scene_indep(cx, t, T):
     region(cx, "MAC", OTT, 1); region(cx, "THR", OTT, 1)
     kg = ap(t, at(T, "f1", 0.35), 1.0)
     region(cx, "BG1885", mix(FREE, (0.30, 0.66, 0.36), kg), 1)
+    k0 = ap(t, at(T, "f0", 0.05)) * (1 - ap(t, T["f1"][0] - 0.2))
+    if k0 > 0:
+        panel(cx, 890, 140, 360, 250, k0)
+        text(cx, "1878–1908", 1070, 200, 40, BLUE, k0, "c")
+        for i, ln in enumerate(["своя армия и правителство,", "но формално зависимо", "от султана"]):
+            text(cx, ln, 1070, 250 + i * 34, 24, INK if i == 0 else BAD, ap(t, at(T, "f0", 0.15 + 0.3 * i)), "c")
     dot(cx, 25.63, 43.08, "Търново", ap(t, at(T, "f1", 0.2)), "r", 22, OK)
     yearbox(cx, "22.IX.1908", "обявяване на независимостта", ap(t, at(T, "f1", 0.1)), OK, 140, 150)
     k2 = ap(t, at(T, "f1", 0.5))
@@ -421,8 +429,8 @@ def scene_end(cx, t, T):
         text(cx, a, 220, 197 + i * 90, 30, col, kk); text(cx, b, 1060, 197 + i * 90, 26, INK, kk, "r")
     text(cx, "Сега е твой ред!", 640, 600, 72, VIOLET, ap(t, at(T, "x1", 0.9)), "c")
 
-SCENES = [(["a1", "a2", "a3"], scene_intro), (["b1", "b2", "b3", "b4"], scene_berlin), (["c1", "c2"], scene_resist), (["d1", "d2"], scene_union),
-          (["e1", "e2"], scene_mac), (["f1"], scene_indep), (["g1", "g2", "g3", "g3b", "g4"], scene_balkan), (["h1", "h2"], scene_ww1), (["k1", "k2"], scene_err),
+SCENES = [(["a1", "a2", "a3"], scene_intro), (["b1", "b2", "b3", "b4"], scene_berlin), (["c1", "c2"], scene_resist), (["d1", "d1b", "d2"], scene_union),
+          (["e1", "e2"], scene_mac), (["f0", "f1"], scene_indep), (["g1", "g2", "g3", "g3b", "g4"], scene_balkan), (["h1", "h2"], scene_ww1), (["k1", "k2"], scene_err),
           (["s1", "s2"], scene_you), (["x1"], scene_end)]
 
 if __name__ == "__main__":
