@@ -249,7 +249,7 @@ async function openLesson(key,want){stopExam(true);hideDash();cur=key;setHash(ke
  $("#notes").innerHTML='<h3>Най-важното</h3><ul>'+(L.main_concepts||[]).map(c=>'<li>'+mtxt(c)+'</li>').join("")+'</ul>'+
   (Object.keys(v).length?'<h3>Речник</h3>'+Object.entries(v).map(([t,d])=>'<div class="term"><b>'+esc(t)+'</b>'+esc(d)+'</div>').join(""):"");
  const meta=(IDX[group].lessons||[]).find(l=>l.kvKey===key)||{};
- const views=[];if(String(meta.video||"").indexOf("https://media.uchko.bg/")===0)views.push(["filmche","🎬 Филмче"]);if(L.hasInteractive)views.push(["opit","🔬 Опит на живо"]);if(meta.hasSong)views.push(["pesen","🎵 Песен"]);if(!L.noElena)views.push(["elena","👩‍🏫 Изпит с Елена"]);
+ const views=[];if(String(meta.video||"").indexOf("https://media.uchko.bg/")===0)views.push(["filmche","🎬 Филмче"]);if(L.hasInteractive)views.push(["opit","🔬 Опит на живо"]);if(L.olv)views.push(["pisalishte","✍️ Писалище"]);if(meta.hasSong)views.push(["pesen","🎵 Песен"]);if(!L.noElena)views.push(["elena","👩‍🏫 Изпит с Елена"]);
  LV={key,L,meta,views,view:null};
  $("#live").innerHTML='<div class="tabs">'+views.map(v=>'<button data-v="'+v[0]+'">'+v[1]+'</button>').join("")+'<button class="share" id="share">🔗 Копирай линк</button></div><div class="frame"></div>';
  $(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="share"){copyLink(b);return}if(b.dataset.v)show(b.dataset.v)};
@@ -259,7 +259,7 @@ function show(v){if(!LV)return;if(LV.view==="elena"&&v!=="elena")stopExam(false)
  if(v==="elena"){examTab();return}
  if(v==="filmche"){const fr=$(".frame");fr.style.position="relative";fr.innerHTML='<video src="'+esc(LV.meta.video)+'" controls playsinline preload="metadata" style="width:100%;height:100%;background:#0e182a;display:block"></video>';
   const vd=fr.querySelector("video");vd.addEventListener("ended",()=>{if(LV.view!=="filmche"||fr.querySelector(".vend"))return;
-   const nx=["opit","elena","pesen"].find(k=>LV.views.some(x=>x[0]===k));const lab={opit:"🔬 Към опита на живо",elena:"👩‍🏫 Към изпита с Елена",pesen:"🎵 Към песента"};
+   const nx=["pisalishte","opit","elena","pesen"].find(k=>LV.views.some(x=>x[0]===k));const lab={pisalishte:"✍️ Към Писалището",opit:"🔬 Към опита на живо",elena:"👩‍🏫 Към изпита с Елена",pesen:"🎵 Към песента"};
    const o=document.createElement("div");o.className="vend";
    o.innerHTML='<div class="vt">Видя как става. Сега е твой ред!</div>'+(nx?'<button class="btn" data-go="'+nx+'">'+lab[nx]+'</button>':'')+
     (nx==="opit"&&String(group).indexOf("_math_")>0?'<div class="vs">Там, на първия екран, е и „🖨 Лист за печат“.</div>':'')+'<button class="btn2" data-go="again">↻ Пусни пак</button>';
@@ -433,6 +433,77 @@ async function elena(env, payload) {
   return new Response(r.body, { status: r.status, headers: { "content-type": "application/json; charset=utf-8" } });
 }
 
+/* ---------- Писалище: проверка на отговор на литературен въпрос ---------- */
+const OLV_MODEL = "claude-sonnet-5-5";
+const OLV_RULES = `Ти си учителка по български език и литература, която помага на ученик (7. клас) да напише САМ отговор на литературен въпрос (ОЛВ).
+ЖЕЛЕЗНО ПРАВИЛО: никога не пишеш изречения, които ученикът може да препише в отговора си — нито теза, нито аргумент, нито извод, нито "например можеш да напишеш…". Насочваш само с въпроси и посочваш мястото в текста. Поправките на правописа (дума → правилна дума) са позволени.
+Говориш на "ти", кратко (до 2 изречения), топло, но честно — не хвалиш слабо написано. Пишеш на книжовен български.
+Аргумент = факт от текста + тълкуване ("това показва, че…"). Преразказ без тълкуване не е аргумент. Теза = пряк отговор на въпроса в 1–2 изречения. Извод = обобщение на главната мисъл и позицията на автора, без да повтаря тезата дума по дума.
+Проверявай фактите спрямо дадения откъс И ключовите факти (и двете са верни; фактите от други глави, посочени там, също са верни). Ако ученикът твърди нещо, което го няма или противоречи на текста, посочи го във fact_errors (цитирай неговите думи и кажи накратко какво да провери — без да даваш готовото изречение). Цитатите от творбата ученикът може да пише по стария правопис.
+В "spelling" слагай само истински грешки: една дума → правилната дума, без коментари; ако няма грешки – празен списък.
+Отговаряш САМО с валиден JSON, без друг текст.`;
+
+function olvContext(L, olv) {
+  return `ТВОРБА: ${olv.work || ""}\nЛИТЕРАТУРЕН ВЪПРОС: ${olv.question}\nСХЕМА (опори на учителя):\n${olv.steps.map((s, i) => `${i + 1}. ${s.title}: ${s.opora}`).join("\n")}\n\nКЛЮЧОВИ ФАКТИ ЗА ПРОВЕРКА (за теб, не ги давай готови):\n${olv.key || ""}\n\nТЕКСТ НА ТВОРБАТА (откъс):\n${olv.source || ""}`;
+}
+
+async function claudeJson(env, system, user, maxTokens) {
+  const r = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": env.ANTHROPIC_API_KEY, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model: OLV_MODEL, max_tokens: maxTokens, thinking: { type: "between_tools" }, system, messages: [{ role: "user", content: user }] }),
+  });
+  if (!r.ok) throw new Error("AI не отговаря (" + r.status + ")");
+  const d = await r.json();
+  const t = (d.content || []).map((c) => c.text || "").join("");
+  const m = t.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error("AI върна неразбираем отговор");
+  return JSON.parse(m[0]);
+}
+
+async function handleOlv(body, env) {
+  const { keys } = await allowedKeys(env);
+  if (!keys.has(body.lessonKey)) return fail("Няма такъв урок.", 404);
+  const L = await env.LESSONS.get(body.lessonKey, "json");
+  const olv = L && L.olv;
+  if (!olv || !Array.isArray(olv.steps)) return fail("Този урок няма Писалище.", 404);
+  if (!env.ANTHROPIC_API_KEY) return fail("Писалището не е настроено.", 500);
+  const ctx = olvContext(L, olv);
+  const clip = (s, n) => String(s || "").slice(0, n);
+  const before = (Array.isArray(body.before) ? body.before : []).slice(0, 5).map((b) => `${clip(b.title, 40)}: ${clip(b.text, 1500)}`).join("\n");
+  const mode = body.mode;
+  if (mode === "step" || mode === "hint") {
+    const i = parseInt(body.step, 10);
+    const st = olv.steps[i];
+    if (!st) return fail("Няма такава стъпка.");
+    const text = clip(body.text, 2500);
+    if (mode === "step") {
+      if (text.trim().length < 10) return fail("Напиши поне едно изречение.");
+      const out = await claudeJson(env, OLV_RULES,
+        `${ctx}\n\nВЕЧЕ НАПИСАНО ОТ УЧЕНИКА (предишни стъпки):\n${before || "(нищо)"}\n\nПРОВЕРИ СТЪПКА ${i + 1} „${st.title}“ (${st.opora}).\nКритерий за тази стъпка: ${st.check || ""}\nТЕКСТ НА УЧЕНИКА:\n"""${text}"""\n\nВърни JSON: {"status":"ok"|"almost"|"no","feedback":"до 2 изречения: какво е добре и какво липсва — с въпрос, без готово изречение","fact_errors":[{"quote":"думи на ученика","why":"какво да провери"}],"spelling":[{"wrong":"дума","right":"дума"}]}`,
+        1200);
+      return json({ status: ["ok", "almost", "no"].includes(out.status) ? out.status : "almost", feedback: clip(out.feedback, 500), fact_errors: (out.fact_errors || []).slice(0, 4), spelling: (out.spelling || []).slice(0, 10) });
+    }
+    const level = Math.max(1, Math.min(3, parseInt(body.level, 10) || 1));
+    const lv = { 1: "ниво 1: един насочващ въпрос към същината на стъпката", 2: "ниво 2: насочи към конкретна сцена/детайл в текста, който да използва (назови мястото, без да пишеш изречението вместо него)", 3: "ниво 3: покажи само УСТРОЙСТВОТО на такава стъпка с пример на СЪВСЕМ ДРУГА тема (напр. за спорт, природа или училище) – примерът НЕ бива да е за забравен/унизен/ранен герой, загуба на слава, война или служба, за да не може да се препише. После кажи с една дума какво да потърси в тази творба" }[level];
+    const out = await claudeJson(env, OLV_RULES,
+      `${ctx}\n\nВЕЧЕ НАПИСАНО ОТ УЧЕНИКА:\n${before || "(нищо)"}\n\nСТЪПКА ${i + 1} „${st.title}“ (${st.opora}). Текущ текст на ученика за тази стъпка: """${text || "(празно)"}"""\nДай подсказка, ${lv}. До 2 изречения.\nВърни JSON: {"hint":"..."}`,
+      800);
+    return json({ hint: clip(out.hint, 500) });
+  }
+  if (mode === "mirror") {
+    const parts = (Array.isArray(body.parts) ? body.parts : []).slice(0, 6).map((p) => `[${clip(p.title, 40)}]\n${clip(p.text, 2500)}`).join("\n\n");
+    if (!parts.trim()) return fail("Няма текст.");
+    const out = await claudeJson(env, OLV_RULES,
+      `${ctx}\n\nЦЕЛИЯТ ОТГОВОР НА УЧЕНИКА (по части):\n${parts}\n\nРаздели отговора на изречения (точно с думите на ученика, по ред) и определи вида на всяко: "teza" | "argument" (факт + тълкуване) | "prerazkaz" (факт/събитие без тълкуване) | "izvod" | "drugo". Ако фактът е в едно изречение, а тълкуването му – в следващото, маркирай и двете като "argument". Оцени: teza 0–2, argumenti 0–3, izvod 0–2, ezik 0–3 (език, правопис, пунктуация). Обобщи в 2 изречения какво е най-силното и кое първо да поправи (без готов текст).\nВърни JSON: {"sentences":[{"text":"...","type":"...","note":"до 8 думи по желание"}],"scores":{"teza":0,"argumenti":0,"izvod":0,"ezik":0},"spelling":[{"wrong":"...","right":"..."}],"summary":"..."}`,
+      3500);
+    return json({ sentences: (out.sentences || []).slice(0, 40), scores: out.scores || {}, spelling: (out.spelling || []).slice(0, 15), summary: clip(out.summary, 600) });
+  }
+  return fail("Непознат режим.");
+}
+
+const PISAL = "<!doctype html><html lang=\"bg\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Писалище</title>\n<style>\n:root{--ink:#1d2433;--muted:#6b7280;--line:#e6dfd2;--paper:#faf6ef;--card:#fff;--acc:#B9531F;--ok:#1f7a3a;--mid:#b7791f;--bad:#c0392b;--blue:#2563C9}\n*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 \"Nunito\",\"Segoe UI\",system-ui,sans-serif}\n.wrap{max-width:900px;margin:0 auto;padding:18px 16px 60px}\n.q{background:var(--card);border-left:6px solid var(--acc);border-radius:12px;padding:14px 18px;box-shadow:0 2px 6px rgba(0,0,0,.05)}\n.q .lab{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--acc)}\n.q .txt{font-weight:800;font-size:18px;margin-top:4px}\n.how{color:var(--muted);font-size:14px;margin:10px 2px 0}\n.step{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:14px;box-shadow:0 2px 6px rgba(0,0,0,.05);border:2px solid transparent}\n.step.ok{border-color:#bfe3c9}.step.almost{border-color:#f0d9a8}.step.no{border-color:#f2c4bf}\n.step h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}\n.chip{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:#eee;color:var(--muted)}\n.chip.ok{background:#e3f3e7;color:var(--ok)}.chip.almost{background:#fbf0d9;color:var(--mid)}.chip.no{background:#fbe3e0;color:var(--bad)}\n.opora{color:var(--muted);font-size:14px;margin:6px 0 8px}\ntextarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical;background:#fffdf9}\ntextarea:focus{outline:2px solid #f3c9b3;border-color:#f3c9b3}\n.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}\nbutton{font:inherit;font-weight:800;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}\n.b1{background:var(--acc);color:#fff}.b2{background:#f1ebe1;color:var(--ink)}.b3{background:var(--blue);color:#fff}\nbutton:disabled{opacity:.5;cursor:default}\n.cnt{color:var(--muted);font-size:13px;margin-left:auto}\n.fb{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f6f3ee;font-size:15px}\n.fb .h{font-weight:800}.fb ul{margin:6px 0 0 18px;padding:0}.fb li{margin:2px 0}\n.hint{margin-top:8px;padding:8px 12px;border-radius:10px;background:#eef4ff;font-size:15px}\n.mirror{background:var(--card);border-radius:12px;padding:16px;margin-top:18px;box-shadow:0 2px 6px rgba(0,0,0,.05)}\n.mirror .s{padding:1px 3px;border-radius:4px}\n.t-teza{background:#dbe8ff}.t-argument{background:#d9f0de}.t-prerazkaz{background:#fbeac2}.t-izvod{background:#e9ddf7}.t-drugo{background:#eee}\n.leg{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin:8px 0}.leg span{padding:1px 8px;border-radius:6px}\n.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}\n.sc div{background:#f6f3ee;border-radius:10px;padding:8px 10px;font-size:14px}.sc b{font-size:20px}\n.sp{color:var(--bad);text-decoration:line-through}.spr{color:var(--ok);font-weight:800}\n.wait{color:var(--muted);font-style:italic}\n.err{color:var(--bad);font-weight:700}\n</style></head><body><div class=\"wrap\">\n<div class=\"q\"><div class=\"lab\">ЛИТЕРАТУРЕН ВЪПРОС</div><div class=\"txt\" id=\"qt\"></div></div>\n<div class=\"how\">Пишеш ти, стъпка по стъпка. Учко проверява всяка стъпка и подсказва с въпроси — няма да напише отговора вместо теб.</div>\n<div id=\"steps\"></div>\n<div class=\"row\" style=\"margin-top:16px\"><button class=\"b3\" id=\"mirrorBtn\">🪞 Огледало на целия отговор</button><button class=\"b2\" id=\"clearBtn\">Изчисти всичко</button></div>\n<div id=\"mirror\"></div>\n</div>\n<script id=\"olv\" type=\"application/json\">__OLV__</script>\n<script>\nconst KEY=__KEY__;const O=JSON.parse(document.getElementById(\"olv\").textContent);\nconst $=s=>document.querySelector(s);const esc=s=>String(s==null?\"\":s).replace(/[&<>\"]/g,c=>({\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",'\"':\"&quot;\"}[c]));\nconst LS=\"pisal-\"+KEY;let S={};try{S=JSON.parse(localStorage.getItem(LS)||\"{}\")}catch(e){}\nfunction save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}\n$(\"#qt\").textContent=O.question;\nconst ST=O.steps;S.txt=S.txt||{};S.st=S.st||{};S.lvl=S.lvl||{};\n$(\"#steps\").innerHTML=ST.map((s,i)=>'<div class=\"step\" id=\"st'+i+'\"><h3>'+(i+1)+'. '+esc(s.title)+' <span class=\"chip\" id=\"ch'+i+'\">не е проверено</span></h3><div class=\"opora\">'+esc(s.opora)+'</div>'+\n '<textarea id=\"ta'+i+'\" placeholder=\"Пиши тук…\"></textarea><div class=\"row\"><button class=\"b1\" data-a=\"check\" data-i=\"'+i+'\">Провери</button><button class=\"b2\" data-a=\"hint\" data-i=\"'+i+'\">💡 Подсказка</button><span class=\"cnt\" id=\"cn'+i+'\"></span></div><div id=\"fb'+i+'\"></div><div id=\"hn'+i+'\"></div></div>').join(\"\");\nST.forEach((s,i)=>{const ta=$(\"#ta\"+i);ta.value=S.txt[i]||\"\";upd(i);ta.addEventListener(\"input\",()=>{S.txt[i]=ta.value;save();upd(i)});if(S.st[i])chip(i,S.st[i].status,S.st[i])});\nfunction sentences(t){return (t.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g)||[]).filter(x=>x.trim().length>2).length}\nfunction upd(i){const t=$(\"#ta\"+i).value.trim();$(\"#cn\"+i).textContent=t?sentences(t)+\" изр. · \"+t.split(/\\s+/).length+\" думи\":\"\"}\nconst LAB={ok:\"✓ добре\",almost:\"½ почти\",no:\"✗ поправи\"};\nfunction chip(i,st,d){const c=$(\"#ch\"+i);c.className=\"chip \"+(st||\"\");c.textContent=LAB[st]||\"не е проверено\";$(\"#st\"+i).className=\"step \"+(st||\"\");if(d)$(\"#fb\"+i).innerHTML=fbHtml(d)}\nfunction fbHtml(d){let h='<div class=\"fb\"><div class=\"h\">'+esc(d.feedback||\"\")+'</div>';\n const fe=d.fact_errors||[];if(fe.length)h+='<div style=\"margin-top:6px\"><b>Провери в текста:</b><ul>'+fe.map(x=>'<li>„'+esc(x.quote)+'“ — '+esc(x.why)+'</li>').join(\"\")+'</ul></div>';\n const sp=d.spelling||[];if(sp.length)h+='<div style=\"margin-top:6px\"><b>Правопис:</b> '+sp.map(x=>'<span class=\"sp\">'+esc(x.wrong)+'</span> → <span class=\"spr\">'+esc(x.right)+'</span>').join(\", \")+'</div>';\n return h+'</div>'}\nasync function api(body){const r=await fetch(\"/api/olv\",{method:\"POST\",headers:{\"content-type\":\"application/json\"},body:JSON.stringify(Object.assign({lessonKey:KEY},body))});\n const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||d.detail||(\"Грешка \"+r.status));return d}\nfunction others(i){return ST.map((s,j)=>j<i?{title:s.title,text:(S.txt[j]||\"\").trim()}:null).filter(x=>x&&x.text)}\n$(\"#steps\").onclick=async e=>{const b=e.target.closest(\"button\");if(!b)return;const i=+b.dataset.i;const t=$(\"#ta\"+i).value.trim();\n if(b.dataset.a===\"check\"){if(t.length<10){$(\"#fb\"+i).innerHTML='<div class=\"fb\">Първо напиши нещо — поне едно цяло изречение.</div>';return}\n  b.disabled=true;$(\"#fb\"+i).innerHTML='<div class=\"fb wait\">Учко чете…</div>';\n  try{const d=await api({mode:\"step\",step:i,text:t,before:others(i)});S.st[i]=d;save();chip(i,d.status,d)}catch(err){$(\"#fb\"+i).innerHTML='<div class=\"fb err\">'+esc(err.message)+'</div>'}b.disabled=false}\n if(b.dataset.a===\"hint\"){const lv=Math.min(3,(S.lvl[i]||0)+1);b.disabled=true;$(\"#hn\"+i).innerHTML='<div class=\"hint wait\">Мисля за подсказка…</div>';\n  try{const d=await api({mode:\"hint\",step:i,text:t,level:lv,before:others(i)});S.lvl[i]=lv;save();$(\"#hn\"+i).innerHTML='<div class=\"hint\"><b>Подсказка '+lv+'/3:</b> '+esc(d.hint)+'</div>'}catch(err){$(\"#hn\"+i).innerHTML='<div class=\"hint err\">'+esc(err.message)+'</div>'}b.disabled=false}};\nconst TL={teza:\"теза\",argument:\"аргумент\",prerazkaz:\"преразказ\",izvod:\"извод\",drugo:\"друго\"};\n$(\"#mirrorBtn\").onclick=async()=>{const parts=ST.map((s,j)=>({title:s.title,text:(S.txt[j]||\"\").trim()})).filter(x=>x.text);\n if(!parts.length){$(\"#mirror\").innerHTML='<div class=\"mirror\">Още няма какво да покажа — напиши поне една стъпка.</div>';return}\n const b=$(\"#mirrorBtn\");b.disabled=true;$(\"#mirror\").innerHTML='<div class=\"mirror wait\">Учко чете целия отговор…</div>';\n try{const d=await api({mode:\"mirror\",parts});\n  let h='<div class=\"mirror\"><h3 style=\"margin:0\">🪞 Огледало</h3><div class=\"leg\">'+Object.entries(TL).map(([k,v])=>'<span class=\"t-'+k+'\">'+v+'</span>').join(\"\")+'</div><div>'+\n   (d.sentences||[]).map(s=>'<span class=\"s t-'+esc(TL[s.type]?s.type:\"drugo\")+'\" title=\"'+esc(TL[s.type]||\"\")+(s.note?': '+esc(s.note):\"\")+'\">'+esc(s.text)+'</span>').join(\" \")+'</div>';\n  const sc=d.scores||{};h+='<div class=\"sc\">'+[[\"teza\",\"Теза\",2],[\"argumenti\",\"Аргументи\",3],[\"izvod\",\"Извод\",2],[\"ezik\",\"Език и правопис\",3]].map(([k,l,m])=>'<div>'+l+'<br><b>'+(sc[k]==null?\"–\":sc[k])+'</b> / '+m+'</div>').join(\"\")+'</div>';\n  const sp=d.spelling||[];if(sp.length)h+='<div style=\"margin-top:10px\"><b>Правопис:</b> '+sp.map(x=>'<span class=\"sp\">'+esc(x.wrong)+'</span> → <span class=\"spr\">'+esc(x.right)+'</span>').join(\", \")+'</div>';\n  h+='<div class=\"fb\" style=\"margin-top:10px\">'+esc(d.summary||\"\")+'</div></div>';$(\"#mirror\").innerHTML=h}catch(err){$(\"#mirror\").innerHTML='<div class=\"mirror err\">'+esc(err.message)+'</div>'}b.disabled=false};\n$(\"#clearBtn\").onclick=()=>{if(!confirm(\"Да изтрия ли всичко написано?\"))return;S={txt:{},st:{},lvl:{}};save();location.reload()};\n</script></body></html>\n";
+
 async function handleApi(p, req, env) {
   const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
   const s = await readSession(req, env);
@@ -537,6 +608,8 @@ async function handleApi(p, req, env) {
   const c = s.child;
   if (!c) return fail("Избери кое дете учи.", 401);
 
+  if (p === "/api/olv") return handleOlv(body, env);
+
   if (p === "/api/wallet") {
     const [w, rw, pts] = await Promise.all([
       backend(`/children/${c.id}/wallet`),
@@ -613,7 +686,7 @@ export default {
       const { idx } = await allowedKeys(env);
       return Response.json(idx || {}, { headers: { "cache-control": "max-age=60" } });
     }
-    const m = p.match(/^\/(api\/lesson|opit|pesen)\/(.+)$/);
+    const m = p.match(/^\/(api\/lesson|opit|pesen|pisalishte)\/(.+)$/);
     if (m) {
       const key = decodeURIComponent(m[2]);
       const { keys } = await allowedKeys(env);
@@ -624,12 +697,17 @@ export default {
       }
       const L = await env.LESSONS.get(key, "json");
       if (!L) return new Response("Няма такъв урок", { status: 404 });
+      if (m[1] === "pisalishte") {
+        if (!L.olv) return new Response("Няма Писалище", { status: 404 });
+        const o = { question: L.olv.question, steps: (L.olv.steps || []).map((x) => ({ title: x.title, opora: x.opora })) };
+        return html(PISAL.replace("__OLV__", JSON.stringify(o).replace(/</g, "\\u003c")).replace("__KEY__", JSON.stringify(key)));
+      }
       if (m[1] === "opit") {
         const h = L.interactive && L.interactive.html;
         return h ? html(h) : new Response("Няма опит", { status: 404 });
       }
-      const { interactive, reviveScenes, ...rest } = L;
-      return Response.json({ ...rest, hasInteractive: !!(interactive && interactive.html) });
+      const { interactive, reviveScenes, olv, ...rest } = L;
+      return Response.json({ ...rest, olv: olv ? { question: olv.question } : undefined, hasInteractive: !!(interactive && interactive.html) });
     }
     if (p.startsWith("/api/")) {
       try {
