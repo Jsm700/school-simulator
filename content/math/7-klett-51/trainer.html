@@ -1,0 +1,697 @@
+<!doctype html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Път, скорост, време — тренировка | Учко</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap');
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Nunito', system-ui, sans-serif; background: #E9E4D8; color: #233047; display: flex; justify-content: center; padding: 24px 12px; }
+  .title-font { font-family: 'Baloo 2', system-ui, sans-serif; }
+  button { font-family: inherit; cursor: pointer; }
+  input { font-family: 'Baloo 2', system-ui, sans-serif; }
+  .app { width: 390px; max-width: 100%; background: #FBF8F3; border-radius: 20px; overflow: hidden; box-shadow: 0 8px 30px rgba(35,48,71,.18); display: flex; flex-direction: column; }
+  .header { padding: 18px 20px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #233047; }
+  .header .left { display: flex; align-items: center; gap: 10px; }
+  .header .badge { width: 34px; height: 34px; border-radius: 10px; background: #2F6690; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; }
+  .header .title { color: #FBF8F3; font-size: 14px; font-weight: 700; }
+  .newbtn { background: #2F6690; color: #FBF8F3; border: none; border-radius: 10px; padding: 8px 12px; font-size: 12px; font-weight: 800; }
+  .content { padding: 16px 20px 22px; display: flex; flex-direction: column; gap: 10px; }
+  .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #8A94A6; text-transform: uppercase; }
+  .card { background: #fff; border-radius: 16px; padding: 16px; box-shadow: 0 1px 3px rgba(35,48,71,.08); }
+  .card p { margin: 0; font-size: 14px; line-height: 1.55; }
+  .formula-strip { background: #233047; border-radius: 14px; padding: 10px 16px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .formula-strip .part { font-size: 20px; font-weight: 800; padding: 2px 8px; border-radius: 8px; }
+  .step-label { font-size: 12px; font-weight: 800; color: #8A94A6; }
+  .hist-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: #2E9E6B; font-weight: 700; }
+  .hist-row.helped { color: #B8741F; }
+  .hist-row .tick { width: 20px; height: 20px; border-radius: 6px; background: #EAF7F0; display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0; }
+  .hist-row.helped .tick { background: #FCEEDD; }
+  .chip-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .chip { border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 800; border: 2px solid #E3E7EE; background: #fff; color: #233047; }
+  .chip.selected { background: #233047; border-color: #233047; color: #FBF8F3; }
+  .action-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .action-btn { background: #233047; color: #FBF8F3; border: none; border-radius: 12px; padding: 10px 22px; font-size: 14px; font-weight: 800; }
+  .help-btn { background: #fff; color: #D9822B; border: 2px solid #F2C879; border-radius: 12px; padding: 8px 14px; font-size: 13px; font-weight: 800; }
+  .show-btn { background: #D9822B; color: #fff; border: none; border-radius: 12px; padding: 9px 14px; font-size: 13px; font-weight: 800; }
+  .field-row { display: flex; align-items: center; gap: 8px; }
+  .field-input { height: 46px; text-align: center; font-size: 19px; border-radius: 10px; border: 2px solid #E3E7EE; outline: none; background: #FBF8F3; padding: 0 10px; }
+  .field-input.wrong { border-color: #E4572E; background: #FDEEEA; }
+  .field-input.num { width: 110px; }
+  .field-input.time { width: 120px; }
+  .field-input.expr { width: 100%; }
+  .field-unit { font-size: 14px; color: #8A94A6; font-weight: 700; }
+  .mc-btn { text-align: left; background: #fff; border: 2px solid #E3E7EE; border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700; color: #233047; }
+  .mc-btn.wrong { background: #FDEEEA; border-color: #E4572E; }
+  .wrong-msg { font-size: 13px; color: #E4572E; font-weight: 700; }
+  .help-box { border-radius: 10px; padding: 10px 12px; font-size: 13px; font-weight: 700; line-height: 1.5; }
+  .help-box.h1 { background: #EAF1FA; color: #2F6690; }
+  .help-box.h2 { background: #FFF5E3; color: #8A5A12; }
+  .help-box.h3 { background: #FCEEDD; color: #233047; border: 2px solid #D9822B; }
+  .help-box .tag { display: block; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; opacity: .7; margin-bottom: 2px; }
+  .prompt { font-size: 14px; font-weight: 700; }
+  .svt { width: 100%; border-collapse: collapse; font-size: 14px; font-weight: 800; text-align: center; }
+  .svt th { font-size: 12px; color: #8A94A6; padding: 4px; }
+  .svt td { padding: 4px; border-top: 1px solid #EEE9DF; }
+  .field-input.cell { width: 80px; height: 40px; font-size: 17px; }
+  .other-body { margin-top: 8px; font-size: 13px; line-height: 1.55; display: flex; flex-direction: column; gap: 6px; }
+  .other-body .same { color: #2E9E6B; font-weight: 800; }
+  .keys-tip { font-size: 12px; color: #8A94A6; font-weight: 600; line-height: 1.5; }
+  .keys-tip b { color: #233047; background: #F1EEE7; border-radius: 4px; padding: 0 5px; }
+  .col-gap { display: flex; flex-direction: column; gap: 10px; }
+  .done-banner { padding: 14px; border-radius: 12px; background: #EAF7F0; display: flex; flex-direction: column; gap: 10px; }
+  .done-banner .text { font-size: 14px; line-height: 1.6; }
+  .footnote { font-size: 12px; color: #8A94A6; line-height: 1.5; }
+  /* сцена */
+  .scene-head { display: flex; justify-content: space-between; align-items: center; }
+  .scene-title { font-size: 13px; font-weight: 800; }
+  .scene-toggle { background: none; border: none; color: #2F6690; font-weight: 800; font-size: 12px; }
+  .scene-svg { width: 100%; height: auto; display: block; margin-top: 6px; }
+  .scene-ctrl { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .play-btn { background: #2F6690; color: #fff; border: none; border-radius: 10px; width: 40px; height: 34px; font-size: 15px; }
+  .scene-ctrl input[type=range] { flex: 1; accent-color: #2F6690; }
+  .scene-clock { font-size: 12px; font-weight: 800; color: #233047; margin-top: 6px; }
+  .scene-log { margin-top: 6px; font-size: 12px; font-weight: 700; color: #2F6690; display: flex; flex-direction: column; gap: 2px; }
+  .scene-end { font-size: 12px; font-weight: 700; color: #D9822B; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+(function () {
+  var V = {
+    bike: { emoji: '🚲', singular: 'колоездач', plural: 'колоездачи', two: 'двама колоездачи' },
+    car: { emoji: '🚗', singular: 'автомобил', plural: 'автомобили', two: 'два автомобила' },
+    truck: { emoji: '🚚', singular: 'камион', plural: 'камиони', two: 'два камиона' },
+    boat: { emoji: '⛵', singular: 'лодка', plural: 'лодки' }
+  };
+
+  var params = null, stepDefs = null, state = {}, anim = { playing: false, raf: null, last: 0 };
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  function round2(x) { return Math.round(x * 100) / 100; }
+  function fmtNum(x) { return String(round2(x)).replace('.', ','); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function fmtClock(h, m) { return pad2(h) + ':' + pad2(m); }
+  function addTime(h, m, addHours) {
+    var total = h * 60 + m + Math.round(addHours * 60);
+    total = ((total % 1440) + 1440) % 1440;
+    return { h: Math.floor(total / 60), m: total % 60 };
+  }
+  function hoursToText(t) {
+    var mins = Math.round(t * 60), h = Math.floor(mins / 60), m = mins % 60;
+    if (h && m) return h + ' ч и ' + m + ' мин';
+    if (h) return h + ' ч';
+    return m + ' мин';
+  }
+  function safeEval(expr, tval) {
+    if (typeof expr !== 'string' || !expr.trim()) return NaN;
+    var s = expr.toLowerCase().replace(/,/g, '.').replace(/\s+/g, '').replace(/делено(на)?/g, '/').replace(/умножено(по|на)?|по/g, '*').replace(/плюс/g, '+').replace(/минус/g, '-').replace(/[×xхXХ·∙]/g, '*').replace(/[÷:\\]/g, '/').replace(/[−–—]/g, '-');
+    s = s.replace(/т/g, 't');
+    if (tval != null) s = s.replace(/t1?/g, '(' + tval + ')');
+    s = s.replace(/(\d)(\()/g, '$1*$2').replace(/(\))(\d|\()/g, '$1*$2');
+    if (!/^[0-9+\-*/().]+$/.test(s)) return NaN;
+    try { var val = Function('"use strict"; return (' + s + ');')(); return typeof val === 'number' && isFinite(val) ? val : NaN; }
+    catch (e) { return NaN; }
+  }
+
+  // ---------- генериране ----------
+  function regenerate(forcedDifficulty) {
+    stopAnim();
+    var difficulty = forcedDifficulty || state.difficulty || 'medium';
+    var speedPool = [15, 20, 24, 25, 30, 35, 40, 45, 50, 60];
+    var percentPool = [10, 15, 20, 25, 30, 40, 50];
+    var ratioPool = [[2, 3], [3, 4], [3, 5], [4, 5], [5, 6], [2, 5]];
+    var unitPool = [6, 8, 10, 12, 15];
+    var startH = 6 + Math.floor(Math.random() * 5);
+    var startM = pick([0, 15, 30, 45]);
+    var finalTOptions = [1, 1.5, 2, 2.5, 3];
+    var roll = Math.random();
+    var scenario = roll < 1 / 3 ? 'meeting' : roll < 2 / 3 ? 'catchup' : 'river';
+    var vehicleKey = scenario === 'river' ? 'boat' : pick(['bike', 'car', 'truck']);
+    var relationType = difficulty === 'advanced' ? (Math.random() < 0.5 ? 'percent' : 'ratio') : null;
+    var p;
+
+    if (scenario === 'meeting') {
+      var vA, vB, relationText, relationHint, relationShow;
+      if (relationType === 'percent') {
+        vA = pick(speedPool); var percent = pick(percentPool); var sign = Math.random() < 0.5 ? 1 : -1;
+        vB = round2(vA * (1 + sign * percent / 100));
+        relationText = sign > 0 ? ('с ' + percent + '% по-голяма от скоростта на първия') : ('с ' + percent + '% по-малка от скоростта на първия');
+        relationHint = sign > 0 ? ('Увеличи ' + vA + ' с ' + percent + '%: ' + vA + ' + ' + vA + '×' + percent + '/100') : ('Намали ' + vA + ' с ' + percent + '%: ' + vA + ' − ' + vA + '×' + percent + '/100');
+        relationShow = (sign > 0 ? vA + ' + ' : vA + ' − ') + vA + '×' + percent + '/100 = ' + fmtNum(vB) + ' км/ч';
+      } else if (relationType === 'ratio') {
+        var mn = pick(ratioPool), m = mn[0], n = mn[1], u = pick(unitPool);
+        vA = u * m; vB = u * n;
+        relationText = 'скоростите им се отнасят като ' + m + ' : ' + n;
+        relationHint = 'Една „част“ е ' + vA + ' ÷ ' + m + '. Вторият има ' + n + ' такива части.';
+        relationShow = vA + ' ÷ ' + m + ' × ' + n + ' = ' + vB + ' км/ч';
+      } else { vA = pick(speedPool); vB = pick(speedPool); }
+      var t0min = pick([0, 15, 30, 45]), finalT = pick(finalTOptions);
+      var combinedRate = round2(vA + vB), headstart = round2(vA * t0min / 60), remaining = round2(combinedRate * finalT);
+      var D = round2(remaining + headstart);
+      var secondStart = addTime(startH, startM, t0min / 60);
+      p = { scenario: scenario, vehicleKey: vehicleKey, vA: vA, vB: vB, t0min: t0min, finalT: finalT, combinedRate: combinedRate,
+        headstart: headstart, remaining: remaining, D: D, startH: startH, startM: startM, secondStart: secondStart,
+        eventClock: addTime(secondStart.h, secondStart.m, finalT) };
+    } else if (scenario === 'catchup') {
+      var slowV, fastV, relationText, relationHint, relationShow, t0min2, finalT2, tries = 0;
+      do {
+        if (relationType === 'percent') {
+          slowV = pick(speedPool); var percent2 = pick(percentPool);
+          fastV = round2(slowV * (1 + percent2 / 100));
+          relationText = 'с ' + percent2 + '% по-голяма от скоростта на по-бавния';
+          relationHint = 'Увеличи ' + slowV + ' с ' + percent2 + '%: ' + slowV + ' + ' + slowV + '×' + percent2 + '/100';
+          relationShow = slowV + ' + ' + slowV + '×' + percent2 + '/100 = ' + fmtNum(fastV) + ' км/ч';
+        } else if (relationType === 'ratio') {
+          var mn2 = pick(ratioPool), m2 = mn2[0], n2 = mn2[1], u2 = pick(unitPool);
+          slowV = u2 * m2; fastV = u2 * n2;
+          relationText = 'скоростите им се отнасят като ' + m2 + ' : ' + n2 + ' (бавен : бърз)';
+          relationHint = 'Една „част“ е ' + slowV + ' ÷ ' + m2 + '. Бързият има ' + n2 + ' такива части.';
+          relationShow = slowV + ' ÷ ' + m2 + ' × ' + n2 + ' = ' + fastV + ' км/ч';
+        } else {
+          var a = pick(speedPool), b = pick(speedPool); while (b === a) b = pick(speedPool);
+          slowV = Math.min(a, b); fastV = Math.max(a, b);
+        }
+        t0min2 = pick([15, 30, 45, 60]);
+        finalT2 = slowV * (t0min2 / 60) / (fastV - slowV);
+        tries++;
+        // искаме времето да излиза в цели минути и да не е абсурдно дълго
+      } while ((Math.abs(finalT2 * 60 - Math.round(finalT2 * 60)) > 1e-6 || finalT2 > 4) && tries < 300);
+      var diffRate = round2(fastV - slowV), headstart2 = round2(slowV * t0min2 / 60);
+      var secondStart2 = addTime(startH, startM, t0min2 / 60);
+      p = { scenario: scenario, vehicleKey: vehicleKey, slowV: slowV, fastV: fastV, t0min: t0min2, diffRate: diffRate,
+        headstart: headstart2, finalT: round2(finalT2), finalTExact: finalT2, startH: startH, startM: startM, secondStart: secondStart2,
+        eventClock: addTime(secondStart2.h, secondStart2.m, finalT2) };
+    } else {
+      var vBoat, vCurrent, relationText, relationHint, relationShow;
+      if (relationType === 'percent') {
+        vBoat = pick([12, 15, 18, 20, 24, 25, 30]); var percent3 = pick([10, 20, 25, 30]);
+        vCurrent = round2(vBoat * percent3 / 100);
+        relationText = 'скоростта на течението е ' + percent3 + '% от собствената скорост на лодката';
+        relationHint = 'Вземи ' + percent3 + '% от ' + vBoat + ': ' + vBoat + '×' + percent3 + '/100';
+        relationShow = vBoat + '×' + percent3 + '/100 = ' + fmtNum(vCurrent) + ' км/ч';
+      } else if (relationType === 'ratio') {
+        var mn3 = pick([[5, 1], [4, 1], [6, 1], [5, 2], [3, 1]]), m3 = mn3[0], n3 = mn3[1], u3 = pick([2, 3, 4, 5]);
+        vBoat = u3 * m3; vCurrent = u3 * n3;
+        relationText = 'скоростите на лодката и течението се отнасят като ' + m3 + ' : ' + n3;
+        relationHint = 'Една „част“ е ' + vBoat + ' ÷ ' + m3 + '. Течението има ' + n3 + ' такива части.';
+        relationShow = vBoat + ' ÷ ' + m3 + ' × ' + n3 + ' = ' + vCurrent + ' км/ч';
+      } else { vBoat = pick([12, 15, 18, 20, 24, 25, 30]); vCurrent = pick([2, 3, 4, 5, 6]); }
+      var riverDirection = Math.random() < 0.5 ? 'with' : 'against';
+      var effectiveV = riverDirection === 'with' ? round2(vBoat + vCurrent) : round2(vBoat - vCurrent);
+      var finalT3 = pick(finalTOptions);
+      p = { scenario: scenario, vehicleKey: 'boat', vBoat: vBoat, vCurrent: vCurrent, riverDirection: riverDirection,
+        effectiveV: effectiveV, finalT: finalT3, D: round2(effectiveV * finalT3), startH: startH, startM: startM,
+        eventClock: addTime(startH, startM, finalT3) };
+    }
+    p.difficulty = difficulty; p.relationType = relationType;
+    p.relationText = relationText; p.relationHint = relationHint; p.relationShow = relationShow;
+    params = p;
+    stepDefs = buildSteps(p);
+    state = { difficulty: difficulty, step: 0, val: '', mcSelected: null, wrong: false, help: 0, history: [],
+      selfCount: 0, helpedCount: 0, animT: 0, sceneOpen: true, val1: '', val2: '', otherOpen: false };
+    render();
+  }
+
+  // ---------- стъпки ----------
+  // Метод: двама участници → две формули s = v·t → връзка за пътищата + връзка за времената → едно уравнение с t1.
+  // help: [насока, половината път, ето как]; answerRaw — какво се записва при „Покажи ми“
+  function cf(x) { return fmtNum(x); } // число с десетична запетая
+  function buildSteps(p) {
+    var steps = [], v = V[p.vehicleKey];
+    var t0h = (p.t0min || 0) / 60;
+    var question = p.scenario === 'meeting' ? 'В колко часа ще се срещнат?' : p.scenario === 'catchup' ? 'В колко часа ще го настигне?' : 'В колко часа ще пристигне?';
+    steps.push({ type: 'mc', prompt: 'Първо: какво пита задачата?',
+      options: ['Колко е разстоянието (s)', 'Каква е скоростта (v)', 'Колко време ще мине (t) — и в колко часа'],
+      correctIndex: 2, wrongMsg: 'Прочети пак последното изречение — то е въпросът.',
+      help: ['Последното изречение на задачата е въпросът. Прочети го пак.',
+        'Въпросът е „' + question + '“. За часовник ни трябва колко време ще мине.',
+        'Търсим времето t. После ще го добавим към часа на тръгване.'],
+      historyFmt: function () { return 'Търсим: t (време), после часа'; } });
+
+    if (p.difficulty === 'advanced') {
+      var isRiver = p.scenario === 'river', isMeeting = p.scenario === 'meeting';
+      var subj = isRiver ? 'течението' : isMeeting ? 'втория' : 'по-бързия';
+      var base = isRiver ? 'лодката (' + p.vBoat + ' км/ч)' : isMeeting ? 'първия (' + p.vA + ' км/ч)' : 'по-бавния (' + p.slowV + ' км/ч)';
+      var target = isRiver ? p.vCurrent : isMeeting ? p.vB : p.fastV;
+      steps.push({ type: 'expr', prompt: 'Скоростта на ' + subj + ' не е дадена направо. Пресметни я от скоростта на ' + base + '. Напиши сметката.',
+        target: target, tol: 0.05, wrongMsg: 'Не е това. Виж помощта.',
+        help: ['В условието скоростта на ' + subj + ' е описана чрез друга скорост. Намери това изречение.', p.relationHint, p.relationShow],
+        answerRaw: p.relationShow.split(' = ')[0],
+        historyFmt: function (raw) { return 'Скорост на ' + subj + ': ' + raw + ' = ' + cf(target) + ' км/ч'; } });
+    }
+
+    if (p.scenario === 'river') return riverSteps(p, steps);
+
+    var meeting = p.scenario === 'meeting';
+    var v1 = meeting ? p.vA : p.slowV, v2 = meeting ? p.vB : p.fastV;
+    var who1 = meeting ? 'първият (от град 1)' : 'по-бавният', who2 = meeting ? 'вторият (от град 2)' : 'по-бързият';
+    var t1exact = t0h + (p.finalTExact || p.finalT), t1 = round2(t1exact);
+    p.v1 = v1; p.v2 = v2; p.t1 = t1; p.t0h = t0h;
+
+    steps.push({ type: 'table', prompt: 'Имаме двама участници → две формули: s1 = v1·t1 и s2 = v2·t2. Попълни скоростите им.',
+      v1: v1, v2: v2, wrongMsg: 'Някоя скорост не е вярна. Виж помощта.',
+      help: ['Намери в условието скоростта на всеки от двамата. Участник 1 е ' + who1 + ', участник 2 е ' + who2 + '.',
+        'Участник 1: ' + v1 + ' км/ч. Участник 2 — виж ' + (p.difficulty === 'advanced' ? 'какво пресметна на предишната стъпка.' : 'второто изречение.'),
+        'v1 = ' + cf(v1) + ' км/ч, v2 = ' + cf(v2) + ' км/ч'],
+      answerRaw: [cf(v1), cf(v2)],
+      historyFmt: function () { return 'v1 = ' + cf(v1) + ', v2 = ' + cf(v2) + ' км/ч'; } });
+
+    if (t0h > 0) {
+      steps.push({ type: 'numeric', prompt: 'Колко часа са ' + p.t0min + ' минути? (ще ни трябва за времената)',
+        target: t0h, tol: 0.01, unit: 'ч', wrongMsg: 'Не е това. Виж помощта.',
+        help: ['Колко минути има в един час?', 'Раздели минутите на 60: ' + p.t0min + ' ÷ 60', p.t0min + ' ÷ 60 = ' + cf(t0h) + ' ч'],
+        answerRaw: cf(t0h), historyFmt: function (x) { return p.t0min + ' мин = ' + x + ' ч'; } });
+    }
+
+    // връзка за пътищата
+    var sOpts = meeting ? ['s1 = s2', 's1 + s2 = ' + cf(p.D), 's1 − s2 = ' + cf(p.D)] : ['s1 = s2', 's1 + s2 = целия път', 's1 > s2'];
+    steps.push({ type: 'mc', prompt: 'Каква е връзката между пътищата s1 и s2? Пусни анимацията и гледай двете скоби.',
+      options: sOpts, correctIndex: meeting ? 1 : 0, wrongMsg: 'Не е това. Виж помощта.',
+      help: meeting
+        ? ['Представи си момента на срещата. Каква част от пътя е минал всеки? Има ли парче, което никой не е минал?',
+           'Първият е минал s1 от град 1, вторият — s2 от град 2. Заедно са покрили целия път между градовете.',
+           's1 + s2 = ' + cf(p.D) + ' км']
+        : ['Откъде тръгват двамата? Къде са в момента, когато бързият настига бавния?',
+           'Тръгват от едно и също място и в момента на настигането са на едно и също място.',
+           'Значи са изминали еднакъв път: s1 = s2'],
+      historyFmt: function () { return 'Пътища: ' + sOpts[meeting ? 1 : 0]; } });
+
+    // връзка за времената
+    var tOpts = t0h > 0 ? ['t1 = t2', 't2 = t1 − ' + cf(t0h), 't2 = t1 + ' + cf(t0h)] : ['t1 = t2', 't2 = t1 − 0,5', 't2 = t1 + 0,5'];
+    var tCorrect = t0h > 0 ? 1 : 0;
+    steps.push({ type: 'mc', prompt: 'Каква е връзката между времената t1 и t2 (колко време е карал всеки до ' + (meeting ? 'срещата' : 'настигането') + ')?',
+      options: tOpts, correctIndex: tCorrect, wrongMsg: 'Не е това. Виж помощта.',
+      help: t0h > 0
+        ? ['Кой е тръгнал по-рано? Той е карал повече или по-малко време от другия?',
+           'Участник 1 тръгва ' + p.t0min + ' мин (' + cf(t0h) + ' ч) по-рано, а спират в един и същи момент → участник 2 кара с ' + cf(t0h) + ' ч по-малко.',
+           't2 = t1 − ' + cf(t0h)]
+        : ['Тръгват ли в един и същи момент? Спират ли в един и същи момент?',
+           'Тръгват едновременно и ' + (meeting ? 'се срещат' : 'се засичат') + ' в един момент → карали са еднакво време.',
+           't1 = t2 (означаваме го просто t)'],
+      historyFmt: function () { return 'Времена: ' + tOpts[tCorrect]; } });
+
+    // уравнение с едно неизвестно
+    var t2expr = t0h > 0 ? '(t1 − ' + cf(t0h) + ')' : 't1';
+    var eqShow = meeting ? cf(v1) + '·t1 + ' + cf(v2) + '·' + t2expr + ' = ' + cf(p.D) : cf(v1) + '·t1 = ' + cf(v2) + '·' + t2expr;
+    var eqHalf = meeting ? cf(v1) + '·t1 + ' + cf(v2) + '·t2 = ' + cf(p.D) : cf(v1) + '·t1 = ' + cf(v2) + '·t2';
+    steps.push({ type: 'equation', prompt: 'Сега напиши едно уравнение само с t1: в връзката за пътищата смени s1 с v1·t1, а s2 с v2·t2, после махни t2 чрез връзката за времената.',
+      root: t1exact, t0h: t0h, wrongMsg: 'Уравнението не е вярно. Виж помощта.',
+      help: ['Започни от връзката за пътищата (' + sOpts[meeting ? 1 : 0] + ') и смени всяко s с v·t.',
+        'Получаваш ' + eqHalf + '. ' + (t0h > 0 ? 'Сега смени t2 с (t1 − ' + cf(t0h) + ').' : 'Тук t2 е същото като t1.'),
+        eqShow],
+      answerRaw: eqShow,
+      historyFmt: function (raw) { return 'Уравнение: ' + raw; } });
+
+    // решаване
+    var a = meeting ? round2(v1 + v2) : round2(v2 - v1), b = round2(meeting ? p.D + v2 * t0h : v2 * t0h);
+    var expanded = meeting
+      ? (t0h > 0 ? cf(v1) + '·t1 + ' + cf(v2) + '·t1 − ' + cf(v2 * t0h) + ' = ' + cf(p.D) : cf(v1) + '·t1 + ' + cf(v2) + '·t1 = ' + cf(p.D))
+      : cf(v1) + '·t1 = ' + cf(v2) + '·t1 − ' + cf(v2 * t0h);
+    var moved = meeting ? cf(a) + '·t1 = ' + cf(b) : cf(v2 * t0h) + ' = ' + cf(v2) + '·t1 − ' + cf(v1) + '·t1 = ' + cf(a) + '·t1';
+    steps.push({ type: 'numeric', prompt: 'Реши уравнението. Колко е t1?',
+      target: t1, tol: 0.02, unit: 'ч', wrongMsg: 'Не е това. Провери като заместиш числото в уравнението.',
+      help: ['Разкрий скобите' + (t0h > 0 ? '' : ' (ако има)') + ', събери членовете с t1 от едната страна, а числата — от другата.',
+        expanded + '  →  ' + moved,
+        't1 = ' + cf(b) + ' ÷ ' + cf(a) + ' = ' + cf(t1) + ' ч (' + hoursToText(t1) + ')'],
+      answerRaw: cf(t1), historyFmt: function (x) { return 't1 = ' + x + ' ч'; } });
+
+    steps.push({ type: 'time', prompt: 'В колко часа ' + (meeting ? 'ще се срещнат' : 'ще го настигне') + '? (чч:мм)', targetH: p.eventClock.h, targetM: p.eventClock.m,
+      wrongMsg: 'Не е това. Виж помощта.',
+      help: ['t1 е времето на участник 1. В колко часа е тръгнал той?',
+        't1 = ' + hoursToText(t1) + '. Добави го към ' + fmtClock(p.startH, p.startM) + '.',
+        fmtClock(p.startH, p.startM) + ' + ' + hoursToText(t1) + ' = ' + fmtClock(p.eventClock.h, p.eventClock.m)],
+      historyFmt: function () { return (meeting ? 'Среща в ' : 'Настига в ') + fmtClock(p.eventClock.h, p.eventClock.m); } });
+    return steps;
+  }
+
+  function riverSteps(p, steps) {
+    var w = p.riverDirection === 'with';
+    steps.push({ type: 'mc', prompt: 'Пусни анимацията горе. Течението помага ли на лодката?',
+      options: ['Да — плава по течението (скоростите се събират)', 'Не — плава срещу течението (скоростите се изваждат)'],
+      correctIndex: w ? 0 : 1, wrongMsg: 'Прочети пак посоката спрямо течението.',
+      help: ['Сравни истинската лодка с бледата (тя е „без течение“). Коя е по-напред?',
+        'В условието пише „' + (w ? 'по течението' : 'срещу течението') + '“.',
+        w ? 'По течението — водата я бута напред, скоростите се събират.' : 'Срещу течението — водата я дърпа назад, скоростите се изваждат.'],
+      historyFmt: function () { return w ? 'По течението' : 'Срещу течението'; } });
+    steps.push({ type: 'expr', prompt: 'Тук участникът е един: s = v·t. Колко е v — скоростта на лодката спрямо брега? Напиши сметката.',
+      target: p.effectiveV, tol: 0.01, wrongMsg: 'Не е това. Виж помощта.',
+      help: ['Лодката има своя скорост, а водата под нея също се движи. ' + (w ? 'Помага ли ѝ?' : 'Пречи ли ѝ?'),
+        (w ? 'Събери: ' + p.vBoat + ' + ' + cf(p.vCurrent) : 'Извади: ' + p.vBoat + ' − ' + cf(p.vCurrent)),
+        p.vBoat + (w ? ' + ' : ' − ') + cf(p.vCurrent) + ' = ' + cf(p.effectiveV) + ' км/ч'],
+      answerRaw: p.vBoat + (w ? '+' : '-') + cf(p.vCurrent), historyFmt: function (raw) { return 'v = ' + raw + ' = ' + cf(p.effectiveV) + ' км/ч'; } });
+    var eq = cf(p.D) + ' = ' + cf(p.effectiveV) + '·t';
+    steps.push({ type: 'equation', prompt: 'Напиши уравнението s = v·t с числата от задачата (неизвестното е t).',
+      root: p.finalT, t0h: 0, wrongMsg: 'Уравнението не е вярно. Виж помощта.',
+      help: ['Колко е s (разстоянието до пристанището)? Колко е v (току-що го пресметна)?', 's = ' + cf(p.D) + ', v = ' + cf(p.effectiveV) + '. Сложи ги в s = v·t.', eq],
+      answerRaw: eq, historyFmt: function (raw) { return 'Уравнение: ' + raw; } });
+    steps.push({ type: 'numeric', prompt: 'Реши уравнението. Колко е t?', target: p.finalT, tol: 0.05, unit: 'ч',
+      wrongMsg: 'Не е това. Провери като заместиш числото в уравнението.',
+      help: ['Ако ' + cf(p.effectiveV) + ' пъти t е ' + cf(p.D) + ', как намираш t?', 'Раздели: t = ' + cf(p.D) + ' ÷ ' + cf(p.effectiveV), 't = ' + cf(p.D) + ' ÷ ' + cf(p.effectiveV) + ' = ' + cf(p.finalT) + ' ч'],
+      answerRaw: cf(p.finalT), historyFmt: function (x) { return 't = ' + x + ' ч'; } });
+    steps.push({ type: 'time', prompt: 'В колко часа ще пристигне? (чч:мм)', targetH: p.eventClock.h, targetM: p.eventClock.m,
+      wrongMsg: 'Не е това. Виж помощта.',
+      help: ['Към кой час добавяме t?', cf(p.finalT) + ' ч = ' + hoursToText(p.finalT) + '. Добави ги към ' + fmtClock(p.startH, p.startM) + '.',
+        fmtClock(p.startH, p.startM) + ' + ' + hoursToText(p.finalT) + ' = ' + fmtClock(p.eventClock.h, p.eventClock.m)],
+      historyFmt: function () { return 'Пристига в ' + fmtClock(p.eventClock.h, p.eventClock.m); } });
+    return steps;
+  }
+
+  // „Провери по друг начин“ — старият метод със скорост на сближаване, само за четене
+  function otherWayHtml() {
+    var p = params, L = [];
+    if (p.scenario === 'meeting') {
+      if (p.t0min > 0) L.push('Първият кара сам ' + p.t0min + ' мин: ' + p.vA + ' · ' + cf(p.t0min / 60) + ' = ' + cf(p.headstart) + ' км → остават ' + cf(p.D) + ' − ' + cf(p.headstart) + ' = ' + cf(p.remaining) + ' км.');
+      L.push('Карат един срещу друг → всеки час разстоянието намалява с ' + p.vA + ' + ' + cf(p.vB) + ' = ' + cf(p.combinedRate) + ' км.');
+      L.push(cf(p.t0min > 0 ? p.remaining : p.D) + ' ÷ ' + cf(p.combinedRate) + ' = ' + cf(p.finalT) + ' ч ' + (p.t0min > 0 ? 'от тръгването на втория (' + fmtClock(p.secondStart.h, p.secondStart.m) + ')' : 'от ' + fmtClock(p.startH, p.startM)) + ' → ' + fmtClock(p.eventClock.h, p.eventClock.m) + '.');
+    } else if (p.scenario === 'catchup') {
+      L.push('Бавният кара сам ' + p.t0min + ' мин: ' + p.slowV + ' · ' + cf(p.t0min / 60) + ' = ' + cf(p.headstart) + ' км преднина.');
+      L.push('Карат в една посока → всеки час бързият наваксва ' + cf(p.fastV) + ' − ' + p.slowV + ' = ' + cf(p.diffRate) + ' км.');
+      L.push(cf(p.headstart) + ' ÷ ' + cf(p.diffRate) + ' = ' + cf(p.finalT) + ' ч от тръгването на бързия (' + fmtClock(p.secondStart.h, p.secondStart.m) + ') → ' + fmtClock(p.eventClock.h, p.eventClock.m) + '.');
+    } else {
+      L.push('Проверка: за ' + cf(p.finalT) + ' ч със скорост ' + cf(p.effectiveV) + ' км/ч лодката минава ' + cf(p.effectiveV) + ' · ' + cf(p.finalT) + ' = ' + cf(round2(p.effectiveV * p.finalT)) + ' км — точно разстоянието до пристанището.');
+    }
+    var title = p.scenario === 'river' ? '🔁 Провери отговора' : '🔁 Провери по друг начин (скорост на сближаване)';
+    return '<div class="card other"><button class="scene-toggle" id="otherBtn">' + title + (state.otherOpen ? ' ▲' : ' ▼') + '</button>' +
+      (state.otherOpen ? '<div class="other-body">' + L.map(function (l) { return '<div>' + l + '</div>'; }).join('') + '<div class="same">Същият отговор ✅</div></div>' : '') + '</div>';
+  }
+
+  function problemText() {
+    var p = params, v = V[p.vehicleKey];
+    if (p.scenario === 'meeting') {
+      var first = 'Два града са на ' + fmtNum(p.D) + ' км. От първия град към втория тръгва ' + v.singular + ' в ' + fmtClock(p.startH, p.startM) + ' ч със скорост ' + p.vA + ' км/ч.';
+      var sp = p.relationType === 'ratio' ? 'а ' + p.relationText : p.difficulty === 'advanced' ? 'със скорост ' + p.relationText : 'със скорост ' + p.vB + ' км/ч';
+      var second = p.t0min > 0 ? ' От втория град насреща му тръгва друг ' + v.singular + ' ' + p.t0min + ' минути по-късно, ' + sp + '.'
+        : ' В същия момент от втория град насреща му тръгва друг ' + v.singular + ', ' + sp + '.';
+      return first + second + ' В колко часа ще се срещнат?';
+    }
+    if (p.scenario === 'catchup') {
+      var st = p.relationType === 'ratio' ? '. Скоростите им се отнасят като ' + p.relationText.replace('скоростите им се отнасят като ', '') : p.difficulty === 'advanced' ? ' със скорост ' + p.relationText : ' със скорост ' + p.fastV + ' км/ч';
+      return 'От едно и също място, в една и съща посока, тръгват ' + v.two + '. По-бавният тръгва в ' + fmtClock(p.startH, p.startM) + ' ч със скорост ' + p.slowV + ' км/ч. По-бързият тръгва ' + p.t0min + ' минути по-късно' + st + '. В колко часа ще го настигне?';
+    }
+    var cur = p.difficulty === 'advanced' ? ', а ' + p.relationText : ', а скоростта на течението е ' + p.vCurrent + ' км/ч';
+    return 'Лодка плава ' + (p.riverDirection === 'with' ? 'по течението' : 'срещу течението') + ' на река. Собствената ѝ скорост е ' + p.vBoat + ' км/ч' + cur + '. Тръгва в ' + fmtClock(p.startH, p.startM) + ' ч. До пристанището има ' + fmtNum(p.D) + ' км. В колко часа ще пристигне?';
+  }
+
+  // ---------- анимация ----------
+  function sceneSetup() {
+    var p = params, t0h = (p.t0min || 0) / 60;
+    var logStep = p.finalT > 1.2 ? 1 : p.finalT > 0.6 ? 0.5 : 0.25;
+    var tmax = t0h + Math.min(Math.max(logStep, 0.6 * p.finalT), p.finalT * 0.9);
+    var L = p.scenario === 'catchup' ? p.fastV * p.finalT * 1.15 : p.D;
+    return { t0h: t0h, logStep: logStep, tmax: tmax, L: L };
+  }
+  function sceneAt(t) {
+    var p = params, s = sceneSetup();
+    if (p.scenario === 'meeting') {
+      var a = p.vA * t, b = p.D - p.vB * Math.max(0, t - s.t0h);
+      return { objs: [{ pos: a, flip: true }, { pos: b, flip: false, waiting: t < s.t0h }], gap: b - a, gapLabel: 'между тях' };
+    }
+    if (p.scenario === 'catchup') {
+      var sl = p.slowV * t, fa = p.fastV * Math.max(0, t - s.t0h);
+      return { objs: [{ pos: sl, tag: 'бавен', flip: true }, { pos: fa, tag: 'бърз', flip: true, waiting: t < s.t0h }], gap: sl - fa, gapLabel: 'бавният е напред с' };
+    }
+    var pos = p.effectiveV * t, ghost = Math.min(p.vBoat * t, p.D);
+    return { objs: [{ pos: pos }], ghost: ghost, gap: p.D - pos, gapLabel: 'до пристанището' };
+  }
+
+  function drawScene() {
+    var svgEl = document.getElementById('sceneSvg');
+    if (!svgEl) return;
+    var p = params, s = sceneSetup(), t = Math.min(Math.round(state.animT * 60) / 60, s.tmax), sc = sceneAt(t);
+    var X0 = 24, X1 = 326;
+    function x(pos) { return X0 + (X1 - X0) * Math.max(0, Math.min(pos, s.L)) / s.L; }
+    var emoji = V[p.vehicleKey].emoji, out = '';
+    if (p.scenario === 'river') {
+      out += '<rect x="' + X0 + '" y="52" width="' + (X1 - X0) + '" height="26" rx="6" fill="#D6E8F5"/>';
+      var dir = p.riverDirection === 'with' ? 1 : -1, shift = ((t * 40) % 40) * dir;
+      for (var i = 0; i < 9; i++) {
+        var ax = X0 + 20 + i * 36 + shift; if (ax < X0 + 6 || ax > X1 - 6) continue;
+        out += '<text x="' + ax + '" y="70" font-size="12" fill="#2F6690" text-anchor="middle">' + (dir > 0 ? '→' : '←') + '</text>';
+      }
+      out += '<text x="' + X0 + '" y="100" font-size="11" font-weight="700" fill="#8A94A6">старт</text>';
+      out += '<text x="' + X1 + '" y="100" font-size="11" font-weight="700" fill="#8A94A6" text-anchor="end">пристанище 🏁</text>';
+      out += '<text x="' + x(sc.ghost) + '" y="48" font-size="20" text-anchor="middle" opacity=".3">' + emoji + '</text>';
+      out += '<text x="' + x(sc.ghost) + '" y="22" font-size="9" fill="#8A94A6" text-anchor="middle">без течение</text>';
+      out += '<text x="' + x(sc.objs[0].pos) + '" y="50" font-size="24" text-anchor="middle">' + emoji + '</text>';
+    } else {
+      out += '<line x1="' + X0 + '" y1="62" x2="' + X1 + '" y2="62" stroke="#233047" stroke-width="5" stroke-linecap="round"/>';
+      if (p.scenario === 'meeting') {
+        out += '<text x="' + X0 + '" y="82" font-size="11" font-weight="700" fill="#8A94A6">град 1</text>';
+        out += '<text x="' + X1 + '" y="82" font-size="11" font-weight="700" fill="#8A94A6" text-anchor="end">град 2</text>';
+      } else {
+        out += '<text x="' + X0 + '" y="82" font-size="11" font-weight="700" fill="#8A94A6">старт</text>';
+      }
+      sc.objs.forEach(function (o) {
+        var cx = x(o.pos);
+        out += '<g transform="translate(' + cx + ',52)' + (o.flip ? ' scale(-1,1)' : '') + '"><text x="0" y="0" font-size="24" text-anchor="middle" opacity="' + (o.waiting ? '.45' : '1') + '">' + emoji + '</text></g>';
+        var ty = (o.tag === 'бърз' && Math.abs(x(sc.objs[0].pos) - cx) < 44) ? 10 : 22;
+        if (o.tag) out += '<text x="' + cx + '" y="' + ty + '" font-size="10" font-weight="800" fill="#233047" text-anchor="middle">' + o.tag + (o.waiting ? ' (чака)' : '') + '</text>';
+        else if (o.waiting) out += '<text x="' + cx + '" y="22" font-size="10" font-weight="800" fill="#8A94A6" text-anchor="middle">чака</text>';
+      });
+    }
+    // скоби: s1, s2 и разстоянието помежду им
+    function r1(x) { return String(Math.round(x * 10) / 10).replace('.', ','); }
+    function br(xa, xb, y, col) {
+      if (xb - xa < 2) return '';
+      return '<line x1="' + xa + '" y1="' + y + '" x2="' + xb + '" y2="' + y + '" stroke="' + col + '" stroke-width="2.5"/>' +
+        '<line x1="' + xa + '" y1="' + (y - 5) + '" x2="' + xa + '" y2="' + (y + 5) + '" stroke="' + col + '" stroke-width="2"/>' +
+        '<line x1="' + xb + '" y1="' + (y - 5) + '" x2="' + xb + '" y2="' + (y + 5) + '" stroke="' + col + '" stroke-width="2"/>';
+    }
+    function lab(xc, y, col, txt, anchor) { return '<text x="' + xc + '" y="' + y + '" font-size="11" font-weight="800" fill="' + col + '" text-anchor="' + (anchor || 'middle') + '">' + txt + '</text>'; }
+    var C1 = '#2F6690', C2 = '#2E9E6B', CG = '#D9822B';
+    if (p.scenario === 'meeting') {
+      var xa = x(sc.objs[0].pos), xb = x(sc.objs[1].pos), s1 = sc.objs[0].pos, s2 = p.D - sc.objs[1].pos;
+      out += br(X0, xa, 98, C1) + br(xa, xb, 98, CG) + br(xb, X1, 98, C2);
+      if (s1 > 0.01) out += lab(Math.max(X0 + 22, (X0 + xa) / 2), 114, C1, 's1 = ' + r1(s1));
+      if (s2 > 0.01) out += lab(Math.min(X1 - 22, (xb + X1) / 2), 114, C2, 's2 = ' + r1(s2));
+      out += lab(175, 134, CG, 'между тях: ' + r1(sc.gap) + ' км  ·  s1 + s2 + между тях = ' + r1(p.D));
+    } else if (p.scenario === 'catchup') {
+      var xs = x(sc.objs[0].pos), xf = x(sc.objs[1].pos);
+      out += br(X0, xs, 96, C1) + (sc.objs[0].pos > 0.01 ? lab(Math.min(xs + 4, X1 - 60), 100, C1, ' s1 = ' + r1(sc.objs[0].pos), 'start') : '');
+      out += br(X0, xf, 114, C2) + (sc.objs[1].pos > 0.01 ? lab(Math.min(xf + 4, X1 - 60), 118, C2, ' s2 = ' + r1(sc.objs[1].pos), 'start') : '');
+      out += lab(175, 136, CG, 'бавният е напред с ' + r1(sc.gap) + ' км (s1 − s2)');
+    } else {
+      var xp = x(sc.objs[0].pos);
+      out += br(X0, xp, 112, C1) + (sc.objs[0].pos > 0.01 ? lab((X0 + xp) / 2, 128, C1, 's = ' + r1(sc.objs[0].pos)) : '');
+      out += lab(X1, 134, CG, 'остават ' + r1(sc.gap) + ' км', 'end');
+    }
+    svgEl.innerHTML = out;
+
+    var clock = addTime(p.startH, p.startM, t);
+    document.getElementById('sceneClock').textContent = '🕒 ' + fmtClock(clock.h, clock.m) + ' · минали ' + hoursToText(t) + ' от първото тръгване';
+    var slider = document.getElementById('sceneSlider');
+    if (slider && document.activeElement !== slider) slider.value = Math.round(1000 * t / s.tmax);
+
+    // бележки „за всеки час / половин час“
+    var logs = [], unit = s.logStep === 1 ? '1 ч' : s.logStep === 0.5 ? '30 мин' : '15 мин';
+    if (s.t0h > 0 && t >= s.t0h - 1e-9) {
+      var who = p.scenario === 'catchup' ? 'бързият' : 'вторият';
+      logs.push('Тръгва и ' + who + ': ' + sc.gapLabel + ' ' + fmtNum(sceneAt(s.t0h).gap) + ' км');
+    }
+    for (var k = 1; s.t0h + k * s.logStep <= t + 1e-9; k++) {
+      var tk = s.t0h + k * s.logStep, prev = sceneAt(tk - s.logStep).gap, now = sceneAt(tk).gap;
+      logs.push('+' + unit + ': ' + sc.gapLabel + ' ' + fmtNum(now) + ' км (−' + fmtNum(prev - now) + ')');
+    }
+    document.getElementById('sceneLog').innerHTML = logs.map(function (l) { return '<div>' + l + '</div>'; }).join('');
+    document.getElementById('sceneEnd').textContent = t >= s.tmax - 1e-9 ? 'Анимацията спира тук — нататък го сметни ти 🙂' : '';
+    var pb = document.getElementById('playBtn'); if (pb) pb.textContent = anim.playing ? '⏸' : '▶';
+  }
+  function stopAnim() { anim.playing = false; if (anim.raf) cancelAnimationFrame(anim.raf); anim.raf = null; }
+  function playAnim() {
+    var s = sceneSetup();
+    if (state.animT >= s.tmax - 1e-9) state.animT = 0;
+    anim.playing = true; anim.last = performance.now();
+    var speed = s.tmax / 6; // цялата анимация ≈ 6 секунди
+    function frame(now) {
+      if (!anim.playing) return;
+      state.animT = Math.min(s.tmax, state.animT + (now - anim.last) / 1000 * speed);
+      anim.last = now; drawScene();
+      if (state.animT >= s.tmax) { stopAnim(); drawScene(); return; }
+      anim.raf = requestAnimationFrame(frame);
+    }
+    anim.raf = requestAnimationFrame(frame);
+    drawScene();
+  }
+
+  // ---------- проверки ----------
+  function advance(historyText, helped) {
+    if (helped) state.helpedCount++; else state.selfCount++;
+    state.history = state.history.concat([{ text: historyText, helped: helped }]);
+    state.step++; state.wrong = false; state.val = ''; state.val1 = ''; state.val2 = ''; state.eqMsg = null; state.mcSelected = null; state.help = 0;
+    render();
+  }
+  function wasHelped() { return state.help >= 2; }
+  function check() {
+    var def = stepDefs[state.step], ok = false;
+    if (def.type === 'numeric') {
+      var v = safeEval(String(state.val));
+      ok = !isNaN(v) && Math.abs(v - def.target) <= def.tol;
+    } else if (def.type === 'expr') {
+      var e = safeEval(state.val); ok = !isNaN(e) && Math.abs(e - def.target) <= def.tol;
+    } else if (def.type === 'table') {
+      var a1 = safeEval(String(state.val1)), a2 = safeEval(String(state.val2));
+      ok = Math.abs(a1 - def.v1) <= 0.05 && Math.abs(a2 - def.v2) <= 0.05;
+    } else if (def.type === 'equation') {
+      var r = checkEquation(state.val, def);
+      if (r !== true) { state.wrong = true; state.eqMsg = r; render(); return; }
+      ok = true;
+    } else if (def.type === 'time') {
+      var m = /^(\d{1,2})\s*[:.,ч ]\s*(\d{2})$/.exec(String(state.val).trim());
+      ok = !!m && parseInt(m[1], 10) === def.targetH && parseInt(m[2], 10) === def.targetM;
+    }
+    if (ok) advance(def.historyFmt(state.val), wasHelped());
+    else { state.wrong = true; render(); }
+  }
+  // уравнението е вярно, ако е изпълнено при верния корен и НЕ е изпълнено при друго число
+  function checkEquation(raw, def) {
+    var txt = String(raw).toLowerCase().replace(/т/g, 't');
+    if (/t2/.test(txt.replace(/\s+/g, ''))) return 'Остави само t1 — смени t2 чрез връзката за времената.';
+    var parts = txt.split('=');
+    if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) return 'Уравнението трябва да има знак = и две страни.';
+    if (!/t/.test(txt)) return 'В уравнението трябва да има неизвестно t1.';
+    function diff(tv) { var L = safeEval(parts[0], tv), R = safeEval(parts[1], tv); return { d: Math.abs(L - R), m: Math.max(1, Math.abs(L), Math.abs(R)) }; }
+    var at = diff(def.root), other = diff(def.root + 1.7);
+    if (isNaN(at.d) || isNaN(other.d)) return 'Не разбирам записа. Пиши например 25t1 = 50(t1 − 0,5).';
+    if (at.d > 0.005 * at.m) return def.wrongMsg;
+    if (other.d <= 0.005 * other.m) return 'Това е вярно за всяко t1 — не е уравнение, което ни казва колко е t1.';
+    return true;
+  }
+  function selectMc(idx) {
+    var def = stepDefs[state.step]; state.mcSelected = idx;
+    if (idx === def.correctIndex) advance(def.historyFmt(), wasHelped());
+    else { state.wrong = true; render(); }
+  }
+  function takeShown() {
+    var def = stepDefs[state.step];
+    if (def.type === 'table') { advance(def.historyFmt(), true); return; }
+    advance(def.historyFmt(def.answerRaw), true);
+  }
+
+  // ---------- рисуване ----------
+  function render() {
+    var active = document.activeElement, id = active && active.id;
+    var sel = active && typeof active.selectionStart === 'number' ? active.selectionStart : null;
+    renderNow();
+    if (id && id !== 'sceneSlider') {
+      var el = document.getElementById(id);
+      if (el) { el.focus(); if (sel !== null && el.setSelectionRange) try { el.setSelectionRange(sel, sel); } catch (e) {} }
+    }
+  }
+
+  function helpHtml(def) {
+    var out = '', tags = ['Насока', 'Половината път', 'Ето как'];
+    for (var i = 0; i < state.help && i < 3; i++) out += '<div class="help-box h' + (i + 1) + '"><span class="tag">' + tags[i] + '</span>' + def.help[i] + '</div>';
+    var btns = '';
+    if (state.help < 2) btns += '<button class="help-btn" id="helpBtn">💡 ' + (state.help === 0 ? 'Помощ' : 'Още помощ') + '</button>';
+    else if (state.help === 2) btns += '<button class="help-btn" id="helpBtn">👀 Покажи ми</button>';
+    else if (def.type !== 'mc' && def.type !== 'time') btns += '<button class="show-btn" id="takeBtn">Разбрах, продължи →</button>';
+    return out + (btns ? '<div class="action-row">' + btns + '</div>' : '');
+  }
+
+  function renderNow() {
+    var app = document.getElementById('app'), p = params;
+    var done = state.step >= stepDefs.length, def = done ? null : stepDefs[state.step];
+
+    var formulaHtml = ['s', '=', 'v', '·', 't'].map(function (t) {
+      var isT = t === 't';
+      return '<div class="part title-font" style="color:' + (isT ? '#233047' : '#FBF8F3') + ';background:' + (isT ? '#F2C879' : 'transparent') + '">' + t + '</div>';
+    }).join('');
+    var diffHtml = [['medium', 'Средно'], ['advanced', 'Напреднало']].map(function (d) {
+      return '<button class="chip' + (state.difficulty === d[0] ? ' selected' : '') + '" data-diff="' + d[0] + '">' + d[1] + '</button>';
+    }).join('');
+    var historyHtml = state.history.map(function (r) {
+      return '<div class="hist-row' + (r.helped ? ' helped' : '') + '"><div class="tick">' + (r.helped ? '💡' : '✓') + '</div><div>' + r.text + '</div></div>';
+    }).join('');
+
+    var sceneHtml = '<div class="card"><div class="scene-head"><div class="scene-title">🎬 Виж как се движат</div>' +
+      '<button class="scene-toggle" id="sceneToggle">' + (state.sceneOpen ? 'скрий' : 'покажи') + '</button></div>' +
+      (state.sceneOpen ? '<svg class="scene-svg" id="sceneSvg" viewBox="0 0 350 142"></svg>' +
+        '<div class="scene-ctrl"><button class="play-btn" id="playBtn">▶</button><input type="range" id="sceneSlider" min="0" max="1000" value="0"></div>' +
+        '<div class="scene-clock" id="sceneClock"></div><div class="scene-log" id="sceneLog"></div><div class="scene-end" id="sceneEnd"></div>' : '') +
+      '</div>';
+
+    var body = '';
+    if (!done) {
+      var inner = '<div class="prompt">' + def.prompt + '</div>';
+      if (def.type === 'mc') {
+        inner += def.options.map(function (label, idx) {
+          return '<button class="mc-btn' + (state.mcSelected === idx && state.wrong ? ' wrong' : '') + '" data-mc="' + idx + '">' + label + '</button>';
+        }).join('');
+      } else if (def.type === 'table') {
+        var vv = V[p.vehicleKey].emoji;
+        inner += '<table class="svt"><tr><th></th><th>s (км)</th><th>v (км/ч)</th><th>t (ч)</th></tr>' +
+          '<tr><td>' + vv + ' 1</td><td>s1</td><td><input id="val1Input" class="field-input cell' + (state.wrong ? ' wrong' : '') + '" type="text" inputmode="decimal" placeholder="v1" value="' + state.val1 + '"></td><td>t1</td></tr>' +
+          '<tr><td>' + vv + ' 2</td><td>s2</td><td><input id="val2Input" class="field-input cell' + (state.wrong ? ' wrong' : '') + '" type="text" inputmode="decimal" placeholder="v2" value="' + state.val2 + '"></td><td>t2</td></tr></table>' +
+          '<div class="action-row"><button class="action-btn" id="checkBtn">Провери</button></div>';
+      } else if (def.type === 'equation') {
+        inner += '<input id="valInput" class="field-input expr' + (state.wrong ? ' wrong' : '') + '" type="text" placeholder="' + (p.scenario === 'river' ? 'напр. 60 = 20t' : 'напр. 25t1 = 50(t1 − 0,5)') + '" value="' + state.val + '">' +
+          '<div class="keys-tip">Неизвестното пиши като <b>t1</b> (или <b>t</b>). Умножение: <b>*</b>, <b>х</b> или направо <b>25t1</b>. Скоби: <b>( )</b>.</div>' +
+          '<div class="action-row"><button class="action-btn" id="checkBtn">Провери</button></div>';
+      } else {
+        var cls = def.type === 'numeric' ? 'num' : def.type === 'time' ? 'time' : 'expr';
+        var ph = def.type === 'time' ? 'чч:мм' : def.type === 'expr' ? 'напр. 20+30' : '?';
+        var im = def.type === 'expr' ? 'text' : 'decimal';
+        inner += '<div class="field-row"><input id="valInput" class="field-input ' + cls + (state.wrong ? ' wrong' : '') + '" type="text" inputmode="' + im + '" placeholder="' + ph + '" value="' + state.val + '">' +
+          (def.unit ? '<div class="field-unit">' + def.unit + '</div>' : '') + '</div>' +
+          (def.type !== 'time' ? '<div class="keys-tip">Можеш да пишеш число или направо сметката. Деление: <b>/</b> или <b>:</b> · умножение: <b>*</b> или <b>х</b> · десетична запетая: <b>,</b> или <b>.</b></div>' : '<div class="keys-tip">Напиши часа така: <b>9:15</b> (или 9.15)</div>') +
+          '<div class="action-row"><button class="action-btn" id="checkBtn">Провери</button></div>';
+      }
+      if (state.wrong) inner += '<div class="wrong-msg">' + (state.eqMsg || def.wrongMsg) + '</div>';
+      inner += helpHtml(def);
+      body = '<div class="card col-gap">' + inner + '</div>';
+    } else {
+      var txt = p.scenario === 'meeting' ? 'Ще се срещнат в ' : p.scenario === 'catchup' ? 'Ще го настигне в ' : 'Ще пристигне в ';
+      var total = state.selfCount + state.helpedCount;
+      body = '<div class="done-banner"><div class="text">✅ ' + txt + fmtClock(p.eventClock.h, p.eventClock.m) + ' ч.<br>' +
+        'Сам: <b>' + state.selfCount + ' от ' + total + '</b> стъпки' + (state.helpedCount ? ' · с помощ: ' + state.helpedCount : ' — браво!') + '</div>' +
+        '<button class="newbtn" id="nextBtn" style="align-self:flex-start">Следваща задача ⟳</button></div>';
+    }
+
+    app.innerHTML =
+      '<div class="header"><div class="left"><div class="badge">Уч</div><div class="title title-font">МатСцена — Път/скорост/време</div></div>' +
+      '<button class="newbtn" id="newBtn">Нова задача ⟳</button></div>' +
+      '<div class="content">' +
+        '<div class="chip-row">' + diffHtml + '</div>' +
+        '<div class="card"><p>' + problemText() + '</p></div>' +
+        sceneHtml +
+        '<div class="formula-strip">' + formulaHtml + '</div>' +
+        '<div class="step-label">Стъпка ' + Math.min(state.step + 1, stepDefs.length) + ' от ' + stepDefs.length + '</div>' +
+        historyHtml + body + (done ? otherWayHtml() : '') +
+        '<div class="footnote">Заседнал си? Натисни „💡 Помощ“ — всеки път казва малко повече. Стъпките, взети с помощ, се отбелязват с 💡.</div>' +
+      '</div>';
+
+    bind();
+    drawScene();
+  }
+
+  function on(id, ev, fn) { var el = document.getElementById(id); if (el) el.addEventListener(ev, fn); }
+  function bind() {
+    on('newBtn', 'click', function () { regenerate(); });
+    on('nextBtn', 'click', function () { regenerate(); });
+    document.querySelectorAll('[data-diff]').forEach(function (b) { b.addEventListener('click', function () { regenerate(b.getAttribute('data-diff')); }); });
+    document.querySelectorAll('[data-mc]').forEach(function (b) { b.addEventListener('click', function () { selectMc(parseInt(b.getAttribute('data-mc'), 10)); }); });
+    on('valInput', 'input', function (e) { state.val = e.target.value; state.wrong = false; state.eqMsg = null; render(); });
+    on('valInput', 'keydown', function (e) { if (e.key === 'Enter') check(); });
+    on('checkBtn', 'click', check);
+    on('val1Input', 'input', function (e) { state.val1 = e.target.value; state.wrong = false; render(); });
+    on('val2Input', 'input', function (e) { state.val2 = e.target.value; state.wrong = false; render(); });
+    on('val1Input', 'keydown', function (e) { if (e.key === 'Enter') check(); });
+    on('val2Input', 'keydown', function (e) { if (e.key === 'Enter') check(); });
+    on('otherBtn', 'click', function () { state.otherOpen = !state.otherOpen; render(); });
+    on('helpBtn', 'click', function () { state.help++; render(); });
+    on('takeBtn', 'click', takeShown);
+    on('sceneToggle', 'click', function () { state.sceneOpen = !state.sceneOpen; stopAnim(); render(); });
+    on('playBtn', 'click', function () { if (anim.playing) { stopAnim(); drawScene(); } else playAnim(); });
+    on('sceneSlider', 'input', function (e) { stopAnim(); state.animT = sceneSetup().tmax * e.target.value / 1000; drawScene(); });
+  }
+
+  regenerate();
+})();
+</script>
+</body>
+</html>

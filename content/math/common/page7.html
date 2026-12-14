@@ -71,6 +71,8 @@ function intro(){
  var c=el('div','card');c.appendChild(el('div','rule',L.introRule));
  L.levels.forEach(function(o,i){var b=el('button','on','<b>Ниво '+(i+1)+' — '+o[0]+'  →</b><br><span style="font-weight:600;font-size:14px;opacity:.85">'+o[1]+'</span>');b.style.textAlign='center';
   b.onclick=function(){LV=i+1;ci=0;resetScore();showCard();};c.appendChild(b);});
+ (L.extra||[]).forEach(function(x){var b=el('button','on','<b>'+x.label+'  →</b><br><span style="font-weight:600;font-size:14px;opacity:.85">'+x.sub+'</span>');b.style.textAlign='center';
+  b.onclick=function(){clearInterval(timerId);x.run(app,intro,el);};c.appendChild(b);});
  var row=el('div','row');[1,2].forEach(function(l){var p=el('button','small noprint','🖨 Лист за печат — ниво '+l);p.onclick=function(){LV=l;printSheet();};row.appendChild(p);});c.appendChild(row);
  app.appendChild(c);
 }

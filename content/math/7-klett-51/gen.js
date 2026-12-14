@@ -113,6 +113,17 @@
       { title: "Уравнението", n: 3, kind: "quiz", gen: "genEq", rule: "Среща: пътищата се събират до цялото разстояние. Настигане: пътищата са равни. Натам и обратно: пътят е един и същ, времената се различават." },
       { title: "Цялата задача", n: 3, kind: "inputs", gen: "genFull", rule: "Таблица → уравнение → реши → отговори на <b>въпроса</b> (може да пита за минути или за цялото разстояние)." }
     ],
+    // Тренажор (МатГеймс / „Математор“): анимация + таблица s/v/t + връзки + уравнение с t1 + помощ на 3 нива. Източник: trainer.html в тази папка.
+    extra: [{ label: "🎯 Тренажор с анимация", sub: "виждаш как се движат · таблица s, v, t · уравнение · помощ на всяка стъпка",
+      run: function (app, back, el) {
+        var html = /*TRAINER*/null; if (!html) return;
+        app.innerHTML = "";
+        var b = el("button", "small", "← Към урока"); b.onclick = function () { clearInterval(tm); back(); }; app.appendChild(b);
+        var f = document.createElement("iframe"); f.title = "Тренажор"; f.style.cssText = "width:100%;border:0;display:block;min-height:600px;background:transparent";
+        f.srcdoc = html; app.appendChild(f);
+        var tm = setInterval(function () { try { var d = f.contentDocument; if (!d || !d.body) return; var h = Math.max(d.body.scrollHeight, d.documentElement.scrollHeight); if (Math.abs(f.offsetHeight - h) > 4) f.style.height = h + "px"; } catch (e) {} }, 300);
+        window.scrollTo(0, 0);
+      } }],
     printLead: "Направи таблица (v, t, s), състави уравнение и отговори на въпроса.",
     print: function (lv) {
       var out = [], seen = {};
