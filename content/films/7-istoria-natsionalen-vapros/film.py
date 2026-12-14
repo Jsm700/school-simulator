@@ -45,8 +45,9 @@ SDOB = Polygon([(26.6, 44.05), (26.6, 44.4), (29.2, 44.4), (29.2, 43.4), (28.17,
 
 PRINC = BG.intersection(NORTH)
 RUM = BG.intersection(SOUTH)
-MACG = LAND.intersection(MAC)
-THRG = LAND.intersection(THR)
+THRBIG = Polygon([(24.5, 42.3), (28.5, 42.3), (28.2, 42.05), (28.05, 41.62), (26.07, 40.73), (25.6, 40.3), (24.75, 40.3), (24.75, 40.85), (24.0, 42.1)])
+MACG = LAND.intersection(MAC).difference(PRINC).difference(RUM)
+THRG = LAND.intersection(THR.union(THRBIG)).difference(PRINC).difference(RUM).difference(MACG)
 SSG = LAND.intersection(SS)
 SDOBG = BG.intersection(SDOB)
 PIRIN = BG.intersection(MAC)
