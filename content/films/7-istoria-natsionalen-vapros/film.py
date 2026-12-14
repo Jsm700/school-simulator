@@ -51,7 +51,7 @@ THRBIG = Polygon([(24.5, 42.3), (28.5, 42.3), (28.2, 42.05), (28.05, 41.62), (26
 MACG = LAND.intersection(MAC).difference(PRINC).difference(RUM)
 THRG = LAND.intersection(THR.union(THRBIG)).difference(PRINC).difference(RUM).difference(MACG)
 SSG = LAND.intersection(SS)
-POMORG = G["Serbia"].intersection(POMOR)
+POMORG = G["Serbia"].intersection(SSG)
 NDOBG = G["Romania"].intersection(NDOB)
 SDOBG = BG.intersection(SDOB)
 PIRIN = BG.intersection(MAC)
@@ -219,7 +219,7 @@ def scene_berlin(cx, t, T):
     label(cx, 21.6, 41.45, "Македония", k3, 22); label(cx, 26.4, 41.25, "Одринска Тракия", k3, 22)
     kp = ap(t, at(T, "b3", FR["b3"]["Поморавието"]), 0.6); kd = ap(t, at(T, "b3", FR["b3"]["Северна"]), 0.6)
     hatch(cx, "POMOR", LOST, kp); hatch(cx, "NDOB", LOST, kd)
-    label(cx, 22.05, 43.05, "Поморавие → Сърбия", kp, 20, BAD); label(cx, 28.55, 44.75, "Сев. Добруджа → Румъния", kd, 20, BAD)
+    label(cx, 21.75, 43.0, "Поморавие → Сърбия", kp, 20, BAD); label(cx, 28.55, 44.75, "Сев. Добруджа → Румъния", kd, 20, BAD)
     legend(cx, [(FREE, "свободни", "fill"), (HALF, "полусвободни", "fill"), (OTT, "под османска власт", "fill")], [k1, k2, k3], 905, 160, bg=False)
     k4 = ap(t, T["b4"][0] - 0.1)
     if k4 > 0:
