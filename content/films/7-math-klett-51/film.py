@@ -188,8 +188,9 @@ def scene_svt(cx, t, T):
         cx.move_to(230, 352); cx.line_to(430, 352); cx.stroke(); cx.move_to(330, 352); cx.line_to(330, 450); cx.stroke()
         text(cx, "s", 330, 320, 56, ACCENT, k, "c"); text(cx, "v", 285, 425, 48, INK, k, "c"); text(cx, "t", 375, 425, 48, INK, k, "c")
         text(cx, "път · скорост · време", 330, 495, 22, MUTED, k, "c")
-        for i, (s, f) in enumerate([("s = v · t", 0.1), ("v = s : t", 0.55), ("t = s : v", 0.78)]):
-            text(cx, s, 620, 260 + i * 80, 50, ACCENT if i == 0 else INK, ap(t, at(T, "a2", f)))
+        text(cx, "s = v · t", 620, 250, 50, ACCENT, ap(t, at(T, "a2", 0.1)))
+        for i, (a_, fr, f) in enumerate([("v =", "§s|t", 0.55), ("t =", "§s|v", 0.78)]):
+            eq(cx, A([(a_, {}), (fr, {})], ap(t, at(T, "a2", f))), 620, 362 + i * 112, 58, t, "l", gap=12)
     k = ap(t, at(T, "a3", 0.3))
     if k > 0:
         cx.set_source_rgba(*ENERGY, 0.22 * k); rrect(cx, 160, 540, 960, 130, 20); cx.fill()
