@@ -6,7 +6,7 @@ spec = importlib.util.spec_from_file_location("lines", os.path.join(D, "lines.py
 KEY = os.environ["GEMINI_API_KEY"]
 MODEL = os.environ.get("TTS_MODEL", "gemini-2.5-flash-preview-tts")  # pro: gemini-2.5-pro-preview-tts (отделен дневен лимит)
 URL = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent?key=" + KEY
-STYLE = "Прочети на български с топъл, спокоен глас на учителка, която обяснява на седмокласник, ясно и не бързо: "
+STYLE = getattr(m, "STYLE", "Прочети на български с топъл, спокоен глас на учителка, която обяснява на седмокласник, ясно и не бързо: ")  # lines.py може да даде свой (напр. английски)
 os.makedirs(os.path.join(D, "audio"), exist_ok=True)
 for lid, text, _ in m.LINES:
     out = os.path.join(D, "audio", lid + ".wav")
