@@ -45,22 +45,28 @@ SDOB = Polygon([(26.6, 44.05), (26.6, 44.4), (29.2, 44.4), (29.2, 43.4), (28.17,
 
 POMOR = Polygon([(21.45, 43.55), (22.75, 43.55), (22.75, 42.95), (22.45, 42.35), (21.55, 42.3), (21.45, 42.9)])
 NDOB = Polygon([(27.27, 44.12), (27.9, 44.25), (27.92, 44.7), (27.95, 45.3), (28.3, 45.45), (29.0, 45.25), (29.9, 45.2), (29.9, 43.7), (28.58, 43.73)])
-PRINC = BG.intersection(NORTH)
+ZP12 = G["Serbia"].intersection(Polygon([(22.6, 43.2), (23.1, 43.2), (23.1, 42.85), (22.6, 42.85)])).union(
+       G["Serbia"].intersection(Polygon([(22.3, 42.68), (22.75, 42.68), (22.75, 42.33), (22.3, 42.33)])))   # Царибродско, Босилеградско
+ZP3 = G["Macedonia"].intersection(Polygon([(22.45, 41.62), (23.0, 41.62), (23.0, 41.3), (22.45, 41.3)]))       # Струмишко
+ZP = ZP12.union(ZP3)
+PRINC = BG.intersection(NORTH).union(ZP12)
 RUM = BG.intersection(SOUTH)
 THRBIG = Polygon([(24.5, 42.3), (28.5, 42.3), (28.2, 42.05), (28.05, 41.62), (26.07, 40.73), (25.6, 40.3), (24.75, 40.3), (24.75, 40.85), (24.0, 42.1)])
 MACG = LAND.intersection(MAC).difference(PRINC).difference(RUM)
 THRG = LAND.intersection(THR.union(THRBIG)).difference(PRINC).difference(RUM).difference(MACG)
 SSG = LAND.intersection(SS)
-POMORG = G["Serbia"].intersection(SSG)
+POMORG = G["Serbia"].intersection(SSG).difference(ZP12)
 NDOBG = G["Romania"].intersection(NDOB)
 SDOBG = BG.intersection(SDOB)
 PIRIN = BG.intersection(MAC)
-MACLOST = MACG.intersection(SSG).difference(BG)
+MACLOST = MACG.intersection(SSG).difference(BG).difference(ZP3)
+PIRZ = BG.intersection(MAC).union(ZP3)
 BG_THR = BG.intersection(THR)                     # Кърджалийско и Родопите (в днешна България)
 WTHR_GR = G["Greece"].intersection(THR)            # Западна Тракия (днес в Гърция)
-ETHR_TR = G["Turkey"].intersection(THR)            # Одринска Тракия до линията Мидия–Енос
+ETHR_TR = G["Turkey"].intersection(THRG)           # Одринска Тракия до линията Мидия–Енос
+WTALL = THRG.difference(ETHR_TR)                   # Западна Тракия + Кърджалийско
 BG1885 = PRINC.union(RUM)
-BG1913 = BG1885.union(PIRIN).union(BG_THR).union(WTHR_GR).difference(SDOBG)
+BG1913 = BG1885.union(PIRZ).union(WTALL).difference(SDOBG)
 BG1919 = BG.difference(SDOBG)
 
 def proj_geom(g):
@@ -73,7 +79,7 @@ def proj_geom(g):
     return out
 
 GP = {n: proj_geom(g) for n, g in G.items()}
-R = {k: proj_geom(v) for k, v in dict(POMOR=POMORG, NDOB=NDOBG, PRINC=PRINC, RUM=RUM, MAC=MACG, THR=THRG, SS=SSG, SDOB=SDOBG, MACLOST=MACLOST, PIRIN=PIRIN, BGTHR=BG_THR, WTHR=WTHR_GR, ETHR=ETHR_TR,
+R = {k: proj_geom(v) for k, v in dict(ZP=ZP, PIRZ=PIRZ, WTALL=WTALL, POMOR=POMORG, NDOB=NDOBG, PRINC=PRINC, RUM=RUM, MAC=MACG, THR=THRG, SS=SSG, SDOB=SDOBG, MACLOST=MACLOST, PIRIN=PIRIN, BGTHR=BG_THR, WTHR=WTHR_GR, ETHR=ETHR_TR,
                                          BG1885=BG1885, BG1913=BG1913, BG1919=BG1919).items()}
 
 LT = {lid: txt for lid, txt, _ in LINES}
@@ -301,55 +307,54 @@ def scene_indep(cx, t, T):
 def scene_balkan(cx, t, T):
     header(cx, SUBJ, TITLE, "Балканските войни (1912–1913)")
     base_map(cx); note(cx)
-    after = ap(t, T["g4"][0] - 0.2, 1.0)
-    # преди мира: България + завоюваната Тракия, Македония — спорна
-    if after < 1:
-        a = 1 - after
-        region(cx, "BG1885", FREE, a)
-        region(cx, "MAC", OTT, a * (1 - ap(t, at(T, "g1", 0.6)) * 0.4))
-        kt = ap(t, at(T, "g2", 0.1), 1.0)
-        region(cx, "THR", mix(OTT, (0.70, 0.88, 0.62), kt), a)
-        hatch(cx, "MAC", VIOLET, ap(t, at(T, "g3", 0.1)) * a)
-    if after > 0:
-        region(cx, "BG1913", FREE, after)
-        kz = after * ap(t, at(T, "g4", FR["g4"]["Запазва"])); region(cx, "PIRIN", GAIN, kz); region(cx, "WTHR", GAIN, kz); region(cx, "BGTHR", GAIN, kz)
-        hatch(cx, "MACLOST", LOST, ap(t, at(T, "g4", FR["g4"]["Македония"])))
-        hatch(cx, "SDOB", LOST, ap(t, at(T, "g4", FR["g4"]["Южна"])))
-        label(cx, 21.5, 41.5, "загубена", ap(t, at(T, "g4", FR["g4"]["Македония"])), 22, BAD)
-    k1 = ap(t, at(T, "g1", 0.1)) * (1 - ap(t, T["g3"][0] - 0.3))
-    if k1 > 0:
-        yearbox(cx, "1912", "Балкански съюз: България, Сърбия, Гърция, Черна гора", k1, BLUE, 140, 170)
+    LIGHT = (0.70, 0.88, 0.62)
+    kt = ap(t, at(T, "g2", 0.1), 1.0)                                   # Тракия завзета
+    kb = ap(t, at(T, "g3b", FR["g3b"]["Османската"]), 0.8)               # Одрин и Източна Тракия — обратно към империята
+    def k4(w): return ap(t, at(T, "g4", FR["g4"][w]), 0.8) if t > T["g4"][0] - 0.3 else 0.0
+    km, ks, kz = k4("Македония"), k4("Южна"), k4("Запазва")
+    region(cx, "BG1885", FREE, 1)
+    region(cx, "MAC", OTT, 1 - km)
+    hatch(cx, "MAC", VIOLET, ap(t, at(T, "g3", 0.1)) * (1 - km))
+    hatch(cx, "MACLOST", LOST, km)
+    region(cx, "WTALL", mix(mix(OTT, LIGHT, kt), FREE, kz), 1)
+    region(cx, "PIRZ", FREE, kz)
+    region(cx, "ETHR", mix(mix(OTT, LIGHT, kt), OTT, kb), 1)
+    hatch(cx, "SDOB", LOST, ks)
     kod = ap(t, at(T, "g2", 0.4))
-    dot(cx, 26.56, 41.68, "Одрин", kod * (1 - after), "r", 22, OK, star=True)
-    if kod > 0 and t < T["g3"][0] - 0.2:
-        panel(cx, 890, 330, 360, 110, kod); text(cx, "март 1913", 1070, 375, 30, OK, kod, "c"); text(cx, "щурмът на Одрин", 1070, 415, 22, INK, kod, "c")
-    k3 = ap(t, T["g3"][0] - 0.2) * (1 - after)
+    dot(cx, 26.56, 41.68, "Одрин", kod, "r", 22, mix(OK, BAD, kb), star=True)
+    k1 = ap(t, at(T, "g1", 0.1)) * (1 - ap(t, at(T, "g2", 0.15)))
+    if k1 > 0: yearbox(cx, "1912", "Балкански съюз: България, Сърбия, Гърция, Черна гора", k1, BLUE, 140, 170)
+    k2 = kod * (1 - ap(t, T["g3"][0] - 0.3))
+    if k2 > 0:
+        yearbox(cx, "март 1913", "щурмът на Одрин", k2, OK, 140, 130)
+        legend(cx, [(LIGHT, "Тракия — завзета от българската армия", "fill")], k2, 905, 310)
+    k3 = ap(t, T["g3"][0] - 0.2) * (1 - ap(t, T["g4"][0] - 0.3))
     if k3 > 0:
-        yearbox(cx, "юни 1913", "Междусъюзническа война", k3, BAD, 140, 130)
-        label(cx, 21.6, 41.45, "спорна Македония", k3, 22, VIOLET)
-    if after > 0:
-        yearbox(cx, "юли 1913", "Букурещки мир — първа национална катастрофа", after, BAD, 140, 170)
-        legend(cx, [(LOST, "загубени: по-голямата част от Македония", "hatch"), (LOST, "загубена: Южна Добруджа", "hatch"),
-                    (GAIN, "запазени: Пиринско и Тракия с излаз на Бяло море", "fill")],
-               [ap(t, at(T, "g4", FR["g4"]["Македония"])), ap(t, at(T, "g4", FR["g4"]["Южна"])), ap(t, at(T, "g4", FR["g4"]["Запазва"]))], 905, 340)
+        yearbox(cx, "юни–юли 1913", "Междусъюзническа война", k3, BAD, 140, 130)
+        label(cx, 21.6, 41.45, "спорна Македония", k3 * (1 - kb), 22, VIOLET)
+        legend(cx, [(VIOLET, "спорна Македония", "hatch"), (OTT, "Одрин и Източна Тракия — отново в Османската империя", "fill")],
+               [k3, k3 * kb], 905, 310)
+    k5 = ap(t, T["g4"][0] - 0.3)
+    if k5 > 0:
+        yearbox(cx, "юли 1913", "Букурещки мир — първа национална катастрофа", k5, BAD, 140, 170)
+        legend(cx, [(LOST, "загубена: по-голямата част от Македония", "hatch"), (LOST, "загубена: Южна Добруджа", "hatch"),
+                    (FREE, "запазени: Пиринско и Тракия с излаз на Бяло море", "fill")], [km, ks, kz], 905, 340)
 
 def scene_ww1(cx, t, T):
     header(cx, SUBJ, TITLE, "Първата световна война")
     base_map(cx); note(cx)
-    k2 = ap(t, T["h2"][0], 1.0)
-    region(cx, "BG1913", FREE, 1 - k2); region(cx, "BG1919", FREE, k2)
-    hatch(cx, "WTHR", LOST, ap(t, at(T, "h2", FR["h2"]["Западна Тракия"])))
+    k2 = ap(t, T["h2"][0] - 0.3)
+    kw = ap(t, at(T, "h2", FR["h2"]["Западна Тракия"]), 0.8); kp = ap(t, at(T, "h2", FR["h2"]["Западните"]), 0.8)
+    region(cx, "BG1919", FREE, 1)
+    region(cx, "WTHR", FREE, 1 - kw); hatch(cx, "WTHR", LOST, kw)
+    region(cx, "ZP", FREE, 1 - kp); hatch(cx, "ZP", LOST, kp)
     k1 = ap(t, at(T, "h1", 0.1)) * (1 - k2)
     if k1 > 0:
         yearbox(cx, "1915–1918", "с Германия и Австро-Унгария", k1, BLUE, 140, 140)
         dot(cx, 22.73, 41.18, "Дойран", ap(t, at(T, "h1", 0.55)), "l", 22, OK, star=True)
     if k2 > 0:
         yearbox(cx, "27.XI.1919", "Ньойски договор — втора национална катастрофа", k2, BAD, 140, 170)
-        legend(cx, [(LOST, "Западна Тракия — без излаз на Бяло море", "hatch"), (LOST, "Западните покрайнини", "star") ],
-               [ap(t, at(T, "h2", FR["h2"]["Западна Тракия"])), ap(t, at(T, "h2", FR["h2"]["Западните"]))], 905, 340)
-        kw = ap(t, at(T, "h2", FR["h2"]["Западните"]))
-        for lo, la in ((22.7, 43.0), (22.45, 42.5), (22.65, 41.45)):
-            dot(cx, lo, la, "", kw, "r", 18, LOST, star=True)
+        legend(cx, [(LOST, "Западните покрайнини — към Сърбия", "hatch"), (LOST, "Западна Тракия — без излаз на Бяло море", "hatch")], [kp, kw], 905, 340)
 
 def scene_err(cx, t, T):
     header(cx, SUBJ, TITLE, "Внимавай!")
@@ -417,7 +422,7 @@ def scene_end(cx, t, T):
     text(cx, "Сега е твой ред!", 640, 600, 72, VIOLET, ap(t, at(T, "x1", 0.9)), "c")
 
 SCENES = [(["a1", "a2", "a3"], scene_intro), (["b1", "b2", "b3", "b4"], scene_berlin), (["c1", "c2"], scene_resist), (["d1", "d2"], scene_union),
-          (["e1", "e2"], scene_mac), (["f1"], scene_indep), (["g1", "g2", "g3", "g4"], scene_balkan), (["h1", "h2"], scene_ww1), (["k1", "k2"], scene_err),
+          (["e1", "e2"], scene_mac), (["f1"], scene_indep), (["g1", "g2", "g3", "g3b", "g4"], scene_balkan), (["h1", "h2"], scene_ww1), (["k1", "k2"], scene_err),
           (["s1", "s2"], scene_you), (["x1"], scene_end)]
 
 if __name__ == "__main__":
