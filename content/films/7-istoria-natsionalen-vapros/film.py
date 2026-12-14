@@ -338,17 +338,16 @@ def scene_ww1(cx, t, T):
     base_map(cx); note(cx)
     k2 = ap(t, T["h2"][0], 1.0)
     region(cx, "BG1913", FREE, 1 - k2); region(cx, "BG1919", FREE, k2)
-    hatch(cx, "SDOB", LOST, 1)
-    hatch(cx, "WTHR", LOST, ap(t, at(T, "h2", 0.4)))
+    hatch(cx, "WTHR", LOST, ap(t, at(T, "h2", FR["h2"]["Западна Тракия"])))
     k1 = ap(t, at(T, "h1", 0.1)) * (1 - k2)
     if k1 > 0:
         yearbox(cx, "1915–1918", "с Германия и Австро-Унгария", k1, BLUE, 140, 140)
         dot(cx, 22.73, 41.18, "Дойран", ap(t, at(T, "h1", 0.55)), "l", 22, OK, star=True)
     if k2 > 0:
         yearbox(cx, "27.XI.1919", "Ньойски договор — втора национална катастрофа", k2, BAD, 140, 170)
-        legend(cx, [(LOST, "Западна Тракия — без излаз на Бяло море", "hatch"), (LOST, "Западните покрайнини", "star"), (LOST, "Южна Добруджа (от 1913)", "hatch")],
-               [ap(t, at(T, "h2", 0.4)), ap(t, at(T, "h2", 0.3)), ap(t, at(T, "h2", 0.5))], 905, 340)
-        kw = ap(t, at(T, "h2", 0.3))
+        legend(cx, [(LOST, "Западна Тракия — без излаз на Бяло море", "hatch"), (LOST, "Западните покрайнини", "star") ],
+               [ap(t, at(T, "h2", FR["h2"]["Западна Тракия"])), ap(t, at(T, "h2", FR["h2"]["Западните"]))], 905, 340)
+        kw = ap(t, at(T, "h2", FR["h2"]["Западните"]))
         for lo, la in ((22.7, 43.0), (22.45, 42.5), (22.65, 41.45)):
             dot(cx, lo, la, "", kw, "r", 18, LOST, star=True)
 
