@@ -14,7 +14,7 @@ SUBJ, TITLE = "История и цивилизации · 7. клас", "Бъл
 SEA = (0.83, 0.90, 0.96); GRAYL = (0.89, 0.88, 0.85); WHITE = (1, 1, 1)
 FREE = (0.55, 0.80, 0.52); HALF = (0.98, 0.83, 0.40); OTT = (0.93, 0.60, 0.50); LOST = (0.85, 0.25, 0.22); GAIN = (0.40, 0.70, 0.95)
 
-P = geo.make_proj(24.4, 42.0, 440, 420, 6100)
+P = geo.make_proj(24.4, 42.25, 440, 420, 6100)
 
 def cgeom(n):
     polys = []
@@ -43,12 +43,16 @@ SS = Polygon([(22.6, 44.3), (27.3, 44.3), (29.2, 43.8), (29.2, 42.0), (28.0, 41.
               (22.5, 43.7), (22.65, 44.3)])
 SDOB = Polygon([(26.6, 44.05), (26.6, 44.4), (29.2, 44.4), (29.2, 43.4), (28.17, 43.4)])
 
+POMOR = Polygon([(21.45, 43.55), (22.75, 43.55), (22.75, 42.95), (22.45, 42.35), (21.55, 42.3), (21.45, 42.9)])
+NDOB = Polygon([(27.27, 44.12), (27.9, 44.25), (27.92, 44.7), (27.95, 45.3), (28.3, 45.45), (29.0, 45.25), (29.9, 45.2), (29.9, 43.7), (28.58, 43.73)])
 PRINC = BG.intersection(NORTH)
 RUM = BG.intersection(SOUTH)
 THRBIG = Polygon([(24.5, 42.3), (28.5, 42.3), (28.2, 42.05), (28.05, 41.62), (26.07, 40.73), (25.6, 40.3), (24.75, 40.3), (24.75, 40.85), (24.0, 42.1)])
 MACG = LAND.intersection(MAC).difference(PRINC).difference(RUM)
 THRG = LAND.intersection(THR.union(THRBIG)).difference(PRINC).difference(RUM).difference(MACG)
 SSG = LAND.intersection(SS)
+POMORG = G["Serbia"].intersection(POMOR)
+NDOBG = G["Romania"].intersection(NDOB)
 SDOBG = BG.intersection(SDOB)
 PIRIN = BG.intersection(MAC)
 MACLOST = MACG.difference(BG)
@@ -69,7 +73,7 @@ def proj_geom(g):
     return out
 
 GP = {n: proj_geom(g) for n, g in G.items()}
-R = {k: proj_geom(v) for k, v in dict(PRINC=PRINC, RUM=RUM, MAC=MACG, THR=THRG, SS=SSG, SDOB=SDOBG, MACLOST=MACLOST, PIRIN=PIRIN, BGTHR=BG_THR, WTHR=WTHR_GR, ETHR=ETHR_TR,
+R = {k: proj_geom(v) for k, v in dict(POMOR=POMORG, NDOB=NDOBG, PRINC=PRINC, RUM=RUM, MAC=MACG, THR=THRG, SS=SSG, SDOB=SDOBG, MACLOST=MACLOST, PIRIN=PIRIN, BGTHR=BG_THR, WTHR=WTHR_GR, ETHR=ETHR_TR,
                                          BG1885=BG1885, BG1913=BG1913, BG1919=BG1919).items()}
 
 LT = {lid: txt for lid, txt, _ in LINES}
@@ -213,8 +217,9 @@ def scene_berlin(cx, t, T):
     label(cx, 25.1, 43.45, "Княжество България", k1, 22)
     label(cx, 25.6, 42.3, "Източна Румелия", k2, 22)
     label(cx, 21.6, 41.45, "Македония", k3, 22); label(cx, 26.4, 41.25, "Одринска Тракия", k3, 22)
-    kb = ap(t, at(T, "b3", 0.55))
-    label(cx, 21.9, 43.35, "→ Сърбия", kb, 20, BAD); label(cx, 28.4, 44.55, "Сев. Добруджа → Румъния", kb, 20, BAD)
+    kp = ap(t, at(T, "b3", FR["b3"]["Поморавието"]), 0.6); kd = ap(t, at(T, "b3", FR["b3"]["Северна"]), 0.6)
+    hatch(cx, "POMOR", LOST, kp); hatch(cx, "NDOB", LOST, kd)
+    label(cx, 22.05, 43.05, "Поморавие → Сърбия", kp, 20, BAD); label(cx, 28.55, 44.75, "Сев. Добруджа → Румъния", kd, 20, BAD)
     legend(cx, [(FREE, "свободни", "fill"), (HALF, "полусвободни", "fill"), (OTT, "под османска власт", "fill")], [k1, k2, k3], 905, 160, bg=False)
     k4 = ap(t, T["b4"][0] - 0.1)
     if k4 > 0:
