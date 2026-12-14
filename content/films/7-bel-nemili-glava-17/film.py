@@ -149,8 +149,17 @@ def countdown(cx, x, y, r, t, t0, dur, k):
     text(cx, str(n), x, y + 22, 60, INK, k, "c")
 
 # ---------- сцени ----------
+QV = "Защо повествователят в края на седемнадесета глава от повестта „Немили-недраги“ пита с огорчение: „Бедни, бедни Македонски! Защо не умря при Гредетин?“"
 QUOTE1 = "Бедни, бедни Македонски!"
 QUOTE2 = "Защо не умря при Гредетин?…"
+
+def scene_question(cx, t, T):
+    header(cx, SUBJ, TITLE, "Литературният въпрос")
+    k = ap(t, 0.2, 0.6)
+    card(cx, 140, 190, 1000, 360, k, PAPERW)
+    cx.set_source_rgba(*ACCENT, k); rrect(cx, 140, 190, 16, 360, 8); cx.fill()
+    text(cx, "ЛИТЕРАТУРЕН ВЪПРОС", 190, 255, 24, ACCENT, k)
+    para(cx, QV, 190, 320, 900, 36, INK, ap(t, at(T, "a0", 0.05)), lh=1.35)
 
 def scene_intro(cx, t, T):
     header(cx, SUBJ, TITLE, "Последните думи")
@@ -331,17 +340,18 @@ def scene_think(cx, t, T):
 
 def scene_olv(cx, t, T):
     header(cx, SUBJ, TITLE, "Ключът към отговора")
+    para(cx, "Въпрос: " + QV, 80, 140, 1120, 20, MUTED, ap(t, 0.2), lh=1.3, bold=False)
     blocks = (("o1", "1. Теза", "отговори направо на „защо?“", "сега: какъв е животът му · тогава: каква щеше да е смъртта", BLUE),
               ("o2", "2. Аргументи", "факт от текста + „това показва, че…“", "какво работи · как изглежда · как се държи пред писаря", ACCENT),
               ("o3", "3. Извод", "обобщи, не повтаряй тезата", "чувствата на разказвача · упрек към обществото", OK))
     for i, (lid, h, s1, s2, col) in enumerate(blocks):
         kk = ap(t, T[lid][0] - 0.2)
-        y = 140 + i * 190
-        card(cx, 80, y, 1120, 170, kk)
-        cx.set_source_rgba(*col, kk); rrect(cx, 80, y, 16, 170, 8); cx.fill()
-        text(cx, h, 130, y + 55, 34, col, kk)
-        text(cx, s1, 450, y + 55, 28, INK, kk)
-        para(cx, s2, 130, y + 115, 1040, 24, MUTED, ap(t, at(T, lid, 0.45)), bold=False)
+        y = 215 + i * 165
+        card(cx, 80, y, 1120, 145, kk)
+        cx.set_source_rgba(*col, kk); rrect(cx, 80, y, 16, 145, 8); cx.fill()
+        text(cx, h, 130, y + 52, 34, col, kk)
+        text(cx, s1, 450, y + 52, 28, INK, kk)
+        para(cx, s2, 130, y + 105, 1040, 24, MUTED, ap(t, at(T, lid, 0.45)), bold=False)
 
 def scene_end(cx, t, T):
     header(cx, SUBJ, TITLE, "Да повторим")
@@ -355,7 +365,7 @@ def scene_end(cx, t, T):
     kf = ap(t, at(T, "x1", 0.86), 0.6)
     text(cx, "Сега е твой ред!", 640, 600, 54, ACCENT, kf, "c")
 
-SCENES = [(["a1", "a2"], scene_intro), (["b1", "b2", "b3"], scene_battle), (["b4"], scene_snow),
+SCENES = [(["a0"], scene_question), (["a1", "a2"], scene_intro), (["b1", "b2", "b3"], scene_battle), (["b4"], scene_snow),
           (["c1", "c2", "c3", "c4"], scene_office), (["d1", "d2", "d3"], scene_contrast), (["e1", "e2"], scene_mistake),
           (["s1", "s2"], scene_think), (["o1", "o2", "o3"], scene_olv), (["x1"], scene_end)]
 
