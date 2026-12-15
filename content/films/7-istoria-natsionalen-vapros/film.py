@@ -82,13 +82,17 @@ GP = {n: proj_geom(g) for n, g in G.items()}
 R = {k: proj_geom(v) for k, v in dict(ZP=ZP, PIRZ=PIRZ, WTALL=WTALL, POMOR=POMORG, NDOB=NDOBG, PRINC=PRINC, RUM=RUM, MAC=MACG, THR=THRG, SS=SSG, SDOB=SDOBG, MACLOST=MACLOST, PIRIN=PIRIN, BGTHR=BG_THR, WTHR=WTHR_GR, ETHR=ETHR_TR,
                                          BG1885=BG1885, BG1913=BG1913, BG1919=BG1919).items()}
 
+# врагове в Междусъюзническата война — днешните държави без спорните земи (Македония, Тракия) и без България от 1913
+_ENEMY_C = {"Сърбия": ["Serbia", "Kosovo"], "Гърция": ["Greece"], "Черна гора": ["Montenegro"], "Румъния": ["Romania"], "Османската": ["Turkey"]}
+ENG = {k: proj_geom(unary_union([G[c] for c in v if c in G]).difference(MACG).difference(THRG).difference(BG1913)) for k, v in _ENEMY_C.items()}
+
 LT = {lid: txt for lid, txt, _ in LINES}
 class _FR(dict):
     def __missing__(self, lid):
-        txt = LT[lid].replace("\u0300", "")
+        txt = LT[lid].replace("\u0300", "").replace("\u0301", "").replace("ѐ", "е").replace("ѝ", "и")
         d = {}
         class W(dict):
-            def __missing__(s2, w): i = txt.find(w); assert i >= 0, (lid, w); return max(0.0, i / len(txt) - 0.02)
+            def __missing__(s2, w): i = txt.find(w.replace("\u0300", "").replace("\u0301", "").replace("ѐ", "е").replace("ѝ", "и")); assert i >= 0, (lid, w); return max(0.0, i / len(txt) - 0.02)
         self[lid] = W(); return self[lid]
 FR = _FR()
 
@@ -342,6 +346,20 @@ def scene_balkan(cx, t, T):
         label(cx, 21.6, 41.45, "спорна Македония", k3 * (1 - kb), 22, VIOLET)
         legend(cx, [(VIOLET, "спорна Македония", "hatch"), (OTT, "Одрин и Източна Тракия — отново в Османската империя", "fill")],
                [k3, k3 * kb], 905, 310)
+        # Ясен, 15.12: при изброяването на враговете — държавата светва, надпис и стрелка към България (символично)
+        ENEMY = [("Сърбия", (21.15, 43.95), (205, 300), (300, 335)),
+                 ("Гърция", (22.1, 39.95), (300, 605), (350, 535)),
+                 ("Черна гора", (19.75, 42.45), (95, 395), (220, 405)),
+                 ("Румъния", (24.9, 44.55), (565, 180), (565, 268)),
+                 ("Османската", (28.35, 40.85), (735, 535), (660, 475))]
+        for name, lab, a0, a1 in ENEMY:
+            ke = ap(t, at(T, "g3", FR["g3"][name]), 0.5) * (1 - ap(t, T["g4"][0] - 0.3))
+            if ke <= 0: continue
+            cx.save(); cx.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); cx.rectangle(0, 106, 1280, 614); cx.rectangle(885, 130, 370, 300); cx.clip()
+            path(cx, ENG[name]); cx.set_source_rgba(*LOST, 0.22 * ke); cx.fill()
+            cx.restore()
+            cx.push_group(); arrow(cx, *a0, *a1, ap(t, at(T, "g3", FR["g3"][name]) + 0.2, 0.6), LOST, 7); cx.pop_group_to_source(); cx.paint_with_alpha(ke)
+            label(cx, *lab, "Османска империя" if name == "Османската" else name, ke, 22, BAD)
     k5 = ap(t, T["g4"][0] - 0.3)
     if k5 > 0:
         yearbox(cx, "юли 1913", "Букурещки мир — първа национална катастрофа", k5, BAD, 140, 170)
