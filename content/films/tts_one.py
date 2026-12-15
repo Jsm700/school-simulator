@@ -1,4 +1,10 @@
-# ⚠ 15.12: С gemini-2.5-flash-preview-tts НЕ РАБОТИ надеждно — при повече от една реплика в заявка гласът пропуска абзаци или връща минути шум (16 реплики → 10 мин шум; по 4 и по 2 — пропуснати реплики). Не ползвай за готови филмчета.
+# Целият филм в ОДНА заявка → един и същ глас от началото до края (15.12: Ясен избра gemini-3.8-flash-lite-tts).
+# Работи с gemini-3.8-flash-lite-tts / gemini-3.8-flash-tts (стилът е в speechMetadata, текстът е дословен).
+# ⚠ С gemini-2.5-flash-preview-tts НЕ работи (пропуска абзаци / минути шум).
+# Рязане на реплики: вграденото по паузи не е надеждно → ползвай:
+#   1) времената на началата от gemini-3.8-flash (JSON {id: s}) → starts.json
+#   2) python3 cut_lines.py <папка> <пълен.wav> starts.json → <папка>/audio_new/<id>.wav (прилепва към най-близката тишина)
+#   3) python3 verify_lines.py <папка> audio_new → транскрипция; ако първото изречение на реплика е в края на предишната — местиш началото към предишната тишина
 # Целият текст на филма в ОДНА заявка (един и същ глас от началото до края), после се реже на реплики по паузите.
 # python3 tts_one.py <папка>  → <папка>/audio_one/_full.wav и <id>.wav; старите audio/ не се пипат
 import base64, os, sys, time, wave, importlib.util, requests
@@ -6,20 +12,26 @@ import numpy as np
 D = sys.argv[1]
 spec = importlib.util.spec_from_file_location("lines", os.path.join(D, "lines.py")); m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
 KEY = os.environ["GEMINI_API_KEY"]
-MODEL = os.environ.get("TTS_MODEL", "gemini-2.5-flash-preview-tts")
+MODEL = os.environ.get("TTS_MODEL", "gemini-3.8-flash-lite-tts")
+NEW = MODEL.startswith("gemini-3")  # 3.x: текстът е дословен препис, стилът — в speechMetadata; отговорът е WAV (RIFF)
+STY = getattr(m, "STYLE38", "warm, calm female teacher explaining to a 12-year-old, clear and unhurried, steady pitch and volume; natural Bulgarian; a pause of about one second between paragraphs")
 URL = "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent?key=" + KEY
 STYLE = getattr(m, "STYLE", "Прочети на български с топъл, спокоен глас на учителка, която обяснява на седмокласник, ясно и не бързо. Между абзаците прави ясна пауза от около секунда: ")
 OUT = os.path.join(D, "audio_one"); os.makedirs(OUT, exist_ok=True)
 CH = int(os.environ.get("CHUNK", "0")) or len(m.LINES); PART = int(os.environ.get("PART", "0"))
 LINES = m.LINES[PART * CH:(PART + 1) * CH]
-full = os.path.join(OUT, "_c%d_p%d.wav" % (CH, PART))
+full = os.path.join(OUT, "_%s_c%d_p%d.wav" % (MODEL, CH, PART))
 if not os.path.exists(full):
-    body = {"contents": [{"parts": [{"text": STYLE + "\n\n" + "\n\n".join(t for _, t, _ in LINES)}]}],
+    txt = "\n\n".join(t for _, t, _ in LINES)
+    part = {"text": txt, "speechMetadata": {"style": STY}} if NEW else {"text": STYLE + "\n\n" + txt}
+    body = {"contents": [{"role": "user", "parts": [part]}],
             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Achernar"}}}}}
     r = requests.post(URL, json=body, timeout=600)
     if r.status_code != 200: print(r.status_code, r.text[:400]); sys.exit(1)
     pcm = base64.b64decode(r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
-    with wave.open(full, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
+    if pcm[:4] == b"RIFF": open(full, "wb").write(pcm)
+    else:
+        with wave.open(full, "wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
 w = wave.open(full); x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16); SR = 24000
 print("цял запис", round(len(x) / SR, 1), "s")
 # тишини: рамки по 20 ms
