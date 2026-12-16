@@ -113,24 +113,54 @@ def scene_error(cx, t, T):
             kk = ap(t, at(T, "e4", f)); xm = pos[j][0] + pos[j][1] / 2
             arrow(cx, xm, 545, xm, 575, kk, MUTED, 3); text(cx, s, xm, 612, 34, col, kk, "c")
 
-# ---------- 4. Точен квадрат ----------
+# ---------- 4. Точен квадрат (v2, 16.12: 8 = 4 + 4, „една четворка в повече“) ----------
+def brace(cx, x0, x1, y, k, col):
+    if k <= 0: return
+    cx.set_source_rgba(*col, k); cx.set_line_width(4)
+    cx.move_to(x0, y - 10); cx.line_to(x0, y); cx.line_to(x1, y); cx.line_to(x1, y - 10); cx.stroke()
+
 def scene_square(cx, t, T):
     header(cx, SUBJ, TITLE, "Отделяме точен квадрат")
-    eq(cx, [("x² − 4x + 8", {"c": ACCENT})], 640, 180, 54, t)
-    k = ap(t, at(T, "q1", 0.35))
-    eq(cx, A(E("(x − 2)²  =  x² − 4x + 4"), k), 640, 260, 36, t)
-    text(cx, "липсва само 4", 640, 305, 24, VIOLET, ap(t, at(T, "q1", 0.75)), "c")
-    k = ap(t, at(T, "q2", 0.1))
+    gone = 1 - ap(t, at(T, "q2b", 0.0), 0.6)              # редовете 2–3 си свършват работата
+    b8 = at(T, "q1c", 0.05)
+    eq(cx, [("x² − 4x", {"c": ACCENT}), ("+", {"c": ACCENT}), ("8", {"c": ACCENT, "blink": b8})], 640, 180, 54, t)
+    # (x − 2)² = x² − 4x + 4
+    k = ap(t, at(T, "q1b", 0.05)) * gone
     if k > 0:
-        _, _, pos = eq(cx, A([("x² − 4x + 8", {}), ("=", {}), ("(x − 2)²", {"c": BLUE}), ("+ 4", {"c": OK})], k), 640, 400, 50, t, gap=14)
-        for j, s, col, f in ((2, "≥ 0", BLUE, 0.4), (3, "> 0", OK, 0.55)):
-            kk = ap(t, at(T, "q2", f)); xm = pos[j][0] + pos[j][1] / 2
-            arrow(cx, xm, 420, xm, 448, kk, MUTED, 3); text(cx, s, xm, 480, 30, col, kk, "c")
-        text(cx, "винаги положително → никога 0 → няма корен", 640, 540, 28, BAD, ap(t, at(T, "q2", 0.8)), "c")
+        eq(cx, A([("(x − 2)²", {"c": BLUE}), ("=", {}), ("x² − 4x", {}), ("+ 4", {"c": BLUE, "blink": at(T, "q1b", 0.7)})], k), 640, 258, 38, t)
+        text(cx, "пълният квадрат иска + 4", 640, 296, 22, MUTED, ap(t, at(T, "q1b", 0.75)) * gone, "c")
+    # 8 = 4 + 4
+    k = ap(t, at(T, "q1c", 0.25)) * gone
+    if k > 0:
+        eq(cx, A([("8", {}), ("=", {}), ("4", {"c": BLUE}), ("+", {}), ("4", {"c": OK})], k), 640, 352, 44, t)
+    # x² − 4x + 4 + 4  (след като редовете 2–3 изчезнат, долният блок се качва нагоре)
+    dy = 150 * ap(t, at(T, "q2b", 0.1), 0.8)
+    cx.save(); cx.translate(0, -dy)
+    k = ap(t, at(T, "q1c", 0.55))
+    if k > 0:
+        _, _, pos = eq(cx, A([("x² − 4x", {"c": BLUE}), ("+ 4", {"c": BLUE}), ("+ 4", {"c": OK})], k), 640, 425, 44, t)
+        kb = ap(t, at(T, "q1c", 0.7))
+        brace(cx, pos[0][0] - 4, pos[1][0] + pos[1][1] + 4, 442, kb, BLUE)
+        text(cx, "за квадрата", (pos[0][0] + pos[1][0] + pos[1][1]) / 2, 470, 20, BLUE, kb * (1 - ap(t, at(T, "q2", 0.0))), "c")
+        text(cx, "отделно", pos[2][0] + pos[2][1] / 2, 470, 20, OK, ap(t, at(T, "q1c", 0.85)) * (1 - ap(t, at(T, "q2", 0.0))), "c")
+        bx = (pos[0][0] + pos[1][0] + pos[1][1]) / 2
+    # x² − 4x + 8 = (x − 2)² + 4
+    k = ap(t, at(T, "q2", 0.05))
+    if k > 0:
+        _, _, p2 = eq(cx, A([("x² − 4x + 8", {}), ("=", {}), ("(x − 2)²", {"c": BLUE}), ("+ 4", {"c": OK})], k), 640, 530, 48, t, gap=14)
+        xm = p2[2][0] + p2[2][1] / 2
+        arrow(cx, bx, 448, xm, 490, ap(t, at(T, "q2", 0.1)), BLUE, 3)
+        kk = ap(t, at(T, "q2", 0.6)) * (1 - ap(t, at(T, "q2b", 0.05)))
+        text(cx, "една четворка в повече", p2[3][0] + p2[3][1] / 2, 576, 22, OK, kk, "c")
+        for j, s, col, f in ((2, "≥ 0", BLUE, 0.15), (3, "> 0", OK, 0.3)):
+            kk = ap(t, at(T, "q2b", f)); xm = p2[j][0] + p2[j][1] / 2
+            arrow(cx, xm, 548, xm, 572, kk, MUTED, 3); text(cx, s, xm, 604, 30, col, kk, "c")
+        text(cx, "винаги поне 4 → никога 0 → няма корен", 640, 650, 28, BAD, ap(t, at(T, "q2b", 0.6)), "c")
+    cx.restore()
     k = ap(t, at(T, "q3", 0.1))
     if k > 0:
-        cx.set_source_rgba(*OK, 0.12 * k); rrect(cx, 290, 580, 700, 90, 20); cx.fill()
-        text(cx, "Един-единствен корен:  x = 1", 640, 638, 36, OK, k, "c")
+        cx.set_source_rgba(*OK, 0.12 * k); rrect(cx, 330, 620, 620, 64, 18); cx.fill()
+        text(cx, "Един-единствен корен:  x = 1", 640, 664, 34, OK, k, "c")
 
 # ---------- 5. Спри и реши ----------
 def scene_you(cx, t, T):
@@ -187,7 +217,7 @@ def scene_end(cx, t, T):
 
 
 SCENES = [(["r1", "r2", "r3"], scene_recipe), (["p1", "p2", "p3", "p4"], scene_example), (["e1", "e2", "e3", "e4"], scene_error),
-          (["q1", "q2", "q3"], scene_square), (["s1", "s2"], scene_you), (["n1", "n2", "n3"], scene_nested), (["x1"], scene_end)]
+          (["q1", "q1b", "q1c", "q2", "q2b", "q3"], scene_square), (["s1", "s2"], scene_you), (["n1", "n2", "n3"], scene_nested), (["x1"], scene_end)]
 
 if __name__ == "__main__":
     tl, total = timeline(LINES, os.path.join(HERE, "audio")); total += 1.5
