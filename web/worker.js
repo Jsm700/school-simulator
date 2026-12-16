@@ -269,7 +269,7 @@ function show(v){if(!LV)return;if(LV.view==="elena"&&v!=="elena")stopExam(false)
 function rerenderLive(){if(LV&&LV.view==="elena")examTab()}
 async function copyLink(b){const u=location.href;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){}
  if(!ok)prompt("Копирай линка:",u);else{const t=b.textContent;b.textContent="✓ Копирано";setTimeout(()=>b.textContent=t,1500)}}
-window.addEventListener("message",e=>{const m=e.data||{};if(m.type==="score"||m.type==="done"){const el=$("#score");if(!m.total){el.style.display="none";return}el.style.display="block";el.title="Нулирай резултата";el.innerHTML=(m.type==="done"?"✓ ":"")+m.right+" / "+m.total+'<span class="x">✕</span>'}});
+window.addEventListener("message",e=>{const m=e.data||{};if(m.type==="open-steps"&&LV&&LV.views.some(x=>x[0]==="podrobno")){show("podrobno");return}if(m.type==="score"||m.type==="done"){const el=$("#score");if(!m.total){el.style.display="none";return}el.style.display="block";el.title="Нулирай резултата";el.innerHTML=(m.type==="done"?"✓ ":"")+m.right+" / "+m.total+'<span class="x">✕</span>'}});
 $("#score").onclick=()=>{$("#score").style.display="none";const f=document.querySelector(".frame iframe");try{f&&f.contentWindow.postMessage({type:"reset"},"*")}catch(e){}};
 
 /* ---------- изпит с Елена ---------- */

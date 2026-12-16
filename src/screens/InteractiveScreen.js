@@ -54,8 +54,10 @@ export default function InteractiveScreen({ route, navigation }) {
     try {
       const msg = JSON.parse(e.nativeEvent.data);
       if (msg && msg.type === "score") setResult({ right: msg.right, total: msg.total });
+      // „🪜 Не ми е ясно — виж подробното решение“ при грешка (само уроци с hasSteps)
+      if (msg && msg.type === "open-steps" && lesson.hasSteps && navigation.push) navigation.push("Podrobno", { lesson });
     } catch (err) {}
-  }, []);
+  }, [lesson, navigation]);
 
   const goExam = useCallback(() => {
     navigation.replace("Quiz", { lesson, studentName, studentGender, studentGrade });

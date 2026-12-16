@@ -8,6 +8,9 @@ export default function Interactive() {
 
   const navigation = {
     goBack: () => router.back(),
+    push: (screen, params) => {
+      if (screen === "Podrobno") router.push({ pathname: "/podrobno", params: { lesson: JSON.stringify(params.lesson) } });
+    },
     replace: (screen, params) => {
       if (screen === "Quiz") {
         router.replace({

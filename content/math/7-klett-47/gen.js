@@ -101,7 +101,7 @@
 
   var MG = { genFactor: genFactor, genRoots: genRoots, genSquare: genSquare, genNested: genNested, genSolo: genSolo, shuffle: shuffle, parse: L.parse, pickEq: pickEq };
   var LESSON = {
-    eyebrow: "Урок 47", title: "Уравнения, свеждащи се до линейни", color: "#D0461F",
+    eyebrow: "Урок 47", title: "Уравнения, свеждащи се до линейни", color: "#D0461F", steps: true,
     introRule: "Прехвърли всичко от <b>едната страна</b>, <b>разложи</b> на множители, после „произведение = 0“. Никога не дели на израз с x. Квадрат + положително число <b>никога</b> не е 0.",
     levels: [["основно", "x³ − k²x, x⁴ = c, общ множител, точен квадрат"], ["като в учебника", "дроби в корените, отделяне на точен квадрат, x³ − 1"]],
     cards: [
