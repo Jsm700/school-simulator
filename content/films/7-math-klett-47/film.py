@@ -161,6 +161,9 @@ def scene_square(cx, t, T):
     if k > 0:
         cx.set_source_rgba(*OK, 0.12 * k); rrect(cx, 330, 620, 620, 64, 18); cx.fill()
         text(cx, "Един-единствен корен:  x = 1", 640, 664, 34, OK, k, "c")
+    k = ap(t, at(T, "q4", 0.3))
+    if k > 0:
+        text(cx, "Под филмчето: „Подробно решение“ — всяка стъпка и защо", 640, 590, 24, BLUE, k, "c")
 
 # ---------- 5. Спри и реши ----------
 def scene_you(cx, t, T):
@@ -217,7 +220,7 @@ def scene_end(cx, t, T):
 
 
 SCENES = [(["r1", "r2", "r3"], scene_recipe), (["p1", "p2", "p3", "p4"], scene_example), (["e1", "e2", "e3", "e4"], scene_error),
-          (["q1", "q1b", "q1c", "q2", "q2b", "q3"], scene_square), (["s1", "s2"], scene_you), (["n1", "n2", "n3"], scene_nested), (["x1"], scene_end)]
+          (["q1", "q1b", "q1c", "q2", "q2b", "q3", "q4"], scene_square), (["s1", "s2"], scene_you), (["n1", "n2", "n3"], scene_nested), (["x1"], scene_end)]
 
 if __name__ == "__main__":
     tl, total = timeline(LINES, os.path.join(HERE, "audio")); total += 1.5
