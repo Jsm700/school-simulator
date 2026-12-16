@@ -235,7 +235,7 @@ function pickGrade(g,gk){grade=g;try{localStorage.setItem("uchko_grade",g)}catch
  if(!gk)pickGroup(ks[0]);}
 function pickGroup(k,key,view){group=k;setColor(k);
  document.querySelectorAll("#subjects .chip").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
- $("#lessons").innerHTML=(IDX[k].lessons||[]).map((l,i)=>'<div class="les" data-key="'+esc(l.kvKey)+'"><div class="n">'+esc(String(l.id).length<=4?l.id:i+1)+'</div><div><div class="t">'+esc(l.title)+'</div><div class="s">'+esc(l.subtitle||"")+'</div>'+(l.hasInteractive?'<div class="tag">🔬 опит на живо</div>':'')+(l.video?'<div class="tag">🎬 филмче</div>':'')+(l.hasSong?'<div class="tag">🎵 песен</div>':'')+'</div></div>').join("");
+ $("#lessons").innerHTML=(IDX[k].lessons||[]).map((l,i)=>'<div class="les" data-key="'+esc(l.kvKey)+'"><div class="n">'+esc(String(l.id).length<=4?l.id:i+1)+'</div><div><div class="t">'+esc(l.title)+'</div><div class="s">'+esc(l.subtitle||"")+'</div>'+(l.hasInteractive?'<div class="tag">🔬 опит на живо</div>':'')+(l.video?'<div class="tag">🎬 филмче</div>':'')+(l.hasSong?'<div class="tag">🎵 песен</div>':'')+(l.hasSteps?'<div class="tag">🪜 подробно решение</div>':'')+'</div></div>').join("");
  markPassed();
  $("#lessons").onclick=e=>{const d=e.target.closest(".les");if(d)openLesson(d.dataset.key)};
  if(key){openLesson(key,view);const el=document.querySelector('.les[data-key="'+CSS.escape(key)+'"]');if(el)el.scrollIntoView({block:"center"})}}
@@ -249,7 +249,7 @@ async function openLesson(key,want){stopExam(true);hideDash();cur=key;setHash(ke
  $("#notes").innerHTML='<h3>Най-важното</h3><ul>'+(L.main_concepts||[]).map(c=>'<li>'+mtxt(c)+'</li>').join("")+'</ul>'+
   (Object.keys(v).length?'<h3>Речник</h3>'+Object.entries(v).map(([t,d])=>'<div class="term"><b>'+esc(t)+'</b>'+esc(d)+'</div>').join(""):"");
  const meta=(IDX[group].lessons||[]).find(l=>l.kvKey===key)||{};
- const views=[];if(String(meta.video||"").indexOf("https://media.uchko.bg/")===0)views.push(["filmche","🎬 Филмче"]);if(L.hasInteractive)views.push(["opit","🔬 Опит на живо"]);if(L.olv)views.push(["pisalishte","✍️ Писалище"]);if(meta.hasSong)views.push(["pesen","🎵 Песен"]);if(!L.noElena)views.push(["elena","👩‍🏫 Изпит с Елена"]);
+ const views=[];if(String(meta.video||"").indexOf("https://media.uchko.bg/")===0)views.push(["filmche","🎬 Филмче"]);if(meta.hasSteps)views.push(["podrobno","🪜 Подробно решение"]);if(L.hasInteractive)views.push(["opit","🔬 Опит на живо"]);if(L.olv)views.push(["pisalishte","✍️ Писалище"]);if(meta.hasSong)views.push(["pesen","🎵 Песен"]);if(!L.noElena)views.push(["elena","👩‍🏫 Изпит с Елена"]);
  LV={key,L,meta,views,view:null};
  $("#live").innerHTML='<div class="tabs">'+views.map(v=>'<button data-v="'+v[0]+'">'+v[1]+'</button>').join("")+'<button class="share" id="share">🔗 Копирай линк</button></div><div class="frame"></div>';
  $(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="share"){copyLink(b);return}if(b.dataset.v)show(b.dataset.v)};
@@ -262,7 +262,7 @@ function show(v){if(!LV)return;if(LV.view==="elena"&&v!=="elena")stopExam(false)
    const nx=["pisalishte","opit","elena","pesen"].find(k=>LV.views.some(x=>x[0]===k));const lab={pisalishte:"✍️ Към Писалището",opit:"🔬 Към опита на живо",elena:"👩‍🏫 Към изпита с Елена",pesen:"🎵 Към песента"};
    const o=document.createElement("div");o.className="vend";
    o.innerHTML='<div class="vt">Видя как става. Сега е твой ред!</div>'+(nx?'<button class="btn" data-go="'+nx+'">'+lab[nx]+'</button>':'')+
-    (nx==="opit"&&String(group).indexOf("_math_")>0?'<div class="vs">Там, на първия екран, е и „🖨 Лист за печат“.</div>':'')+'<button class="btn2" data-go="again">↻ Пусни пак</button>';
+    (nx==="opit"&&String(group).indexOf("_math_")>0?'<div class="vs">Там, на първия екран, е и „🖨 Лист за печат“.</div>':'')+(LV.views.some(x=>x[0]==="podrobno")?'<button class="btn2" data-go="podrobno">🪜 Нещо не ми е ясно — подробно решение</button>':'')+'<button class="btn2" data-go="again">↻ Пусни пак</button>';
    o.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.go==="again"){o.remove();vd.currentTime=0;vd.play()}else show(b.dataset.go)};fr.appendChild(o)});return}
  $(".frame").style.position="";
  $(".frame").innerHTML='<iframe src="/'+v+'/'+encodeURIComponent(LV.key)+'" title="'+esc(LV.views.find(x=>x[0]===v)[1])+'" allow="autoplay"></iframe>'}
@@ -686,11 +686,15 @@ export default {
       const { idx } = await allowedKeys(env);
       return Response.json(idx || {}, { headers: { "cache-control": "max-age=60" } });
     }
-    const m = p.match(/^\/(api\/lesson|opit|pesen|pisalishte)\/(.+)$/);
+    const m = p.match(/^\/(api\/lesson|opit|pesen|pisalishte|podrobno)\/(.+)$/);
     if (m) {
       const key = decodeURIComponent(m[2]);
       const { keys } = await allowedKeys(env);
       if (!keys.has(key)) return new Response("Няма такъв урок", { status: 404 });
+      if (m[1] === "podrobno") {
+        const st = await env.LESSONS.get("steps-" + key);
+        return st ? html(st) : new Response("Няма подробно решение", { status: 404 });
+      }
       if (m[1] === "pesen") {
         const song = await env.LESSONS.get("song-" + key);
         return song ? html(song) : new Response("Няма песен", { status: 404 });

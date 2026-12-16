@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подробно решение — урок 47</title>
+<meta name="claude:search" content="Подробно решение стъпка по стъпка на уравнението x³ − 1 = (x − 1)(5x − 7) за 7. клас. Ученикът отваря стъпките една по една, първо мисли какво следва, после вижда решението; към всяка стъпка има бутон „Защо?“ и напомняне в кой урок е учено правилото. Светъл лист с цветни формули, като тетрадка с подсказки.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f2ea,#15181f);--card:light-dark(#fffdf8,#1f232c);--ink:light-dark(#17233b,#e9ecf2);--mute:light-dark(#6b7385,#9aa3b5);--line:light-dark(#e6dfd1,#2e3440);--blue:light-dark(#2563c9,#7aa7ff);--or:light-dark(#e8743b,#ff9a63);--ok:light-dark(#1e8a5a,#4fd08f);--bad:light-dark(#c8372d,#ff6f63);--vi:light-dark(#7c3aed,#b48cff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.b{color:var(--blue)}.o{color:var(--or)}.g{color:var(--ok)}.r{color:var(--bad)}.v{color:var(--vi)}
+button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:820px;margin:0 auto;padding:28px 18px 8px}
+.sub{color:var(--or);font-weight:800;font-size:14px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.08;margin:6px 0 14px;font-weight:900}
+.task{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px 20px;text-align:center}
+.task .m{font-size:clamp(24px,5vw,36px)}
+.hint{color:var(--mute);font-size:15px;margin:12px 2px 0}
+.m{font-weight:800;font-size:clamp(20px,4vw,26px);letter-spacing:.2px;white-space:nowrap;overflow-x:auto;padding:2px 0}
+</style>
+<header>
+<div class="sub">Математика · 7. клас · урок 47 · по желание</div>
+<h1>Подробно решение: всяка стъпка и защо я правим</h1>
+<div class="task"><div class="m"><span class="o">x³ − 1</span> = (x − 1)(5x − 7)</div></div>
+<p class="hint">Преди всяка стъпка помисли сам какво би направил. После я отвори. Ако не ти е ясно защо, натисни „Защо?“.</p>
+</header>
+
+<style>
+main{max-width:820px;margin:0 auto;padding:8px 18px 40px}
+.st{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:16px 18px;margin:14px 0;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.hd{display:flex;gap:12px;align-items:baseline}
+.n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;font-weight:900;display:grid;place-items:center;font-size:17px;transform:translateY(6px)}
+.t{font-weight:800;font-size:19px;line-height:1.3}
+.body{margin:10px 0 0 46px}
+.why{margin-top:10px;background:none;border:2px solid var(--blue);color:var(--blue);border-radius:999px;padding:8px 16px;font-weight:800;min-height:44px}
+.ex{display:none;margin-top:10px;border-left:4px solid var(--blue);padding:4px 0 4px 14px}
+.ex.on{display:block}
+.ex .m{font-size:clamp(17px,3.4vw,21px)}
+.was{display:inline-block;margin-top:10px;font-size:14px;font-weight:700;color:var(--vi);background:light-dark(#f1eafe,#2a2140);border-radius:10px;padding:4px 10px}
+.q{background:none;border:2px dashed var(--line);border-radius:20px;padding:18px;margin:14px 0;text-align:center}
+.q p{margin:0 0 12px;font-weight:800;font-size:19px}
+.go{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-weight:900;font-size:18px;min-height:48px}
+.all{background:none;border:0;color:var(--mute);text-decoration:underline;margin-top:10px;font-size:15px;min-height:44px}
+.end{text-align:center;background:light-dark(#e3f4ea,#173326);border-color:var(--ok)}
+.end .m{color:var(--ok);font-size:clamp(24px,5vw,34px)}
+@media(max-width:560px){.body{margin-left:0}}
+</style>
+<main id="list"></main>
+
+<script>
+{
+const S=[
+{q:"С какво започваме? Може ли да разделим двете страни на (x − 1)?",
+ t:"Не делим на (x − 1)",
+ m:[`<span class="r">Делене на (x − 1)</span> — забранено`],
+ w:`При x = 1 изразът x − 1 е равен на 0, а <b>на нула не се дели</b>. Ако разделим, губим корена x = 1. Затова не делим, а ще изнасяме (x − 1) като общ множител.`,
+ was:"Във филма: „Внимавай: не дели на израз с x“"},
+{q:"Как да направим така, че от едната страна да остане нула?",
+ t:"Прехвърляме всичко отляво",
+ m:[`x³ − 1 <span class="b">− (x − 1)(5x − 7)</span> = 0`],
+ w:`Правилото „произведение е нула, когато поне един множител е нула“ работи <b>само ако от другата страна стои нула</b>. Прехвърлен от другата страна, членът сменя знака си: (x − 1)(5x − 7) става − (x − 1)(5x − 7).`,
+ was:"Учено: урок 41 (еквивалентни уравнения) и урок 44"},
+{q:"Отдясно имаше (x − 1). Дали го има и в x³ − 1?",
+ t:"Разлагаме x³ − 1 — разлика на кубове",
+ m:[`<span class="o">x³ − 1</span> = <span class="b">(x − 1)</span>(x² + x + 1)`],
+ w:`<p style="margin:0 0 6px">Числото 1 е 1³, значи x³ − 1 = x³ − 1³ — <b>разлика на кубове</b>. Формулата:</p>
+ <div class="m v">a³ − b³ = (a − b)(a² + ab + b²)</div>
+ <p style="margin:6px 0">С a = x и b = 1: (x − 1)(x² + x·1 + 1²) = (x − 1)(x² + x + 1).</p>
+ <p style="margin:6px 0"><b>Проверка с умножение:</b> (x − 1)(x² + x + 1) = x³ + x² + x − x² − x − 1 = x³ − 1. Средните членове се унищожават.</p>
+ <p style="margin:6px 0 0"><b>Втора следа, ако не се сетиш за формулата:</b> при x = 1 имаме 1³ − 1 = 0. Щом изразът става нула при x = 1, той съдържа множител (x − 1).</p>`,
+ was:"Учено: формулите за съкратено умножение, a³ ± b³ (тема „Цели изрази“)"},
+{q:"Замести x³ − 1 с разложения вид. Какво виждаш в двата члена?",
+ t:"Двата члена имат общ множител",
+ m:[`<span class="b">(x − 1)</span>(x² + x + 1) − <span class="b">(x − 1)</span>(5x − 7) = 0`],
+ w:`И в първия, и във втория член има множител <span class="b">(x − 1)</span>. Точно това търсехме: сега можем да го изнесем.`,
+ was:""},
+{q:"Как изнасяме общ множител?",
+ t:"Изнасяме (x − 1) пред скоби",
+ m:[`<span class="b">(x − 1)</span>[(x² + x + 1) − (5x − 7)] = 0`],
+ w:`Правилото: <b>a·b − a·c = a·(b − c)</b>. Тук a = (x − 1), b = (x² + x + 1), c = (5x − 7). Внимание: (5x − 7) влиза в квадратната скоба цялото, заедно с минуса пред него.`,
+ was:"Учено: разлагане чрез изнасяне на общ множител (тема „Цели изрази“)"},
+{q:"Как да опростим квадратната скоба?",
+ t:"Махаме скобите и събираме подобните",
+ m:[`x² + x + 1 <span class="r">− 5x + 7</span> = x² − 4x + 8`,`<span class="b">(x − 1)</span>(<span class="o">x² − 4x + 8</span>) = 0`],
+ w:`<b>Минус пред скоба сменя знака на всичко вътре:</b> −(5x − 7) = −5x + 7. После подобните: x − 5x = −4x и 1 + 7 = 8.`,
+ was:"Учено: събиране и изваждане на многочлени, подобни едночлени"},
+{q:"Произведение е равно на нула. Какво следва?",
+ t:"Всеки множител поотделно = 0",
+ m:[`x − 1 = 0 <span class="v">или</span> x² − 4x + 8 = 0`],
+ w:`Произведение е нула, когато <b>поне един</b> от множителите е нула. Затова проверяваме всеки поотделно.`,
+ was:"Учено: урок 44 — уравнението (ax + b)(cx + d) = 0"},
+{q:"Реши първото.",
+ t:"Първият множител дава корен",
+ m:[`x − 1 = 0 &nbsp;→&nbsp; <span class="g">x = 1</span>`],
+ w:`Линейно уравнение: прехвърляме −1 отдясно и то става +1.`,
+ was:"Учено: урок 43 — уравнението ax + b = 0"},
+{q:"А x² − 4x + 8? Можем ли да видим в него точен квадрат?",
+ t:"Търсим точен квадрат",
+ m:[`(x − 2)² = x² − 4x <span class="b">+ 4</span>`],
+ w:`Формулата е <b>(a − b)² = a² − 2ab + b²</b>. Средният член 2ab трябва да е 4x. С a = x това дава 2·x·b = 4x, значи b = 2 и накрая стои b² = 4. Затова началото x² − 4x е като от (x − 2)², само че той иска и <span class="b">+ 4</span>.`,
+ was:"Учено: формулите за съкратено умножение, (a ± b)²"},
+{q:"Свободният член е 8, а квадратът иска 4. Как да представим 8?",
+ t:"Представяме 8 като 4 + 4",
+ m:[`x² − 4x + 8 = <span class="b">x² − 4x + 4</span> <span class="g">+ 4</span>`,`= <span class="b">(x − 2)²</span> <span class="g">+ 4</span>`],
+ w:`Едната <span class="b">четворка</span> взимаме за квадрата, а другата <span class="g">остава отделно</span>. Синята част „сгъваме“ в (x − 2)² и ни остава <b>една четворка в повече</b>.`,
+ was:"Във филма: „Отделяме точен квадрат“"},
+{q:"Може ли (x − 2)² + 4 да стане нула?",
+ t:"Никога нула — няма корен",
+ m:[`<span class="b">(x − 2)² ≥ 0</span> &nbsp;и&nbsp; <span class="g">4 > 0</span>`,`(x − 2)² + 4 ≥ 4 &nbsp;→&nbsp; <span class="r">няма корен</span>`],
+ w:`Квадрат на число <b>никога не е отрицателен</b>: в най-добрия случай е 0. Ако към него добавим 4, получаваме поне 4. Значи изразът никога не става нула и от този множител корен няма.`,
+ was:"Учено: степенуване (квадратът е ≥ 0)"},
+{q:"Остава отговорът и проверката.",
+ t:"Отговор и проверка",
+ m:[`x = 1: &nbsp; 1³ − 1 = 0, &nbsp; (1 − 1)(5 − 7) = 0 &nbsp;✓`],
+ w:`Заместваме корена в <b>първоначалното</b> уравнение. Двете страни са равни, значи коренът е верен.`,
+ was:"",end:true}
+];
+const list=document.getElementById('list');
+let shown=0;
+const card=(s,i)=>`<section class="st${s.end?' end':''}">
+ <div class="hd"><div class="n">${i+1}</div><div class="t">${s.t}</div></div>
+ <div class="body">${s.m.map(x=>`<div class="m">${x}</div>`).join('')}
+ ${s.end?`<div class="m">Един-единствен корен: x = 1</div>`:''}
+ <button class="why" aria-expanded="false" data-i="${i}">Защо?</button>
+ <div class="ex" id="ex${i}">${s.w}</div>
+ ${s.was?`<div><span class="was">${s.was}</span></div>`:''}</div></section>`;
+const ask=i=>`<div class="q" id="ask"><p>${S[i].q}</p><button class="go" id="go">Покажи стъпка ${i+1}</button><br><button class="all" id="all">Покажи всички стъпки</button></div>`;
+function draw(){
+ list.innerHTML=S.slice(0,shown).map(card).join('')+(shown<S.length?ask(shown):'');
+}
+function step(n){shown=n;draw();const c=list.querySelectorAll('.st');const last=c[c.length-1];if(last)last.scrollIntoView({behavior:'smooth',block:'nearest'})}
+list.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='go')step(shown+1);
+ else if(b.id==='all')step(S.length);
+ else if(b.classList.contains('why')){const x=document.getElementById('ex'+b.dataset.i);const on=x.classList.toggle('on');b.setAttribute('aria-expanded',on);b.textContent=on?'Скрий':'Защо?'}
+});
+draw();
+}
+</script>
+</body>
+</html>
