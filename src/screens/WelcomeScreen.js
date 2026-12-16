@@ -335,6 +335,11 @@ export default function WelcomeScreen({ navigation, onDisconnect, onExitChildVie
     navigation.navigate("Video", { lesson: selectedLesson });
   };
 
+  const handleStartSteps = () => {
+    if (!selectedLesson) return;
+    navigation.navigate("Podrobno", { lesson: selectedLesson });
+  };
+
   const handleStartSong = () => {
     if (!selectedLesson) return;
     navigation.navigate("Song", { lesson: selectedLesson });
@@ -626,6 +631,13 @@ export default function WelcomeScreen({ navigation, onDisconnect, onExitChildVie
                   <Text style={styles.labBtnText}>🎵 Песен</Text>
                 </TouchableOpacity>
               )}
+            </View>
+          )}
+          {selectedLesson.hasSteps && (
+            <View style={styles.actionRow}>
+              <TouchableOpacity style={[styles.videoBtn, { flex: 1 }]} onPress={handleStartSteps} activeOpacity={0.85}>
+                <Text style={styles.labBtnText}>🪜 Подробно решение (по желание)</Text>
+              </TouchableOpacity>
             </View>
           )}
           {selectedLesson.hasRevive ? (

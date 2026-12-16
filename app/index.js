@@ -34,6 +34,8 @@ export default function Index() {
         router.push({ pathname: "/interactive", params: { lesson: JSON.stringify(params.lesson), studentName: params.studentName, studentGender: params.studentGender, studentGrade: params.studentGrade } });
       } else if (screen === "Video") {
         router.push({ pathname: "/video", params: { lesson: JSON.stringify(params.lesson) } });
+      } else if (screen === "Podrobno") {
+        router.push({ pathname: "/podrobno", params: { lesson: JSON.stringify(params.lesson) } });
       } else if (screen === "Song") {
         router.push({ pathname: "/song", params: { lesson: JSON.stringify(params.lesson) } });
       } else if (screen === "Dnes") {

@@ -54,6 +54,12 @@ export default function Layout() {
           }}
         />
         <Stack.Screen
+          name="podrobno"
+          options={{
+            animation: "slide_from_right",
+          }}
+        />
+        <Stack.Screen
           name="dnes"
           options={{
             animation: "slide_from_right",

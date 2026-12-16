@@ -13,7 +13,9 @@ import { logActivityMinutes } from "../services/deviceLink";
 const WORKER_URL = "https://frosty-dawn-e989.yassen-mladenov.workers.dev";
 
 export default function SongScreen({ route, navigation }) {
-  const { lesson } = route.params;
+  const { lesson, kind } = route.params;
+  // kind = "steps" → „Подробно решение“ (KV "steps-<kvKey>", index: hasSteps: true); иначе песен
+  const steps = kind === "steps";
   const [html, setHtml] = useState(null);
   const [error, setError] = useState(false);
   const enteredAtRef = useRef(Date.now());
@@ -33,7 +35,7 @@ export default function SongScreen({ route, navigation }) {
         const res = await fetch(WORKER_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "kv_get", key: "song-" + (lesson.kvKey || "") }),
+          body: JSON.stringify({ action: "kv_get", key: (steps ? "steps-" : "song-") + (lesson.kvKey || "") }),
         });
         const data = await res.json();
         if (!cancelled) {
@@ -45,7 +47,7 @@ export default function SongScreen({ route, navigation }) {
       }
     })();
     return () => { cancelled = true; };
-  }, [lesson.kvKey]);
+  }, [lesson.kvKey, steps]);
 
   return (
     <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
@@ -54,7 +56,7 @@ export default function SongScreen({ route, navigation }) {
           <Text style={styles.back}>‹ Назад</Text>
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.eyebrow, { color: subj.color }]}>🎵 ПЕСЕН</Text>
+          <Text style={[styles.eyebrow, { color: subj.color }]}>{steps ? "🪜 ПОДРОБНО РЕШЕНИЕ" : "🎵 ПЕСЕН"}</Text>
           <Text style={styles.title} numberOfLines={1}>{lesson.title}</Text>
         </View>
       </View>
@@ -62,7 +64,7 @@ export default function SongScreen({ route, navigation }) {
       <View style={{ flex: 1 }}>
         {error ? (
           <View style={styles.center}>
-            <Text style={styles.muted}>Песента не се зареди. Провери връзката.</Text>
+            <Text style={styles.muted}>{steps ? "Решението" : "Песента"} не се зареди. Провери връзката.</Text>
           </View>
         ) : html ? (
           <WebView
@@ -84,7 +86,7 @@ export default function SongScreen({ route, navigation }) {
         ) : (
           <View style={styles.center}>
             <ActivityIndicator size="large" color={colors.primary} />
-            <Text style={[styles.muted, { marginTop: spacing.md }]}>Зареждам песента…</Text>
+            <Text style={[styles.muted, { marginTop: spacing.md }]}>{steps ? "Зареждам решението…" : "Зареждам песента…"}</Text>
           </View>
         )}
       </View>
