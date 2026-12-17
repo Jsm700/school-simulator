@@ -216,6 +216,29 @@ def defbox(cx, s, y, k, col=BLUE, size=27):
     for i, ln in enumerate(lines): text(cx, ln, 640, y + 22 + size + i * (size + 10), size, INK, k, "c")
 
 # ---------- сцени ----------
+def fridge(cx, x, y, s, k):
+    if k <= 0: return
+    cx.new_path(); cx.set_source_rgba(0.92, 0.94, 0.96, k); rrect(cx, x - 0.3 * s, y - 0.5 * s, 0.6 * s, s, 10); cx.fill()
+    cx.set_source_rgba(*INK, 0.5 * k); cx.set_line_width(3); rrect(cx, x - 0.3 * s, y - 0.5 * s, 0.6 * s, s, 10); cx.stroke()
+    cx.move_to(x - 0.3 * s, y - 0.15 * s); cx.line_to(x + 0.3 * s, y - 0.15 * s); cx.stroke()
+    cx.set_line_width(6); cx.move_to(x + 0.2 * s, y - 0.4 * s); cx.line_to(x + 0.2 * s, y - 0.25 * s); cx.move_to(x + 0.2 * s, y - 0.05 * s); cx.line_to(x + 0.2 * s, y + 0.15 * s); cx.stroke()
+
+def scene_overture(cx, t, T):
+    header(cx, SUBJ, TITLE, "")
+    ctext(cx, "Колко неща около теб работят с ток?", 640, 175, 32, INK, ap(t, W(T, "a0", "огледай")))
+    off = ap(t, W(T, "a0", "изчезне"))
+    items = [("лампата", lambda k: lamp(cx, 230, 330, k, k * (1 - off))), ("хладилникът", lambda k: fridge(cx, 500, 330, 200, k)),
+             ("телефонът", lambda k: phone(cx, 770, 330, 180, k)), ("колата", lambda k: car(cx, 1040, 340, 220, k))]
+    for w, fn in items:
+        kk = ap(t, W(T, "a0", w)); fn(kk * (1 - 0.6 * off))
+    ctext(cx, "без ток светът спира", 640, 490, 30, BAD, off * (1 - ap(t, W(T, "a0", "източник"))))
+    kq = ap(t, W(T, "a0", "източник"))
+    ctext(cx, "Откъде идва токът?", 640, 500, 40, VIOLET, kq)
+    ctext(cx, "източник на напрежение", 640, 560, 30, ACCENT, kq)
+    kp = ap(t, W(T, "a0", "днес"))
+    for i, (w, s_) in enumerate((("какви", "какви са"), ("работят", "как работят"), ("свързваме", "как се свързват"))):
+        kk = ap(t, W(T, "a0", w)); text(cx, "• " + s_, 380 + i * 230, 640, 26, INK, kk * kp)
+
 def scene_intro(cx, t, T):
     header(cx, SUBJ, TITLE, "Откъде идва напрежението")
     if t < T["a2"][0] - 0.2:
@@ -413,7 +436,7 @@ def scene_end(cx, t, T):
         text(cx, a, 200, 222 + i * 100, 32, col, kk); text(cx, b, 1080, 222 + i * 100, 26, INK, kk, "r")
     ctext(cx, "Сега е твой ред!", 640, 620, 64, VIOLET, ap(t, W(T, "x1", "сега")))
 
-SCENES = [(["a1", "a2"], scene_intro), (["b1", "b2", "b3"], scene_gen), (["c1", "c2", "c3"], scene_bat), (["d1", "d2"], scene_series),
+SCENES = [(["a0"], scene_overture), (["a1", "a2"], scene_intro), (["b1", "b2", "b3"], scene_gen), (["c1", "c2", "c3"], scene_bat), (["d1", "d2"], scene_series),
           (["e1", "e2", "e3"], scene_parallel), (["i1", "i2"], scene_err), (["s1", "s2"], scene_you), (["x1"], scene_end)]
 
 if __name__ == "__main__":
