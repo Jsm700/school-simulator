@@ -36,4 +36,5 @@ button:disabled{cursor:default}
 input[type=text]{font:800 18px Nunito,sans-serif;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);min-height:48px}
 .done-banner{background:var(--okL);border-radius:16px;padding:14px;font-weight:800;color:#145E3D}
 .fb .steplink,.steplink{margin-top:6px;background:none!important;border:0!important;padding:6px 0;color:#2563c9;font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;min-height:44px;box-shadow:none;width:auto}
+.steps{display:flex;flex-direction:column;gap:10px;margin-top:8px}.st{border:2px solid #E3E7EF;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.stn{font-size:13px;font-weight:800;color:#6B7385}.stq{font-weight:700}.stf{margin:2px 0}
 </style>
