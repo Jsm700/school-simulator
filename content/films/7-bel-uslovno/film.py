@@ -78,12 +78,8 @@ def scene_simple(cx, t, T):
     ctext(cx, "прости форми", 640, 180, 34, C_US, ap(t, W(T, "d1", "прости")))
     for i, s in enumerate(("-ва-", "-ява-", "-а-")):
         kk = ap(t, W(T, "d1", "наставки") + 0.5 * i); card(cx, 250 + i * 290, 220, 200, 90, C_US, kk, 0.08); ctext(cx, s, 350 + i * 290, 280, 40, C_US, kk)
-    ke = ap(t, W(T, "d1", "например"))
-    sent(cx, [("не сто", None, 0), ("ява", C_US, 1), ("м", None, 0)], 450, 410, 40, ke)
-    ctext(cx, "=", 640, 410, 40, INK, ap(t, W(T, "d1", "тоест")))
-    ctext(cx, "не бих стоял", 830, 410, 40, INK, ap(t, W(T, "d1", "тоест")))
-    for i, (s, w) in enumerate((("редки", "редки"), ("в по-стари творби и в разговорната реч", "по-стари"), ("изразяват готовност", "готовност"))):
-        kk = ap(t, W(T, "d1", w)); check(cx, 300, 495 + i * 52, 15, kk); text(cx, s, 330, 505 + i * 52, 26, INK, kk)
+    for i, (s, w) in enumerate((("редки", "редки"), ("главно в по-стари творби и в разговорната реч", "по-стари"), ("изразяват готовност", "готовност"))):
+        kk = ap(t, W(T, "d1", w)); check(cx, 300, 405 + i * 62, 17, kk); text(cx, s, 335, 417 + i * 62, 30, INK, kk)
 
 def scene_use(cx, t, T):
     header(cx, SUBJ, TITLE, "Кога се използва")
@@ -106,14 +102,14 @@ def scene_use(cx, t, T):
     if kd > 0: check(cx, 860, 520, 40, kd)
 
 def scene_err(cx, t, T):
-    header(cx, SUBJ, TITLE, "Внимание, грешка!")
-    k = ap(t, 0.2); kw = ap(t, T["i2"][0])
-    eq(cx, [("„Аз ", {"a": k}), ("би", {"a": k, "strike": ap(t, at(T, "i2", 0.02)), "c": BAD}), (" искал да дойда.“", {"a": k})], 640, 240, 44, t, gap=0)
-    ctext(cx, "Грешно!", 640, 330, 56, BAD, kw)
-    sent(cx, [("Аз ", None, 0), ("бих", OK, 1), (" искал.", None, 0)], 640, 420, 44, ap(t, W(T, "i2", "аз бих")))
-    rows = [("аз", "бих", "с аз"), ("ти, той, тя, то", "би", "само за"), ("ние", "бихме", "с ние")]
-    for i, (p, f, w) in enumerate(rows):
-        kk = ap(t, W(T, "i2", w)); text(cx, p, 620, 510 + i * 55, 30, MUTED, kk, "r"); text(cx, "→ " + f, 650, 510 + i * 55, 32, C_US, kk)
+    header(cx, SUBJ, TITLE, "Коя форма с кое лице")
+    ctext(cx, "Коя форма отива с всяко лице?", 640, 190, 34, INK, ap(t, T["i1"][0]))
+    rows = [("аз", "бих", "Аз бих искал.", "с аз"), ("ти, той, тя, то", "би", "Ти би искал.", "с ти"), ("ние", "бихме", "", "с ние"), ("вие", "бихте", "", "с вие"), ("те", "биха", "", "с те")]
+    for i, (p, f, ex, w) in enumerate(rows):
+        kk = ap(t, W(T, "i2", w)); y = 270 + i * 72
+        text(cx, p, 520, y, 32, MUTED, kk, "r"); text(cx, f, 560, y, 36, C_US, kk); text(cx, ex, 760, y, 30, INK, kk)
+    if ap(t, T["i2"][0]) > 0:
+        cx.new_path(); cx.set_source_rgba(*C_US, 0.15 * ap(t, W(T, "i2", "с аз"))); rrect(cx, 340, 228, 760, 62, 14); cx.fill()
 
 def scene_you(cx, t, T):
     header(cx, SUBJ, TITLE, "Спри и реши")
@@ -131,7 +127,7 @@ def scene_you(cx, t, T):
 def scene_end(cx, t, T):
     header(cx, SUBJ, TITLE, "")
     summary(cx, t, T, W, [("Значение", "действие, възможно при условие", C_US, "представя"), ("Форми", "бих, би, бихме, бихте, биха + причастие", INK, "образува"),
-                          ("Употреба", "желание и учтивост", OK, "изразява"), ("Внимавай", "с „аз“ — винаги бих", BAD, "винаги")])
+                          ("Употреба", "желание и учтивост", OK, "изразява"), ("Запомни", "с „аз“ — винаги бих", BAD, "винаги")])
 
 SCENES = [(["a0"], scene_overture), (["b1", "b2"], scene_moods), (["c1", "c2"], scene_forms), (["d1"], scene_simple), (["e1", "e2"], scene_use),
           (["i1", "i2"], scene_err), (["s1", "s2"], scene_you), (["x1"], scene_end)]
