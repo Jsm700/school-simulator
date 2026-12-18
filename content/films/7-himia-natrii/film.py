@@ -79,14 +79,14 @@ def scene_overture(cx, t, T):
     header(cx, SUBJ, TITLE, "")
     ks = ap(t, W(T, "a0", "солта")); salt(cx, 640, 300, 200, ks)
     kg = ap(t, W(T, "a0", "хлор")); km = ap(t, W(T, "a0", "натрий"))
-    if kg > 0: arrow(cx, 380, 300, 560, 300, kg, INK, 4)
-    if km > 0: arrow(cx, 900, 300, 720, 300, km, INK, 4)
+    if kg > 0: arrow(cx, 720, 300, 900, 300, kg, INK, 4)
+    if km > 0: arrow(cx, 560, 300, 380, 300, km, INK, 4)
     if kg > 0:
-        cx.new_path(); cx.set_source_rgba(0.75, 0.85, 0.35, 0.6 * kg); cx.arc(300, 300, 60, 0, 2 * math.pi); cx.fill(); ctext(cx, "хлор (Cl)", 300, 400, 30, INK, kg); ctext(cx, "отровен газ", 300, 440, 24, INK, kg)
-    na_chunk(cx, 1000, 300, 120, km); ctext(cx, "натрий (Na)", 1000, 400, 30, INK, km); ctext(cx, "метал", 1000, 440, 24, INK, km)
-    knife(cx, 920, 230, 160, ap(t, W(T, "a0", "нож")))
-    kb = ap(t, W(T, "a0", "избухва")); basin(cx, 1000, 480, 220, 70, kb)
-    if kb > 0: flame(cx, 1000, 450, 70 * kb, kb)
+        cx.new_path(); cx.set_source_rgba(0.75, 0.85, 0.35, 0.6 * kg); cx.arc(1000, 300, 60, 0, 2 * math.pi); cx.fill(); ctext(cx, "хлор (Cl)", 1000, 400, 30, INK, kg); ctext(cx, "отровен газ", 1000, 440, 24, INK, kg)
+    na_chunk(cx, 300, 300, 120, km); ctext(cx, "натрий (Na)", 300, 400, 30, INK, km); ctext(cx, "метал", 300, 440, 24, INK, km)
+    knife(cx, 220, 230, 160, ap(t, W(T, "a0", "нож")))
+    kb = ap(t, W(T, "a0", "избухва")); basin(cx, 300, 530, 220, 70, kb)
+    if kb > 0: flame(cx, 300, 500, 70 * kb, kb)
     ctext(cx, "Na — натрий", 640, 640, 50, VIOLET, ap(t, W(T, "a0", "запознаем")))
 
 def scene_nature(cx, t, T):
