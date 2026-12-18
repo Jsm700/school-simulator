@@ -202,7 +202,7 @@ def scene_nature(cx, t, T):
         kb = ap(t, W(T, "b3", w), 0.8); h = 70 * val * kb
         cx.new_path(); cx.set_source_rgba(*O2C, k); rrect(cx, x - 50, 620 - h, 100, max(h, 1), 8); cx.fill()
         ctext(cx, ("%.1f t O₂" % val).replace(".", ","), x, 610 - h, 26, O2C, kb)
-    ctext(cx, "кислород от 1 хектар за 1 година", 780, 670, 22, MUTED, kc)
+    ctext(cx, "кислород от 10 декара (1 хектар) за 1 година", 780, 670, 22, MUTED, kc)
 
 def scene_res(cx, t, T):
     header(cx, SUBJ, TITLE, "Растителни ресурси")
