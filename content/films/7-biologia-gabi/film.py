@@ -119,6 +119,36 @@ def spores(cx, x, y, k, t, n=14, spread=180):
 
 def lbl(cx, s, x, y, k, col=INK, size=22): ctext(cx, s, x, y, size, col, k)
 
+
+def tube(cx, x0, y, L, h, k, septa=False, nuclei=6, t=0.0):
+    """уедрена хифа: тръбичка с цитоплазма, ядра и (по желание) напречни стени"""
+    if k <= 0: return
+    cx.new_path(); cx.set_source_rgba(0.80, 0.68, 0.45, k); rrect(cx, x0 - 8, y - h / 2 - 8, L + 16, h + 16, h / 2 + 8); cx.fill()
+    cx.new_path(); cx.set_source_rgba(0.97, 0.94, 0.84, k); rrect(cx, x0, y - h / 2, L, h, h / 2); cx.fill()
+    for i in range(nuclei):
+        xx = x0 + (i + 0.5) * L / nuclei + 6 * math.sin(t + i); cx.new_path(); cx.set_source_rgba(0.55, 0.40, 0.65, k); cx.arc(xx, y + 6 * math.cos(i * 1.7), h * 0.17, 0, 2 * math.pi); cx.fill()
+    if septa:
+        for i in range(1, nuclei):
+            xx = x0 + i * L / nuclei; cx.set_source_rgba(0.80, 0.68, 0.45, k); cx.rectangle(xx - 4, y - h / 2, 8, h); cx.fill()
+
+def zoom(cx, t, T):
+    k = ap(t, T["d1b"][0])
+    if t < T["d2"][0] - 0.2:
+        ctext(cx, "една хифа под микроскопа", 640, 180, 32, C_F, k)
+        cx.new_path(); cx.set_source_rgba(*C_F, 0.5 * k); cx.set_line_width(4); cx.arc(640, 420, 210, 0, 2 * math.pi); cx.stroke()
+        cx.save(); cx.new_path(); cx.arc(640, 420, 206, 0, 2 * math.pi); cx.clip()
+        cx.set_source_rgba(1, 1, 1, k); cx.paint(); tube(cx, 380, 420, 520, 110, k, False, 5, t); cx.restore()
+        lbl(cx, "тънка тръбичка", 640, 670, ap(t, W(T, "d1b", "тръбичка")), INK, 26)
+        kc = ap(t, W(T, "d1b", "цитоплазма")); text(cx, "цитоплазма", 900, 300, 24, (0.60, 0.50, 0.25), kc); arrow(cx, 895, 310, 800, 380, kc, INK, 3)
+        kn = ap(t, W(T, "d1b", "ядра")); text(cx, "ядра", 300, 300, 24, (0.45, 0.30, 0.55), kn); arrow(cx, 340, 310, 440, 405, kn, INK, 3)
+        return
+    k1 = ap(t, T["d2"][0]); k2 = ap(t, W(T, "d2", "при други"))
+    card(cx, 100, 170, 1080, 230, BAD, k1, 0.04); card(cx, 100, 430, 1080, 230, OK, k2, 0.04)
+    tube(cx, 180, 280, 920, 90, k1, False, 8, t)
+    text(cx, "без напречни стени — ядрата са в една обща клетка", 640, 375, 24, BAD, ap(t, W(T, "d2", "обща")), "c")
+    tube(cx, 180, 540, 920, 90, k2, True, 8, t)
+    text(cx, "с напречни стени — клетки една след друга", 640, 635, 24, OK, ap(t, W(T, "d2", "наредени")), "c")
+
 # ---------- сцени ----------
 def scene_overture(cx, t, T):
     header(cx, SUBJ, TITLE, "")
@@ -141,9 +171,9 @@ def scene_kingdom(cx, t, T):
     if t < T["b2"][0] - 0.2:
         ctext(cx, "над 100 000 вида", 640, 180, 36, C_F, ap(t, W(T, "b1", "сто")))
         ctext(cx, "отделно царство", 640, 230, 30, INK, ap(t, W(T, "b1", "царство")))
-        kp = ap(t, W(T, "b1", "прикрепени"))
+        kp = ap(t, W(T, "b1", "едно място"))
         card(cx, 120, 280, 480, 330, C_PL, kp, 0.05); plant(cx, 280, 520, 140, kp); mushroom(cx, 440, 520, 150, kp)
-        lbl(cx, "не се движат — като растенията", 360, 580, kp, C_PL, 22)
+        lbl(cx, "растат на едно място — като растенията", 360, 580, kp, C_PL, 22)
         kh = ap(t, W(T, "b1", "хлорофил"))
         card(cx, 680, 280, 480, 330, C_AN, kh, 0.05)
         if kh > 0:
@@ -184,7 +214,9 @@ def scene_cell(cx, t, T):
 
 def scene_myc(cx, t, T):
     header(cx, SUBJ, TITLE, "Тялото: мицел")
-    if t < T["d3"][0] - 0.2:
+    if T["d1b"][0] - 0.2 <= t < T["d3"][0] - 0.2:
+        zoom(cx, t, T); return
+    if t < T["d1b"][0] - 0.2:
         km = ap(t, W(T, "d1", "мицел"))
         ctext(cx, "мицел = тялото на гъбата", 640, 175, 32, C_F, km)
         k1 = ap(t, W(T, "d1", "едноклетъчен")); k2 = ap(t, W(T, "d1", "многоклетъчен"))
@@ -193,9 +225,6 @@ def scene_myc(cx, t, T):
         cx.save(); cx.rectangle(670, 210, 510, 420); cx.clip(); hypha_tree(cx, 925, 330, 330, k2, True, t, 1, 6, (0.85, 0.80, 0.70), 9); cx.restore()
         lbl(cx, "едноклетъчен", 355, 600, k1, INK, 26); lbl(cx, "многоклетъчен", 925, 600, k2, INK, 26)
         lbl(cx, "хифи — тънки преплетени нишки", 925, 250, ap(t, W(T, "d1", "хифи")), C_F, 22)
-        kd = ap(t, T["d2"][0])
-        if kd > 0:
-            lbl(cx, "без напречни стени", 355, 560, kd, BAD, 22); lbl(cx, "с напречни стени", 925, 560, ap(t, W(T, "d2", "а при други")), OK, 22)
         return
     # d3: плодно тяло и мицел в почвата
     k = ap(t, T["d3"][0])
@@ -242,7 +271,7 @@ def scene_repro(cx, t, T):
     header(cx, SUBJ, TITLE, "Размножаване")
     if t < T["f2"][0] - 0.2:
         ctext(cx, "безполово", 640, 175, 32, C_F, ap(t, W(T, "f1", "безполово")))
-        ky = ap(t, W(T, "f1", "маята")); bud = ap(t, W(T, "f1", "израства"), 2.0); off = ap(t, W(T, "f1", "откъсва"), 1.0)
+        ky = ap(t, W(T, "f1", "маята")); bud = ap(t, W(T, "f1", "израства"), 2.0); off = ap(t, W(T, "f1", "отделя"), 1.0)
         card(cx, 120, 220, 480, 380, C_F, ky, 0.04)
         yeast(cx, 300, 400, 60, ky, bud * (1 - off))
         if off > 0: yeast(cx, lerp(300 + 87, 470, off), lerp(388, 360, off), 33 * (1 + 0.3 * off), ky)
@@ -281,7 +310,7 @@ def scene_err(cx, t, T):
 def scene_you(cx, t, T):
     header(cx, SUBJ, TITLE, "Спри и разпредели")
     sort_scene(cx, t, T, at, W, [(C_PL, "общо с растенията"), (C_AN, "общо с животните")],
-               [(None, "прикрепен живот", "прикрепен", 0, "прикрепеният"), (None, "хитин в стената", "стената", 1, "хитинът"),
+               [(None, "растат на едно място", "растат", 0, "растат"), (None, "хитин в стената", "стената", 1, "хитинът"),
                 (None, "гликоген като запас", "запас", 1, "гликогенът"), (None, "без собствена храна", "храна", 1, "несамостойното")], y0=290)
 
 def scene_end(cx, t, T):
@@ -289,7 +318,7 @@ def scene_end(cx, t, T):
     summary(cx, t, T, W, [("Царство", "отделно — не са растения", C_F, "царство"), ("Тяло", "мицел от хифи", (0.55, 0.40, 0.15), "мицел"),
                           ("Клетка", "стена от хитин, запас гликоген", C_AN, "стената"), ("Хранене", "сапрофитно и паразитно", OK, "хранят"), ("Размножаване", "главно със спори", CAP, "спори")])
 
-SCENES = [(["a0"], scene_overture), (["b1", "b2"], scene_kingdom), (["c1", "c2"], scene_cell), (["d1", "d2", "d3"], scene_myc), (["e1", "e2", "e3"], scene_food),
-          (["f1", "f2"], scene_repro), (["i1", "i2"], scene_err), (["s1", "s2"], scene_you), (["x1"], scene_end)]
+SCENES = [(["a0"], scene_overture), (["b1", "b2"], scene_kingdom), (["c1", "c2"], scene_cell), (["d1", "d1b", "d2", "d3"], scene_myc), (["e1", "e2", "e3"], scene_food),
+          (["f1", "f2"], scene_repro), (["s1", "s2"], scene_you), (["x1"], scene_end)]
 
 if __name__ == "__main__": main(HERE, LINES, SCENES)
