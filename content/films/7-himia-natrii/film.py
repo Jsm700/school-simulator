@@ -53,7 +53,7 @@ def jar(cx, x, y, s, k):
     cx.new_path(); cx.set_source_rgba(0.95, 0.85, 0.55, 0.55 * k); rrect(cx, x - 0.35 * s, y - 0.2 * s, 0.7 * s, 0.65 * s, 12); cx.fill()
     cx.set_source_rgba(*INK, 0.5 * k); cx.set_line_width(3); rrect(cx, x - 0.38 * s, y - 0.45 * s, 0.76 * s, 0.92 * s, 14); cx.stroke()
     cx.set_source_rgba(0.40, 0.30, 0.20, k); rrect(cx, x - 0.3 * s, y - 0.58 * s, 0.6 * s, 0.14 * s, 5); cx.fill()
-    na_chunk(cx, x - 0.1 * s, y + 0.2 * s, 0.25 * s, k); na_chunk(cx, x + 0.12 * s, y + 0.25 * s, 0.22 * s, k)
+    na_chunk(cx, x - 0.1 * s, y + 0.33 * s, 0.25 * s, k); na_chunk(cx, x + 0.13 * s, y + 0.35 * s, 0.22 * s, k)
     ctext(cx, "петрол", x, y - 0.05 * s, max(14, 0.12 * s), (0.55, 0.40, 0.15), k)
 
 def atom(cx, x, y, r, k, lose=0.0):
@@ -173,17 +173,26 @@ def scene_chem(cx, t, T):
 
 def scene_keep(cx, t, T):
     header(cx, SUBJ, TITLE, "Как се пази")
-    jar(cx, 360, 400, 300, ap(t, W(T, "f1", "петрол")))
-    ctext(cx, "под петрол", 360, 620, 30, INK, ap(t, W(T, "f1", "петрол")))
-    ctext(cx, "далеч от въздуха и водата", 360, 660, 24, MUTED, ap(t, W(T, "f1", "далеч")))
-    kh = ap(t, W(T, "f1", "ръце"))
+    k0 = ap(t, W(T, "f1", "петрол"))
+    jar(cx, 330, 400, 300, k0)
+    ctext(cx, "под петрол", 330, 620, 30, INK, k0)
+    items = [("въздух: кислород + влага", "въздуха", INK), ("→ натрият реагира и с двете", "реагира", BAD),
+             ("петролът не реагира с натрия", "петролът", INK), ("и не пропуска въздуха", "пропуска", INK),
+             ("натрият е по-тежък от петрола", "по-тежък", INK), ("→ на дъното, целият покрит", "дъното", BLUE)]
+    for i, (txt, w, col) in enumerate(items):
+        kk = ap(t, W(T, "f1", w)); text(cx, txt, 620, 200 + i * 70 + (20 if i >= 2 else 0) + (20 if i >= 4 else 0), 28, col, kk)
+
+def scene_flame(cx, t, T):
+    header(cx, SUBJ, TITLE, "Как се пази")
+    kh = ap(t, W(T, "f2", "ръце"))
     if kh > 0:
-        cx.new_path(); cx.set_source_rgba(0.95, 0.80, 0.65, kh); ell = None
-        rrect(cx, 600, 180, 120, 150, 50); cx.fill(); cross_r = 70
-        cx.new_path(); cx.set_source_rgba(*BAD, kh); cx.set_line_width(7); cx.move_to(590, 170); cx.line_to(730, 340); cx.move_to(730, 170); cx.line_to(590, 340); cx.stroke()
-        ctext(cx, "не се пипа с ръце", 660, 380, 24, BAD, kh)
-    kf = ap(t, W(T, "f1", "жълтият")); flame(cx, 980, 330, 200, kf)
-    ctext(cx, "жълт пламък = натрий", 980, 520, 28, (0.75, 0.55, 0.05), kf)
+        cx.new_path(); cx.set_source_rgba(0.95, 0.80, 0.65, kh)
+        rrect(cx, 260, 220, 160, 200, 60); cx.fill()
+        cx.new_path(); cx.set_source_rgba(*BAD, kh); cx.set_line_width(8); cx.move_to(240, 200); cx.line_to(440, 440); cx.move_to(440, 200); cx.line_to(240, 440); cx.stroke()
+        ctext(cx, "не се пипа с ръце", 340, 500, 30, BAD, kh)
+        ctext(cx, "кожата е влажна", 340, 545, 24, MUTED, ap(t, W(T, "f2", "кожата")))
+    kf = ap(t, W(T, "f2", "жълтият")); flame(cx, 900, 330, 200, kf)
+    ctext(cx, "жълт пламък = натрий", 900, 520, 30, (0.75, 0.55, 0.05), kf)
 
 def scene_you(cx, t, T):
     header(cx, SUBJ, TITLE, "Спри и реши")
@@ -202,6 +211,6 @@ def scene_end(cx, t, T):
                           ("Реагира с", "O₂, Cl₂, S, H₂O, киселини", BAD, "реагира"), ("Пази се", "под петрол", ACCENT, "пази")])
 
 SCENES = [(["a0"], scene_overture), (["b1"], scene_nature), (["c1", "c2"], scene_phys), (["d1", "d2", "d3", "d4", "e1"], scene_chem),
-          (["f1"], scene_keep), (["s1", "s2"], scene_you), (["x1"], scene_end)]
+          (["f1"], scene_keep), (["f2"], scene_flame), (["s1", "s2"], scene_you), (["x1"], scene_end)]
 
 if __name__ == "__main__": main(HERE, LINES, SCENES)
