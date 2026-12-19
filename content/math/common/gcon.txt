@@ -1,0 +1,9 @@
+  // построения: следващата стъпка
+  function nextStep(key, name, st, why) {
+    return function (lv) {
+      var k = ri(0, st.length - 1), done = st.slice(0, k);
+      var q = "Построяваме: " + name + "." + (done.length ? " Вече сме направили: " + done.map(function (s, i) { return (i + 1) + ") " + s; }).join("; ") + "." : "");
+      return Q(key + k, q + " Коя е стъпка " + (k + 1) + "?", st[k], st.filter(function (s, i) { return i !== k; }).concat(EXTRA), why);
+    };
+  }
+  var EXTRA = ["мерим с транспортир", "отмерваме с линийката 5 cm", "чертаем окръжност с произволен център"];

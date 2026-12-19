@@ -1,0 +1,10 @@
+(function (root) {
+  "use strict";
+  var L = typeof module !== "undefined" && module.exports ? require("../common/mlib.js") : root.ML;
+  var G = typeof module !== "undefined" && module.exports ? require("../common/glib.js") : root.GL;
+  var M = L.M, ri = L.ri, pick = L.pick, num = L.num, shuffle = L.shuffle;
+  function S(q, f, w) { return { q: q, f: f, w: w }; }
+  function two(right, c) { var o = []; c.forEach(function (v) { if (v !== right && o.indexOf(v) < 0 && o.length < 3) o.push(v); }); return o; }
+  function dm(v) { var m = Math.round(v * 60), d = Math.floor(m / 60); m -= d * 60; return d + "°" + (m ? m + "′" : ""); }   // градуси с минути
+  function DM(v, lab) { var m = Math.round(v * 60), d = Math.floor(m / 60); return [{ label: lab || "", val: d, after: "°" }, { label: "", val: m - d * 60, after: "′" }]; }
+  function Q(key, q, ans, wrong, why, extra) { var t = { key: key, q: q, opts: [ans].concat(two(ans, wrong)), ans: ans, why: why }; for (var k in extra || {}) t[k] = extra[k]; return t; }
