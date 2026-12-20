@@ -204,7 +204,7 @@ def scene_err(cx, t, T):
 
 def scene_you(cx, t, T):
     header(cx, SUBJ, TITLE, "Спри и реши")
-    c0, c1 = T["s1"][1], T["s2"][0]
+    c0 = T["s1"][1]; c1 = c0 + 6.8
     k = ap(t, T["s1"][0], 0.6)
     space(cx, k); earth(cx, 180, 360, 60, k); moon(cx, 1100, 360, 34, k, -1)
     kb = ap(t, W(T, "s1", "лазерен"))
@@ -214,13 +214,45 @@ def scene_you(cx, t, T):
         cx.set_source_rgba(0.95, 0.20, 0.20, kb); cx.set_line_width(3); cx.move_to(240, 360); cx.line_to(xb, 360); cx.stroke()
         cx.new_path(); cx.arc(xb, 360, 6, 0, 2 * math.pi); cx.fill()
     text(cx, "t = 2,5 s (натам и обратно)", 640, 230, 28, WHITE, ap(t, W(T, "s1", "връща")), "c")
-    text(cx, "s = ?", 640, 470, 40, SUNC, ap(t, W(T, "s1", "колко")), "c")
+    text(cx, "разстоянието до Луната = ?", 640, 480, 34, SUNC, ap(t, W(T, "s1", "колко")), "c")
     countdown(cx, t, c0, c1, ap(t, at(T, "s1", 0.9)) * (1 - ap(t, c1 - 0.2, 0.4)), 1170, 620)
-    ka = ap(t, W(T, "s2", "затова"))
-    if ka > 0:
-        x0, tw, _ = eq(cx, [("s", {"a": ka}), ("=", {"a": ka}), ("§300 000 · 2,5|2", {"a": ka})], 560, 590, 38, t)
-        text(cx, "≈ 375 000 km", x0 + tw + 14, 604, 34, SUNC, ap(t, W(T, "s2", "около")))
-    text(cx, "пътят е два пъти: натам и обратно → делим на 2", 640, 520, 22, WHITE, ap(t, W(T, "s2", "два пъти")), "c")
+
+def scene_solve(cx, t, T):
+    header(cx, SUBJ, TITLE, "Решението стъпка по стъпка")
+    # горе: Земя — Луна, лъч натам и обратно
+    k = ap(t, T["s2"][0])
+    cx.set_source_rgba(*SPACE, k); rrect(cx, 60, 125, 1160, 210, 18); cx.fill()
+    earth(cx, 150, 230, 45, k); moon(cx, 1120, 230, 28, k, -1)
+    cx.set_source_rgba(0.75, 0.80, 0.85, k); cx.rectangle(1086, 214, 6, 32); cx.fill()
+    text(cx, "огледало", 1089, 285, 18, WHITE, ap(t, W(T, "s2", "огледало")), "c")
+    kt = ap(t, W(T, "s2", "тръгва"), 1.2); kr = ap(t, W(T, "s2", "обратно"), 1.2)
+    if kt > 0: arrow(cx, 200, 205, lerp(200, 1080, kt), 205, k, (0.95, 0.25, 0.25), 4); text(cx, "натам", 640, 190, 22, (1, 0.6, 0.6), kt, "c")
+    if kr > 0: arrow(cx, 1080, 255, lerp(1080, 200, kr), 255, k, (0.95, 0.25, 0.25), 4); text(cx, "обратно", 640, 290, 22, (1, 0.6, 0.6), kr, "c")
+    k2 = ap(t, W(T, "s2", "два пъти"))
+    if k2 > 0: text(cx, "за 2,5 s → разстоянието 2 пъти", 640, 320, 22, SUNC, k2, "c")
+    # стъпка 1
+    k3 = ap(t, T["s3"][0])
+    if k3 > 0:
+        text(cx, "1.", 90, 420, 34, ACCENT, k3); text(cx, "целият път", 140, 420, 26, MUTED, k3)
+        eq(cx, [("път", {"a": ap(t, W(T, "s3", "пътят"))}), ("=", {"a": ap(t, W(T, "s3", "равен"))}), ("скорост", {"a": ap(t, W(T, "s3", "скоростта"))}), ("·", {"a": ap(t, W(T, "s3", "умножена"))}), ("време", {"a": ap(t, W(T, "s3", "времето"))})], 790, 420, 34, t)
+        kn = ap(t, W(T, "s3", "триста"))
+        if kn > 0:
+            x0, tw, _ = eq(cx, [("300 000 km/s", {"a": kn, "blink": W(T, "s3", "триста")}), ("·", {"a": kn}), ("2,5 s", {"a": ap(t, W(T, "s3", "по две")), "blink": W(T, "s3", "по две")}), ("=", {"a": ap(t, W(T, "s3", "прави"))})], 560, 490, 36, t)
+            text(cx, "750 000 km", x0 + tw + 16, 503, 38, (0.85, 0.55, 0.0), ap(t, W(T, "s3", "седемстотин")))
+    # стъпка 2
+    k4 = ap(t, T["s4"][0])
+    if k4 > 0:
+        text(cx, "2.", 90, 580, 34, ACCENT, k4); text(cx, "до Луната — половината", 140, 580, 26, MUTED, ap(t, W(T, "s4", "половината")))
+        kd = ap(t, W(T, "s4", "делено"))
+        if kd > 0:
+            x0, tw, _ = eq(cx, [("§750 000 km|2", {"a": kd, "blink": W(T, "s4", "делено")}), ("=", {"a": ap(t, W(T, "s4", "прави"))})], 380, 650, 36, t)
+            text(cx, "375 000 km", x0 + tw + 16, 664, 40, OK, ap(t, W(T, "s4", "седемдесет")))
+    k5 = ap(t, T["s5"][0])
+    if k5 > 0:
+        cx.new_path(); cx.set_source_rgba(1, 1, 1, 0.95 * k5); rrect(cx, 820, 540, 400, 150, 16); cx.fill()
+        cx.set_source_rgba(*BAD, k5); cx.set_line_width(3); rrect(cx, 820, 540, 400, 150, 16); cx.stroke()
+        text(cx, "Внимавай!", 1020, 580, 26, BAD, k5, "c"); text(cx, "без „: 2“ → 750 000 km —", 1020, 620, 20, INK, ap(t, W(T, "s5", "забравиш")), "c")
+        text(cx, "два пъти повече", 1020, 650, 20, INK, ap(t, W(T, "s5", "по-голямо")), "c")
 
 def scene_end(cx, t, T):
     header(cx, SUBJ, TITLE, "")
@@ -228,6 +260,6 @@ def scene_end(cx, t, T):
                           ("Скорост", "≈ 300 000 km/s във вакуум", INK, "триста"), ("Среди", "по-плътна среда — по-бавно", VIOLET, "по-плътните")])
 
 SCENES = [(["a0"], scene_overture), (["b1", "b2", "b3"], scene_sources), (["c1", "c2", "c3"], scene_travel), (["d1", "d2", "d3"], scene_speed),
-          (["i1", "i2"], scene_err), (["s1", "s2"], scene_you), (["x1"], scene_end)]
+          (["i1", "i2"], scene_err), (["s1"], scene_you), (["s2", "s3", "s4", "s5"], scene_solve), (["x1"], scene_end)]
 
 if __name__ == "__main__": main(HERE, LINES, SCENES)
