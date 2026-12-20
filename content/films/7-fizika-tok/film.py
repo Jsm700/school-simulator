@@ -130,29 +130,31 @@ def scene_current(cx, t, T):
     circuit(cx, t, 1, 1, 0.5, 0.8, ap(t, W(T, "c4", "обратно")))
     ctext(cx, "по договореност в схемите: от + към −", 640, 620, 28, (0.75, 0.55, 0.0), ap(t, W(T, "c4", "договореност")))
 
+def wire_xs(cx, t, k, ks, y=360, counting=0.0, t0=0.0):
+    cx.set_source_rgba(*METAL, k); rrect(cx, 140, y - 60, 1000, 120, 60); cx.fill()
+    if ks > 0:
+        cx.save(); cx.translate(640, y); cx.scale(0.35, 1); cx.new_path(); cx.arc(0, 0, 60, 0, 2 * math.pi); cx.restore()
+        cx.set_source_rgba(*ACCENT, 0.5 * ks); cx.fill_preserve(); cx.set_source_rgba(*ACCENT, ks); cx.set_line_width(3); cx.stroke()
+        text(cx, "напречно сечение", 640, y - 90, 24, ACCENT, ks, "c")
+    for i in range(14):
+        x = 150 + ((i * 70 + t * 140) % 980); yy = y - 20 + (i % 3) * 20
+        charge(cx, x, yy, 10, -1, k)
+    if counting > 0:
+        cnt = int(max(0, (t - t0)) * 2.3)
+        text(cx, f"за 1 секунда: {cnt}…", 640, y + 110, 30, INK, counting, "c")
+
 def scene_strength(cx, t, T):
     header(cx, SUBJ, TITLE, "Колко силен е токът")
     if t < T["d2"][0] - 0.2:
-        k = ap(t, T["d1"][0])
-        cx.set_source_rgba(*METAL, k); rrect(cx, 140, 300, 1000, 120, 60); cx.fill()
-        ks = ap(t, W(T, "d1", "сечение"))
-        if ks > 0:
-            cx.save(); cx.translate(640, 360); cx.scale(0.35, 1); cx.new_path(); cx.arc(0, 0, 60, 0, 2 * math.pi); cx.restore()
-            cx.set_source_rgba(*ACCENT, 0.5 * ks); cx.fill_preserve(); cx.set_source_rgba(*ACCENT, ks); cx.set_line_width(3); cx.stroke()
-            text(cx, "напречно сечение", 640, 270, 24, ACCENT, ks, "c")
-        kb = ap(t, W(T, "d1", "броим"))
-        n = 0
-        for i in range(14):
-            x = 150 + ((i * 70 + t * 140) % 980); y = 340 + (i % 3) * 20
-            charge(cx, x, y, 10, -1, k)
-        if kb > 0:
-            cnt = int(max(0, (t - W(T, "d1", "броим"))) * 2.3)
-            text(cx, f"за 1 секунда: {cnt}…", 640, 500, 32, INK, kb, "c")
+        wire_xs(cx, t, ap(t, T["d1"][0]), ap(t, W(T, "d1", "сечение")), 360, ap(t, W(T, "d1", "броим")), W(T, "d1", "броим"))
         return
-    defbox(cx, "Токът е равен на заряда, преминал през напречното сечение за една секунда.", 140, ap(t, W(T, "d2", "запиши")), ELEC, 28)
+    # тръбата остава горе, определението и формулата се появяват под нея
+    m = ap(t, T["d2"][0], 0.8)
+    wire_xs(cx, t, 1, 1, lerp(360, 250, m))
+    defbox(cx, "Токът е равен на заряда, преминал през напречното сечение за една секунда.", 360, ap(t, W(T, "d2", "запиши")), ELEC, 26)
     kf = ap(t, W(T, "d2", "главна"))
-    eq(cx, [("I", {"a": kf}), ("=", {"a": kf}), ("§q|t", {"a": ap(t, W(T, "d2", "ку"))})], 640, 400, 90, t)
-    text(cx, "I — ток    q — заряд    t — време", 640, 560, 28, MUTED, ap(t, W(T, "d2", "делено")), "c")
+    eq(cx, [("I", {"a": kf}), ("=", {"a": kf}), ("§q|t", {"a": ap(t, W(T, "d2", "ку"))})], 640, 560, 80, t)
+    text(cx, "I — ток    q — заряд    t — време", 640, 690, 26, MUTED, ap(t, W(T, "d2", "делено")), "c")
 
 def scene_units(cx, t, T):
     header(cx, SUBJ, TITLE, "Единици")
