@@ -3,7 +3,7 @@
 import sys, os
 here = os.path.dirname(os.path.abspath(__file__)); d = sys.argv[1]
 p = open(os.path.join(here, "page7.html")).read().replace("/*STYLE*/", open(os.path.join(here, "style.css")).read())
-p = p.replace("/*GEN*/", open(os.path.join(here, "mlib.js")).read() + "\n" + open(os.path.join(here, "glib.js")).read() + "\n" + open(os.path.join(d, "gen.js")).read())
+p = p.replace("/*GEN*/", open(os.path.join(here, "mlib.js")).read() + "\n" + open(os.path.join(here, "alib.js")).read() + "\n" + open(os.path.join(here, "glib.js")).read() + "\n" + open(os.path.join(d, "gen.js")).read())
 t = os.path.join(d, "trainer.html")
 if os.path.exists(t):
     import json
