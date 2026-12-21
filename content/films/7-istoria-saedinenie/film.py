@@ -8,6 +8,7 @@ from engine import *
 from film_common import *
 from bgmap import *
 from lines import LINES
+import plovdiv as pv
 
 SUBJ, TITLE = "История и цивилизации · 7. клас", "Съединението (1885)"
 at, W = make_sync(LINES)
@@ -59,14 +60,15 @@ def scene_two(cx, t, T):
     label(cx, 25.0, 43.45, "Княжество България", k1, 22); dot(cx, 23.32, 42.70, "София", ap(t, W(T, "b1", "софия")), "l", 20)
     if k1 > 0:
         panel(cx, 890, 150, 360, 200, k1); text(cx, "Княжество", 1070, 195, 28, OK, k1, "c")
-        for i, (s, w) in enumerate((("васал на султана", "васал"), ("свой княз", "княз"), ("свое правителство", "правителство"), ("своя войска", "войска"))):
-            text(cx, s, 1070, 232 + i * 30, 22, INK, ap(t, W(T, "b1", w)), "c")
+        for i, (s, w, ic) in enumerate((("васал на султана", "васал", "fez_chain"), ("свой княз", "княз", "crown"), ("свое правителство", "правителство", "gov"), ("своя войска", "войска", "sabres"))):
+            kk = ap(t, W(T, "b1", w)); y = 236 + i * 31
+            pv.icon(cx, ic, 942, y - 8, kk, 1.15); text(cx, s, 975, y, 22, INK, kk)
     label(cx, 25.4, 42.3, "Източна Румелия", k2, 22); dot(cx, 24.75, 42.15, "Пловдив", ap(t, W(T, "b2", "пловдив")), "r", 20)
     if k2 > 0:
         panel(cx, 890, 380, 360, 170, k2); text(cx, "Източна Румелия", 1070, 425, 28, (0.75, 0.55, 0.0), k2, "c")
-        text(cx, "автономна област", 1070, 462, 22, INK, ap(t, W(T, "b2", "автономна")), "c")
-        text(cx, "под властта на султана", 1070, 492, 22, INK, ap(t, W(T, "b2", "властта")), "c")
-        text(cx, "управител — от султана", 1070, 522, 22, INK, ap(t, W(T, "b2", "назначава")), "c")
+        for i, (s, w, ic) in enumerate((("автономна област", "автономна", "map"), ("под властта на султана", "властта", "crescent"), ("управител — от султана", "назначава", "fez_man"))):
+            kk = ap(t, W(T, "b2", w)); y = 464 + i * 31
+            pv.icon(cx, ic, 942, y - 8, kk, 1.15); text(cx, s, 975, y, 22, INK, kk)
 
 def scene_prep(cx, t, T):
     header(cx, SUBJ, TITLE, "Подготовка")
@@ -91,49 +93,197 @@ def scene_prep(cx, t, T):
 
 def scene_sept(cx, t, T):
     header(cx, SUBJ, TITLE, "6 септември 1885")
-    ku = ap(t, W(T, "d1", "обявяват"), 1.2)
-    bmap(cx, mix(HALF, FREE, ku))
-    kp = ap(t, T["d1"][0])
-    dot(cx, 24.75, 42.15, "Пловдив", kp, "r", 22, OK)
-    if kp > 0 and ku < 1:
-        x, y = P(24.75, 42.15); r = 14 + 10 * (0.5 + 0.5 * math.sin(t * 4))
-        cx.new_path(); cx.set_source_rgba(*OK, 0.5 * kp * (1 - ku)); cx.set_line_width(3); cx.arc(x, y, r, 0, 2 * math.pi); cx.stroke()
-    yearbox(cx, "6.IX.1885", "Пловдив, рано сутринта", kp, OK, 140, 130)
-    k1 = ap(t, W(T, "d1", "войската"))
-    if k1 > 0:
-        panel(cx, 890, 290, 360, 210, k1)
-        for i in range(4): person(cx, 925 + i * 32, 400, 52, k1, (0.25, 0.35, 0.28), True)
-        for i in range(3): person(cx, 1060 + i * 30, 400, 48, ap(t, W(T, "d1", "чети")), (0.45, 0.35, 0.25))
-        flagbg(cx, 1170, 380, 46, ap(t, W(T, "d1", "обявяват")))
-        text(cx, "обграждат конака", 1070, 445, 21, INK, ap(t, W(T, "d1", "конака")), "c")
-        text(cx, "арестуват Гаврил Кръстевич", 1070, 478, 19, BAD, ap(t, W(T, "d1", "арестуват")), "c")
+    t0 = T["d1"][0]
+    pv.sky(cx, t0, t); pv.hills(cx); pv.ground(cx)
+    tw = W(T, "d1", "войската"); tc = W(T, "d1", "чети"); to = W(T, "d1", "обграждат"); ta = W(T, "d1", "арестуват"); tf = W(T, "d1", "обявяват")
+    kdoor = ap(t, ta - 0.3, 0.4)
+    xd, ybal, ry = pv.conak(cx, 640, 540, 1, kdoor)
+    # знамената
+    pv.flagpole(cx, 640, ry - 120, ry, 1)
+    kdown = ap(t, tf, 1.0); kup = ease(ap(t, tf + 0.9, 1.2))
+    pv.flag(cx, 643, lerp(ry - 116, ry - 50, kdown), 76, 50, "ot", 1 - kdown, t)
+    pv.flag(cx, 643, lerp(ry - 50, ry - 116, kup), 76, 50, "bg", ap(t, tf + 0.9, 0.3), t)
+    cheer = ap(t, tf + 1.6, 0.3)
+    # князът на балкона (9.IX)
+    kp = ap(t, W(T, "d2", "пристига"))
+    if kp > 0: pv.prince(cx, 640, ybal + 6, 0.5, kp, t)
+    # войската отляво, четите отдясно
+    near = ease(ap(t, to, 1.2))
+    for j in range(4):
+        f = ease(ap(t, tw + 0.25 * j, 2.6)); x = lerp(-90 - 60 * j, 120 + 90 * j, f) + 45 * near
+        pv.soldier(cx, x, 662 - (j % 2) * 14, 0.58, 1 if f > 0 else 0, step=(t * 7 + j) if 0 < f < 1 else 0, cheer=cheer)
+    for j in range(4):
+        f = ease(ap(t, tc + 0.25 * j, 2.6)); x = lerp(1370 + 60 * j, 1160 - 90 * j, f) - 45 * near
+        pv.chetnik(cx, x, 662 - (j % 2) * 14, 0.58, 1 if f > 0 else 0, step=(t * 7 + j) if 0 < f < 1 else 0, cheer=cheer, flip=True)
+    # арестът
+    kg = ap(t, ta, 0.4)
+    if kg > 0:
+        f = ease(ap(t, ta + 0.4, 1.6)); fo = ease(ap(t, tf - 0.4, 1.4))
+        gx = lerp(640, 640, f) - 520 * fo; gy = lerp(540, 690, f); gs = lerp(0.40, 0.60, f)
+        kk = kg * (1 - ap(t, tf + 0.6, 0.5))
+        pv.governor(cx, gx, gy, gs, kk, look=(0, 2))
+        for sx in (-1, 1): pv.soldier(cx, gx + sx * 95 * gs / 0.6, gy, gs, kk, step=(t * 7) if 0 < f < 1 or 0 < fo < 1 else 0, flip=sx > 0)
+        if kk > 0:
+            s0 = "Гаврил Кръстевич"; ww = text_w(cx, s0, 22); ky = gy - 260 * gs
+            cx.new_path(); rrect(cx, gx - max(ww, 200) / 2 - 10, ky - 26, max(ww, 200) + 20, 60, 10); cx.set_source_rgba(1, 1, 1, 0.92 * kk); cx.fill()
+            text(cx, s0, gx, ky, 22, BAD, kk, "c"); text(cx, "управителят — арестуван", gx, ky + 26, 16, MUTED, kk * ap(t, ta + 0.6), "c")
+    # надписи
+    kt = ap(t, t0 + 0.2) * (1 - ap(t, W(T, "d2", "манифест") - 0.6, 0.5))
+    if kt > 0:
+        cx.new_path(); rrect(cx, 30, 124, 290, 86, 16); cx.set_source_rgba(1, 1, 1, 0.88 * kt); cx.fill()
+        text(cx, "6.IX.1885", 175, 168, 38, OK, kt, "c"); text(cx, "Пловдив, рано сутринта", 175, 196, 19, MUTED, ap(t, W(T, "d1", "рано")), "c")
+    ku = ap(t, tf + 1.4, 0.5) * (1 - ap(t, W(T, "d2", "една държава") - 0.6, 0.4))
     if ku > 0:
-        panel(cx, 890, 520, 360, 70, ku); text(cx, "СЪЕДИНЕНИЕ!", 1070, 568, 34, OK, ku, "c")
-    k2 = ap(t, T["d2"][0])
-    if k2 > 0:
-        panel(cx, 890, 605, 360, 90, k2); text(cx, "8.IX — манифест на княза", 1070, 642, 22, INK, k2, "c")
-        text(cx, "една държава", 1070, 676, 22, OK, ap(t, W(T, "d2", "една държава")), "c")
+        sc = 1 + 0.15 * max(0.0, 1 - (t - tf - 1.4) / 0.6)
+        cx.save(); cx.translate(1040, 330); cx.scale(sc * 0.85, sc * 0.85)
+        cx.new_path(); rrect(cx, -230, -48, 460, 64, 18); cx.set_source_rgba(1, 1, 1, 0.92 * ku); cx.fill_preserve(); cx.set_source_rgba(*OK, ku); cx.set_line_width(4); cx.stroke()
+        text(cx, "СЪЕДИНЕНИЕ!", 0, 0, 46, OK, ku, "c"); cx.restore()
+    km = ap(t, W(T, "d2", "манифест"))
+    if km > 0:
+        pv.manifest(cx, 40, 130, 220, 200, km); text(cx, "8.IX.1885", 150, 352, 22, INK, km, "c")
+    if kp > 0:
+        cx.new_path(); rrect(cx, 450, ybal + 18, 380, 40, 12); cx.set_source_rgba(1, 1, 1, 0.9 * kp); cx.fill()
+        text(cx, "9.IX — княз Александър I в Пловдив", 640, ybal + 45, 19, INK, kp, "c")
+    kmap = ap(t, W(T, "d2", "една държава") - 0.3)
+    if kmap > 0:
+        cx.new_path(); rrect(cx, 990, 120, 270, 175, 16); cx.set_source_rgba(1, 1, 1, 0.94 * kmap); cx.fill()
+        cx.save(); cx.rectangle(990, 120, 270, 175); cx.clip(); cx.translate(990 - 130 * 0.36 + 10, 120 - 190 * 0.36 + 6); cx.scale(0.36, 0.36)
+        kg2 = ap(t, W(T, "d2", "една държава"), 0.8)
+        region(cx, "PRINC", FREE, kmap); region(cx, "RUM2", mix(HALF, FREE, kg2), kmap); cx.restore()
+        text(cx, "една държава", 1125, 285, 20, OK, kg2, "c")
 
-def power(cx, x, y, name, col, stance, k, ks, cross=0.0, arrow_to=None):
+# ---------- Великите сили: карта на Европа ----------
+from europe import PE, EP, eu_base, eu_region
+sys.path.insert(0, os.path.join(HERE, "..", "7-bel-uslovno"))
+import art
+
+RED, DRED, ORNG = (0.86, 0.30, 0.26), (0.58, 0.08, 0.08), (0.96, 0.58, 0.18)
+POW = [("RU", 38, 56, "Русия"), ("DE", 10.5, 51.2, "Германия"), ("AH", 17.5, 47.6, "Австро-Унгария"), ("FR", 2.5, 46.8, "Франция"), ("UK", -2.2, 53.6, "Великобритания"), ("IT", 12.6, 42.9, "Италия")]
+POW_GRAY = (0.74, 0.73, 0.70)
+
+def scroll(cx, x, y, w, h, k, tear):
+    """свитък „Берлински договор 1878“; tear 0..1 — скъсва се на две"""
     if k <= 0: return
-    card(cx, x, y, 500, 120, col, k, 0.06)
-    cx.new_path(); cx.set_source_rgba(*col, k); cx.arc(x + 55, y + 60, 32, 0, 2 * math.pi); cx.fill()
-    text(cx, name, x + 105, y + 52, 30, INK, k)
-    text(cx, stance, x + 105, y + 92, 23, BAD if "против" in stance else OK, ks)
+    zig = [(x + w / 2 + (8 if i % 2 else -8), y + i * h / 8) for i in range(9)]
+    for side in (-1, 1):
+        cx.save(); cx.translate(x + w / 2, y + h / 2); cx.rotate(side * 0.10 * tear); cx.translate(side * 26 * tear - x - w / 2, -y - h / 2)
+        cx.new_path()
+        if side < 0: cx.move_to(x, y); [cx.line_to(*p) for p in zig]; cx.line_to(x, y + h)
+        else: cx.move_to(x + w, y); [cx.line_to(*p) for p in zig]; cx.line_to(x + w, y + h)
+        cx.close_path(); cx.set_source_rgba(0.98, 0.93, 0.80, k); cx.fill_preserve(); cx.set_source_rgba(0.55, 0.42, 0.25, k); cx.set_line_width(2.5); cx.stroke()
+        cx.save(); cx.new_path()
+        if side < 0: cx.move_to(x, y); [cx.line_to(*p) for p in zig]; cx.line_to(x, y + h)
+        else: cx.move_to(x + w, y); [cx.line_to(*p) for p in zig]; cx.line_to(x + w, y + h)
+        cx.close_path(); cx.clip()
+        text(cx, "Берлински договор", x + w / 2, y + 48, 24, INK, k, "c"); text(cx, "1878", x + w / 2, y + 88, 30, (0.55, 0.42, 0.25), k, "c")
+        for i in range(2): cx.new_path(); cx.rectangle(x + 40, y + 102 + i * 10, w - 80, 3); cx.set_source_rgba(0.55, 0.42, 0.25, 0.4 * k); cx.fill()
+        cx.restore(); cx.restore()
+
+def officer(cx, x, y, s, k):
+    art.person(cx, x, y, s, k, dict(hair=(0.2, 0.15, 0.1), shirt=(0.20, 0.32, 0.24), pants=(0.15, 0.15, 0.18), kind="boy"), "neutral", look=(2, -2))
+    cx.new_path(); rrect(cx, x - 44 * s, y - 222 * s, 88 * s, 30 * s, 6 * s); cx.set_source_rgba(0.20, 0.32, 0.24, k); cx.fill_preserve()
+    cx.set_source_rgba(*INK, k); cx.set_line_width(max(1, 2.5 * s)); cx.stroke()
+    cx.new_path(); cx.rectangle(x - 44 * s, y - 198 * s, 88 * s, 6 * s); cx.set_source_rgba(0.85, 0.20, 0.18, k); cx.fill()
+    cx.new_path(); cx.move_to(x + 10 * s, y - 192 * s); cx.line_to(x + 56 * s, y - 186 * s); cx.set_source_rgba(*INK, k); cx.set_line_width(max(1, 5 * s)); cx.stroke()
+
+def reach(cx, x0, y0, x1, y1, k, col):
+    """ръка, която посяга от (x0, y0) към (x1, y1)"""
+    if k <= 0: return
+    e = ease(min(1, k)); xe, ye = lerp(x0, x1, e), lerp(y0, y1, e)
+    a = math.atan2(y1 - y0, x1 - x0); cx.set_line_cap(1)
+    for lw, c in ((28, INK), (22, col)):
+        cx.new_path(); cx.move_to(x0, y0); cx.curve_to(lerp(x0, xe, 0.5) - 20 * math.sin(a), lerp(y0, ye, 0.5) + 20 * math.cos(a), xe, ye, xe, ye)
+        cx.set_source_rgba(*c, min(1, k * 2)); cx.set_line_width(lw); cx.stroke()
+    for j in range(4):
+        fa = a + (j - 1.5) * 0.38; L = 24 if j in (1, 2) else 18
+        for lw, c in ((10, INK), (6.5, art.SKIN)):
+            cx.new_path(); cx.move_to(xe, ye); cx.line_to(xe + L * math.cos(fa), ye + L * math.sin(fa)); cx.set_source_rgba(*c, min(1, k * 2)); cx.set_line_width(lw); cx.stroke()
+    cx.new_path(); cx.arc(xe, ye, 14, 0, 2 * math.pi); cx.set_source_rgba(*art.SKIN, min(1, k * 2)); cx.fill_preserve(); cx.set_source_rgba(*INK, min(1, k * 2)); cx.set_line_width(2.5); cx.stroke()
+
+def plabel(cx, x, y, s, k, size=20, col=INK):
+    if k <= 0: return
+    w = text_w(cx, s, size)
+    cx.set_source_rgba(1, 1, 1, 0.82 * k); rrect(cx, x - w / 2 - 6, y - size * 0.85, w + 12, size * 1.15, 6); cx.fill()
+    text(cx, s, x, y, size, col, k, "c")
 
 def scene_powers(cx, t, T):
     header(cx, SUBJ, TITLE, "Великите сили")
-    defbox(cx, "Съединението нарушава Берлинския договор — Великите сили са против.", 130, ap(t, W(T, "e1", "нарушава")), BAD, 26)
-    kr = ap(t, W(T, "e1", "русия"))
-    power(cx, 100, 240, "Русия", (0.80, 0.25, 0.22), "против — изтегля офицерите си", kr, ap(t, W(T, "e1", "изтегля")))
-    kq = ap(t, W(T, "e1", "казват"))
-    if kq > 0:
-        bubble(cx, 100, 380, 500, 80, (0.80, 0.25, 0.22), kq); text(cx, "„Съединение — да,", 350, 412, 24, INK, kq, "c"); text(cx, "но без Батенберг!“", 350, 444, 24, INK, kq, "c")
-    kb = ap(t, W(T, "e2", "великобритания"))
-    sw = ap(t, W(T, "e2", "подкрепя"))
-    power(cx, 680, 240, "Великобритания", (0.20, 0.35, 0.70), "против" if sw < 0.5 else "подкрепя", kb, abs(1 - 2 * sw) if sw < 1 else 1)
-    kg = ap(t, W(T, "e2", "гърция"))
-    power(cx, 680, 400, "Гърция и Сърбия", (0.40, 0.55, 0.80), "искат земи като обезщетение", kg, ap(t, W(T, "e2", "земи")))
+    # приближаване към Балканите при Гърция и Сърбия
+    z = 1 + 1.2 * ease(ap(t, W(T, "e2", "гърция") - 0.3, 1.4))
+    fx, fy = PE(23.2, 41.8); tx, ty = lerp(fx, 430, (z - 1) / 1.2), lerp(fy, 430, (z - 1) / 1.2)
+    def S(lon, lat):
+        x, y = PE(lon, lat); return tx + (x - fx) * z, ty + (y - fy) * z
+    cx.save(); cx.rectangle(0, 106, 1280, 614); cx.clip()
+    cx.translate(tx, ty); cx.scale(z, z); cx.translate(-fx, -fy)
+    eu_base(cx, False, 1 / z)
+    # Великите сили: сиво → червено (доминото), Русия — тъмночервено, Великобритания → зелено
+    for i, (key, lo, la, name) in enumerate(POW):
+        kr = ap(t, W(T, "e1", "всички") + 0.35 * i, 0.5)
+        col = mix(POW_GRAY, RED, kr)
+        if key == "RU": col = mix(col, DRED, ap(t, W(T, "e1", "най-остро"), 0.8))
+        if key == "UK": col = mix(col, OK, ap(t, W(T, "e2", "подкрепя"), 1.2))
+        eu_region(cx, key, col, 1, 1.4 / z, False)
+    for key, col in (("OT", OTT), ("BG", FREE)):
+        eu_region(cx, key, col, 1, 1.4 / z, False)
+    kg = ap(t, W(T, "e2", "гърция")); ks = ap(t, W(T, "e2", "сърбия"))
+    eu_region(cx, "GR", mix(GRAYL, ORNG, kg), 1, 1.4 / z, False); eu_region(cx, "SR", mix(GRAYL, ORNG, ks), 1, 1.4 / z, False)
+    # пулс по контура на Русия / Великобритания
+    for key, k0, k1 in (("RU", W(T, "e1", "най-остро"), W(T, "e1", "изтегля")), ("UK", W(T, "e2", "великобритания"), W(T, "e2", "подкрепя") + 1.2)):
+        if k0 <= t <= k1 + 0.5:
+            f = 0.5 + 0.5 * math.sin((t - k0) * 6); kk = ap(t, k0) * (1 - ap(t, k1, 0.5))
+            eu_region(cx, key, (0, 0, 0), 0.0001, 1, False)
+            cx.save(); cx.set_fill_rule(cairo.FILL_RULE_EVEN_ODD); path(cx, EP[key]); cx.set_source_rgba(*(DRED if key == "RU" else OK), kk * f)
+            cx.set_line_width((3 + 3 * f) / z); cx.stroke(); cx.restore()
+    cx.restore()
+    # имена на държавите
+    kz = 1 - ap(t, W(T, "e2", "гърция") - 0.3, 0.6)
+    for i, (key, lo, la, name) in enumerate(POW):
+        x, y = S(lo, la); plabel(cx, x, y, name, ap(t, T["e1"][0] + 0.3) * kz, 20)
+    x, y = S(lerp(25.3, 26.2, (z - 1) / 1.2), 42.75); plabel(cx, x, y, "България", 1, 20 if z < 1.5 else 26, OK)
+    # руските офицери напускат България → Петербург
+    xb, yb = S(26.9, 42.75); xp, yp = S(30.3, 59.9)
+    ko = ap(t, W(T, "e1", "руските"))
+    kp = ap(t, W(T, "e1", "петербург")) * kz
+    if ko > 0 or kp > 0:
+        kk = max(ko, kp) * kz
+        for lw, c in ((6, INK), (3.5, (1, 1, 1))):
+            cx.new_path(); cx.move_to(xb, yb - 20); cx.curve_to(xb + 60, yb - 140, xp + 40, yp + 120, xp, yp)
+            cx.set_source_rgba(*c, 0.85 * kk); cx.set_line_width(lw); cx.set_dash([12, 8]); cx.stroke(); cx.set_dash([])
+        cx.new_path(); cx.arc(xp, yp, 8, 0, 2 * math.pi); cx.set_source_rgba(1, 1, 1, kk); cx.fill_preserve(); cx.set_source_rgba(*INK, kk); cx.set_line_width(3); cx.stroke()
+    t0 = W(T, "e1", "офицери")
+    for j in range(4):
+        tj = t0 + 0.45 * j; f = min(1.0, max(0.0, (t - tj) / 4.2))
+        kj = ap(t, W(T, "e1", "руските") + 0.1 * j) * (1 - ap(t, tj + 3.6, 0.6))
+        if kj <= 0: continue
+        e = ease(f); mt = 1 - e
+        # точка по кривата
+        bx = mt ** 3 * xb + 3 * mt * mt * e * (xb + 60) + 3 * mt * e * e * (xp + 40) + e ** 3 * xp
+        by = mt ** 3 * (yb - 20) + 3 * mt * mt * e * (yb - 140) + 3 * mt * e * e * (yp + 120) + e ** 3 * yp
+        ox = (j - 1.5) * 30 * (1 - e)
+        officer(cx, bx + ox, by + 30 * (1 - e) + 4 * math.sin(t * 9 + j) * (0 < f < 1), lerp(0.24, 0.10, e), kj)
+    if kp > 0:
+        plabel(cx, xp - 70, yp + 6, "Петербург", kp, 20, DRED)
+        art.say(cx, 520, 122, 340, 84, "„Съединение — да, но без Батенберг!“", kp, DRED, 22, "l", (xp + 10, yp - 8))
+    # Гърция и Сърбия посягат към България
+    xs, ys = S(20.9, 43.9); xg, yg = S(22.3, 39.6)
+    if ks > 0: plabel(cx, xs - 40, ys - 20, "Сърбия", ks, 24, (0.75, 0.40, 0.05))
+    if kg > 0: plabel(cx, xg, yg + 40, "Гърция", kg, 24, (0.75, 0.40, 0.05))
+    kh = ap(t, W(T, "e2", "земи"), 1.0)
+    reach(cx, xs - 10, ys + 20, *S(23.15, 43.0), kh, ORNG)
+    reach(cx, xg + 10, yg - 30, *S(24.2, 42.0), ap(t, W(T, "e2", "земи") + 0.3, 1.0), ORNG)
+    # каре вдясно
+    panel(cx, 890, 122, 360, 560, 1)
+    scroll(cx, 920, 140, 300, 130, ap(t, T["e1"][0]), ease(ap(t, W(T, "e1", "нарушава"), 0.8)))
+    kl = ap(t, W(T, "e1", "против"))
+    for i, (col, s) in enumerate(((RED, "против"), (OK, "подкрепя"))):
+        cx.new_path(); rrect(cx, 925 + i * 160, 298, 28, 28, 6); cx.set_source_rgba(*col, kl); cx.fill(); text(cx, s, 963 + i * 160, 320, 21, INK, kl)
+    rows = [(DRED, "Русия — най-остро против", ap(t, W(T, "e1", "най-остро"))), (DRED, "изтегля офицерите си", ap(t, W(T, "e1", "изтегля"))),
+            (RED, "Великобритания: против,", ap(t, W(T, "e2", "великобритания"))), (OK, "после подкрепя", ap(t, W(T, "e2", "подкрепя"))),
+            ((0.75, 0.40, 0.05), "Гърция и Сърбия искат", kg), ((0.75, 0.40, 0.05), "земи като обезщетение", ap(t, W(T, "e2", "земи")))]
+    for i, (col, s, kk) in enumerate(rows):
+        y = 380 + i * 46 + (i // 2) * 14; text(cx, s, 925, y, 22, col, kk)
+    if ap(t, W(T, "e2", "подкрепя")) > 0: check(cx, 1180, 380 + 3 * 46 + 14 - 8, 14, ap(t, W(T, "e2", "подкрепя")))
+    text(cx, "схема", 870, 705, 15, MUTED, 0.8, "r")
 
 def scene_war(cx, t, T):
     header(cx, SUBJ, TITLE, "Сръбско-българската война (1885)")
