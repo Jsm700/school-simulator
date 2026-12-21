@@ -113,7 +113,7 @@
     if (kind === "first") bad = 2;
     if (parts.every(function (P) { return P.f.poly; })) { lines.splice(1, 1); if (bad > 0) bad--; }
     why = why.replace(/ред \d/, "ред " + (bad + 1));
-    return { lines: lines, bad: bad, why: why, key: lines.join("|") };
+    return { lines: lines, bad: bad, why: why, key: lines.join("|"), res: res };
   }
 
   // едночлен, записан като произведение на множители със степени: [{m: едночлен, p: степен}]
