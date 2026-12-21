@@ -82,21 +82,27 @@
 
   // ---------- „хвани грешката“ при опростяване ----------
   // parts: [{s: +1/−1, k: едночлен или null, f: формула от F() или {text, exp, bad}}]
-  function ptext(parts, fn) { return parts.map(function (P, i) { var t = (P.k ? (P.k[0].c === -1 && !vstr(P.k[0].v) ? "" : m1(abs1(P.k))) : "") + fn(P, i);
+  function ptext(parts, fn) { return parts.map(function (P, i) { var t = (P.k ? (Math.abs(P.k[0].c) === 1 && !vstr(P.k[0].v) ? "" : m1(abs1(P.k))) : "") + fn(P, i);
     return (i === 0 ? (P.s < 0 ? M : "") : (P.s < 0 ? " " + M + " " : " + ")) + t; }).join(""); }
   function expr(parts) { return ptext(parts, function (P) { return P.f.text; }); }
   function value(parts) { return add.apply(null, parts.map(function (P) { return sc(mul(P.k || T(1), P.f.exp), P.s); })); }
-  function chain(parts, kind) {
+  function chain(parts, kind, opts) {
     var exps = parts.map(function (P) { return P.f.exp; }), bad = -1, why = "";
     var cand = parts.map(function (P, i) { return i; }).filter(function (i) { return parts[i].f.bad && parts[i].f.bad.length; });
     var minus = parts.map(function (P, i) { return i; }).filter(function (i) { return parts[i].s < 0 && mul(parts[i].k || T(1), parts[i].f.exp).length > 1; });
     if (!kind) kind = pick(["formula", "formula", "sign", "combine"]);
     if (kind === "sign" && !minus.length) kind = "formula";
     if (kind === "formula" && !cand.length) kind = "combine";
+    if (kind === "combine" && opts && opts.first) kind = "first";
     if (kind === "formula") { var i = pick(cand), P = parts[i]; exps = exps.slice(); exps[i] = pick(P.f.bad); bad = 1;
-      why = "Грешката е в ред 2: " + P.f.text + " не е " + str(P.f.bad.indexOf(exps[i]) >= 0 ? exps[i] : exps[i]) + ". " + (P.f.rule ? "Формулата е " + P.f.rule + ". " : "") + "Вярно: " + P.f.text + " = " + str(P.f.exp) + "."; }
+      why = "Грешката е в ред 2: " + P.f.text + " не е " + str(P.f.bad.indexOf(exps[i]) >= 0 ? exps[i] : exps[i]) + ". " + (P.f.note ? P.f.note + " " : P.f.rule ? "Формулата е " + P.f.rule + ". " : "") + "Вярно: " + P.f.text + " = " + str(P.f.exp) + "."; }
     var l1 = ptext(parts, function (P, i) { return P.f.plain && !P.k ? str(exps[i]) : "(" + str(exps[i]) + ")"; });
-    var terms = []; parts.forEach(function (P, i) { var e = mul(P.k || T(1), exps[i]); e.forEach(function (t, j) { terms.push({ c: t.c * P.s, v: t.v, part: i, j: j }); }); });
+    var firsts = parts.map(function (P, i) { return i; }).filter(function (i) { return parts[i].k && parts[i].f.exp.length > 1; });
+    if (kind === "first" && !firsts.length) kind = "sign";
+    if (kind === "sign" && !minus.length) kind = "combine";
+    var fi = kind === "first" ? pick(firsts) : -1;
+    var terms = []; parts.forEach(function (P, i) { var e = i === fi ? exps[i].map(function (t, j) { return j === 0 ? mul(P.k, [t])[0] : t; }) : mul(P.k || T(1), exps[i]); e.forEach(function (t, j) { terms.push({ c: t.c * P.s, v: t.v, part: i, j: j }); }); });
+    if (kind === "first") { why = "Грешката е в ред 3: " + m1(parts[fi].k) + " трябва да умножи ВСЕКИ член в скобата, не само първия."; }
     if (kind === "sign") { var mi = pick(minus); bad = 2; terms = terms.map(function (t) { return t.part === mi && t.j > 0 ? { c: -t.c, v: t.v } : t; });
       why = "Грешката е в ред 3: минусът пред скобата сменя знака на ВСИЧКИ членове в нея, а тук е сменен само на първия."; }
     var l2 = raw(terms), res = norm(terms);
@@ -104,10 +110,20 @@
       r[q] = { c: r[q].c + (Math.random() < 0.5 ? 1 : -1) * (Math.abs(r[q].c) > 2 ? 2 : 1), v: r[q].v }; res = norm(r); bad = 3;
       why = "Грешката е в ред 4: при събирането на подобните членове. Вярно: " + str(norm(terms)) + "."; }
     var lines = [expr(parts) + " =", "= " + l1, "= " + l2, "= " + str(res)];
+    if (kind === "first") bad = 2;
+    if (parts.every(function (P) { return P.f.poly; })) { lines.splice(1, 1); if (bad > 0) bad--; }
+    why = why.replace(/ред \d/, "ред " + (bad + 1));
     return { lines: lines, bad: bad, why: why, key: lines.join("|") };
   }
 
+  // едночлен, записан като произведение на множители със степени: [{m: едночлен, p: степен}]
+  function fac(c, s, p) { return { m: T(c, s), p: p || 1 }; }
+  function ftext(f, i) { var t = m1(f.m), simple = /^[a-z]$/.test(t) || /^\d+$/.test(t);
+    if (f.p === 1) return i > 0 && f.m[0].c < 0 ? "(" + t + ")" : t; return (simple ? t : "(" + t + ")") + sup(f.p); }
+  function ptxt(fs) { return fs.map(ftext).join(" · "); }
+  function pval(fs) { return mul.apply(null, fs.map(function (f) { return pw(f.m, f.p); })); }
+  function mdeg(p) { return p.length ? deg(p[0].v) : 0; }
   var AL = { T: T, add: add, sub: sub, mul: mul, sc: sc, neg: neg, pw: pw, eq: eq, norm: norm, str: str, raw: raw, mt: mt, m1: m1, abs1: abs1, wrapNeg: wrapNeg, bin: bin, binT: binT,
-    F: F, rmono: rmono, coefFields: coefFields, tplOf: tplOf, val: val, isConst: isConst, cval: cval, vstr: vstr, vkey: vkey, sup: sup, uniqStr: uniqStr, fix: fix, expr: expr, value: value, chain: chain, ptext: ptext };
+    F: F, rmono: rmono, coefFields: coefFields, tplOf: tplOf, val: val, isConst: isConst, cval: cval, vstr: vstr, vkey: vkey, sup: sup, uniqStr: uniqStr, fix: fix, expr: expr, value: value, chain: chain, ptext: ptext, fac: fac, ftext: ftext, ptxt: ptxt, pval: pval, mdeg: mdeg, deg: deg };
   if (typeof module !== "undefined" && module.exports) module.exports = AL; else root.AL = AL;
 })(this);
