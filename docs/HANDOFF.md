@@ -36,7 +36,7 @@
 1. Repo (sparse, за да е бързо):
    `git clone --depth 1 --filter=blob:none --sparse https://github.com/Jsm700/school-simulator repo`
    `git sparse-checkout set --no-cone 'content/films/*.py' 'content/films/<папка>/*' 'content/films/7-bel-uslovno/*' 'content/films/7-istoria-saedinenie/*'`
-   Push: Ясен дава в чата fine-grained GitHub токен (само това репо, Contents RW). `git remote set-url origin https://x-access-token:<ТОКЕН>@github.com/Jsm700/school-simulator` → `git fetch --depth=50 origin main && git rebase origin/main && git -c push.negotiate=true push origin HEAD:main`. Токенът НЕ се пише във файлове в репото.
+   Push: облакът на този акаунт НЕ пуска push към GitHub (GitHub не е свързан, токенът не помага) — НЕ питай Ясен всеки път. Направо: през десктоп приложението, във VM-а на компютъра му, клонирай ОТДЕЛНО временно копие, приложи patch-а (прехвърли го през R2 `tmp/…` и го изтрий после), `git remote set-url origin https://x-access-token:<GitHub токен>@github.com/Jsm700/school-simulator`, `git fetch --depth=50 origin main && git rebase origin/main && git push origin HEAD:main`, после изтрий копието. Папката `school-simulator` на Ясен НЕ се пипа. Ако десктоп приложението не е включено — кажи му да го включи. Токенът НЕ се пише във файлове в репото.
 2. Шрифт: `npm pack @expo-google-fonts/nunito` → `800ExtraBold/Nunito_800ExtraBold.ttf`, преименувай семейството на „NunitoU“ с fontTools → `~/.fonts/NunitoU-ExtraBold.ttf`, `fc-cache -f`.
    `pip install --break-system-packages cairocffi fonttools brotli requests shapely opencv-python-headless`
 3. Звук: от R2, bucket `uchko-media`, последната папка `films-audio/<папка>/audio_vN/` (или `audio/`, ако няма версии) → `<папка>/audio/`.
