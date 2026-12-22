@@ -33,6 +33,7 @@
 .prob{font-size:17px;font-weight:700;background:var(--paper);border-radius:14px;padding:12px 14px;line-height:1.5}
 .tbl{border-collapse:collapse;margin:0 auto;font-weight:800}.tbl td,.tbl th{border:1px solid var(--line);padding:6px 10px;text-align:center}.tbl th{background:var(--paper);font-size:14px;color:var(--muted)}
 .mline input.w{width:120px}
+.mline button.sg{width:44px;min-height:44px;padding:2px;text-align:center;font-size:22px;background:#fff}.mline button.sg.sel{background:var(--blueL);border-color:var(--blue)}
 </style>
 </head>
 <body>
@@ -134,6 +135,19 @@ var RUN={
    if(ok.every(Boolean))win();else lose(t.wrong?rich(t.wrong):'Червените не са верни. 💡 помага.');}
   go.onclick=chk;if(nb)nb.onclick=function(){if(t.none){nb.className='ok';win();}else{nb.className='bad';lose('Има решение. Провери пак.');}};
   ins.forEach(function(x){x.onkeydown=function(e){if(e.key==='Enter')chk();};});if(ins[0])ins[0].focus();},
+ // решение на неравенство: {q, v:'x', sign:'<≤>≥', val} или {all:true} / {none:true} — знак + число, „всяко число“, „няма решение“
+ ineq:function(card,ci_,next,t){var first=true,sg=null;head(card,t);var ln=el('div','mline'),bs=[];ln.appendChild(el('span',null,esc(t.v||'x')));
+  ['<','≤','>','≥'].forEach(function(o){var b=el('button','sg',esc(o));b.onclick=function(){sg=o;bs.forEach(function(z){z.classList.toggle('sel',z===b);});};bs.push(b);ln.appendChild(b);});
+  var i=document.createElement('input');i.autocomplete='off';ln.appendChild(i);if(t.after)ln.appendChild(el('span',null,rich(t.after)));card.appendChild(ln);
+  var row=el('div','row'),go=el('button','small','Провери'),al=el('button','small','Всяко число'),no=el('button','small','∅ Няма решение');row.appendChild(go);if(!t.noSpecial){row.appendChild(al);row.appendChild(no);}
+  var hbox=hintsBox(card,row,t);card.appendChild(row);card.appendChild(hbox);var box=el('div','fb hidden');card.appendChild(box);
+  function win(){i.disabled=true;bs.forEach(function(b){b.disabled=true;});row.remove();if(first)count(true,ci_,'');fb(box,'ok','✓ '+rich(t.why));nextBtn(card,function(){next(first);});}
+  function lose(m){if(first){first=false;count(false,ci_,'ineq');}fb(box,'bad',m);}
+  go.onclick=function(){var x=G.parse(i.value);if(!sg||isNaN(x)){lose('Избери знак и напиши число (дроб: −2/3).');return;}
+   if(t.all||t.none){lose('Провери пак: остава ли x накрая?');return;}var nv=Math.abs(x-t.val)<1e-9;i.className=nv?'ok':'bad';
+   if(nv&&sg===t.sign)win();else if(nv)lose('Числото е вярно, знакът — не. Дели ли с отрицателно число? Влиза ли самото число?');else lose(t.wrong?rich(t.wrong):'Не е това. 💡 помага.');};
+  al.onclick=function(){if(t.all)win();else lose('Не всяко число е решение. Пробвай с някое.');};no.onclick=function(){if(t.none)win();else lose('Има решения. Провери пак.');};
+  i.onkeydown=function(e){if(e.key==='Enter')go.onclick();};},
  // хвани грешката: {lines, bad, why}
  lines:function(card,ci_,next,t){var first=true;if(t.prob)card.appendChild(el('div','prob',rich(t.prob)));card.appendChild(el('div','lbl','В един ред има грешка. Цъкни го.'));
   var row=el('div','stack lines'),box=el('div','fb hidden');

@@ -20,6 +20,14 @@ for (const lv of [1, 2]) for (const C of LESSON.cards) for (let i = 0; i < N; i+
   if (C.kind === "quiz") { if (!t.opts.includes(t.ans) || new Set(t.opts).size !== t.opts.length) fail([C.gen, t.q, t.opts, t.ans]); }
   if (C.kind === "lines") { if (!(t.bad >= 0 && t.bad < t.lines.length)) fail([C.gen, t]); }
   if (C.kind === "chips") { if (!t.chips.some((c) => c.ok)) fail([C.gen, "no ok chip", t.q]); }
+  if (C.kind === "ineq") {   // даденото неравенство (iq или q) срещу отговора в мрежа от точки и до самата граница
+    const m = (t.iq || t.q).split(/ ([<>≤≥]) /), v = t.v || "x", ok = (a, o, b) => (Math.abs(a - b) < 1e-9 ? o === "≤" || o === "≥" : o === "<" || o === "≤" ? a < b : a > b);
+    if (m.length !== 3) { fail([C.gen, "не е неравенство", t.iq || t.q]); continue; }
+    let f; try { f = [m[0], m[2]].map((z) => Function("x", "return " + toJs(z.split(v).join("x")))); } catch (e) { fail([C.gen, "ERR", t.iq || t.q]); continue; }
+    if (!t.all && !t.none && (typeof t.val !== "number" || isNaN(t.val) || !"<≤>≥".includes(t.sign))) { fail([C.gen, "val", t.q]); continue; }
+    const pts = [t.val || 0, (t.val || 0) - 1e-3, (t.val || 0) + 1e-3]; for (let x = -30; x <= 30; x += 1.25) pts.push(x);
+    for (const x of pts) { if (t.pos && x <= 0) continue; const g = ok(f[0](x), m[1], f[1](x)), w = t.all ? true : t.none ? false : ok(x, t.sign, t.val); if (g !== w) { fail([C.gen, "решение", t.iq || t.q, x, t.sign, t.val, t.all, t.none]); break; } }
+  }
   if (C.kind === "inputs") {
     t.fields.forEach((f) => { if (typeof f.val !== "number" || isNaN(f.val)) fail([C.gen, "val", t.q, f]); });
     if (t.check === false || t.noEqCheck) continue;

@@ -48,6 +48,14 @@ def run(level, width, shots, rounds=1):
                             if t.get("anyOrder"): vals = vals[::-1]
                             for i, v in enumerate(vals): ins.nth(i).fill(fr(v))
                             pg.click(".card button:has-text('Провери')")
+                    elif k == "ineq":
+                        def put(o, v): pg.locator(".card .mline button.sg").nth("<≤>≥".index(o)).click(); pg.locator(".card .mline input").fill(v); pg.click(".card button:has-text('Провери')")
+                        if task == 0:
+                            put("<", "987"); put(">", "987")
+                            if st: steps_ok(pg, errs, w)
+                        if t.get("all"): pg.click(".card button:has-text('Всяко число')")
+                        elif t.get("none"): pg.click(".card button:has-text('Няма решение')")
+                        else: put(t["sign"], fr(t["val"]))
                     elif k == "lines":
                         bl = pg.locator(".card .lines button")
                         if task == 0:
