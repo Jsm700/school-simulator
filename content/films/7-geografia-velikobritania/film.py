@@ -180,8 +180,12 @@ def scene_people(cx, t, T):
     put(cx, 1158, 610, k3, cabinet, sc=0.78); tag(cx, "правителство", 1158, 676, k3, INK, 22)
     tag(cx, "парламентарна монархия", 220, 690, A(T, t, "c2", "парламентарна"), VIOLET, 27)
 
-# ---------- 4. Индустриалната революция ----------
+# ---------- 4. Индустриалната революция: горе — новите машини, отдолу — четирите причини като основи ----------
 GY = 440
+CX, CY, CW_, CH_ = [18 + 313 * i for i in range(4)], 466, 305, 244
+def clipcard(cx, i, k, col):
+    cx.new_path(); rrect(cx, CX[i], CY, CW_, CH_, 18); cx.set_source_rgba(*col, k); cx.fill_preserve(); cx.save(); cx.clip()
+def edge(cx, i, k): cx.restore(); cx.new_path(); rrect(cx, CX[i], CY, CW_, CH_, 18); cx.set_source_rgba(*INK, k); cx.set_line_width(3); cx.stroke()
 def scene_ir(cx, t, T):
     bg(cx, "Индустриалната революция")
     cx.save(); cx.new_path(); cx.rectangle(0, 106, 1280, 614); cx.clip(); cx.set_source_rgb(0.88, 0.94, 0.98); cx.paint(); cx.restore()
@@ -190,46 +194,61 @@ def scene_ir(cx, t, T):
     for i in range(40): x = rs.random() * 1270; y = GY + 34 + rs.random() * 230; circ(cx, x, y, 4 + i % 4, mix(SOIL, INK, 0.16), 1)
     R(cx, -5, GY - 2, 1290, 18, GRASS, 1, 2)
     kx = A(T, t, "d1", "осемнадесети")
-    if kx > 0: cx.save(); cx.translate(1040, 190); s = pop(kx); cx.scale(s, s); text(cx, "XVIII век", 0, 0, 60, VIOLET, kx, "c"); cx.restore()
+    if kx > 0: cx.save(); cx.translate(225, 164); s = pop(kx); cx.scale(s, s); text(cx, "XVIII век", 0, 0, 52, VIOLET, kx, "c"); cx.restore()
     put(cx, 105, GY, A(T, t, "d1", "ръчният"), handloom, sc=1.05); tag(cx, "ръчно", 120, 215, A(T, t, "d1", "ръчният"), INK, 23)
     k = A(T, t, "d1", "машините")
     if k > 0:
         put(cx, 330, GY, k, powerloom, sc=1.1); arrow(cx, 182, 207, 270, 207, k, ACCENT, 5); tag(cx, "машина", 340, 215, k, INK, 23)
-    tf = W(T, "d1", "големи")
-    put(cx, 590, GY, ap(t, tf), factory, go(t, tf + 0.5, 1.4), sc=0.84)
-    # разрез: руда и въглища една до друга
-    tc, to = W(T, "d2", "въглища"), W(T, "d2", "желязна")
-    seam(cx, 850, 540, 400, 100, COALC, 1, go(t, tc, 0.9), 2); seam(cx, 440, 540, 385, 100, OREC, 1, go(t, to, 0.9), 5)
-    tag(cx, "въглища", 1050, 680, ap(t, tc + .3), INK, 26); tag(cx, "желязна руда", 632, 680, ap(t, to + .3), OREC, 26)
-    kn = A(T, t, "d2", "близо")
-    if kn > 0:
-        cx.new_path(); rrect(cx, 428, 512, 834, 188, 26); cx.set_source_rgba(1, 0.86, 0.30, kn); cx.set_line_width(6); cx.set_dash([16, 11]); cx.stroke(); cx.set_dash([])
-    # въглища → парна машина
-    te = W(T, "d2", "парната"); tv = W(T, "d2", "въглищата"); fv = go(t, tv, 1.3)
-    ke = ap(t, te - 0.5); ang = 0.9 + 9 * TAU / 3 * go(t, te + 0.6, 4.2)
-    put(cx, 1108, GY, ke, engine, ang, ap(t, te + 0.1), sc=0.86)
-    if fv > 0 and t < te + 0.5: put(cx, lerp(1000, 985, fv), lerp(570, GY - 24, fv), 1 - ap(t, te + 0.1, 0.4), lump, COALC, 1.1)
-    # руда → пещ → желязо
-    tr = W(T, "d2", "рудата", 1); fr = go(t, tr, 1.0); kp = ap(t, tr - 0.1)
-    put(cx, 800, GY, kp, furnace, ap(t, tr + 1.0), sc=0.95)
-    if 0 < fr and t < tr + 1.4: put(cx, lerp(740, 800, fr), lerp(570, GY - 150, fr), 1 - ap(t, tr + 1.0, 0.3), lump, OREC, 1.0)
-    kg = A(T, t, "d2", "желязо", dt=0.0)
-    if kg > 0: put(cx, 878, GY - 24, kg, gear, 25, 0); 
-    # градове и кораби
+    tf = W(T, "d1", "големи"); put(cx, 590, GY, ap(t, tf), factory, go(t, tf + 0.5, 1.4), sc=0.84)
+    g0 = CY + 200                                                             # „земята“ в картините
+    # 1. наука — Нютон и ябълката
+    k = A(T, t, "d2", "учени")
+    if k > 0:
+        clipcard(cx, 0, k, (0.86, 0.94, 0.99)); R(cx, CX[0], g0, CW_, 60, GRASS, k, 2)
+        put(cx, CX[0] + 158, g0 + 4, k, newton, go(t, W(T, "d2", "обясняват"), 0.8)); edge(cx, 0, k)
+        tag(cx, "Нютон", CX[0] + 152, CY + 232, A(T, t, "d2", "нютон"), INK, 23)
+    # 2. изобретения — Уат и парната машина
+    k = A(T, t, "d2", "джеймс", dt=-0.5)
+    if k > 0:
+        clipcard(cx, 1, k, (0.98, 0.93, 0.82)); R(cx, CX[1], g0, CW_, 60, (0.80, 0.68, 0.52), k, 2)
+        put(cx, CX[1] + 52, g0 + 6, A(T, t, "d2", "джеймс", dt=-0.2), watt); te = W(T, "d2", "парната")
+        put(cx, CX[1] + 208, g0 + 4, ap(t, te - 0.4), engine, 0.9 + 4 * TAU / 3 * go(t, te + 0.4, 2.6), ap(t, te), sc=0.58); edge(cx, 1, k)
+        tag(cx, "Уат", CX[1] + 152, CY + 232, A(T, t, "d2", "уат"), INK, 23)
+    # 3. пари — търговия и колонии
+    tt = W(T, "d2", "търговията"); k = ap(t, tt - 0.3); tp = W(T, "d2", " пари "); tn = W(T, "d2", "нови")
+    if k > 0:
+        clipcard(cx, 2, k, (0.90, 0.95, 1.0)); R(cx, CX[2] - 5, g0 - 22, CW_ + 10, 80, (0.36, 0.62, 0.88), k, 2)
+        put(cx, lerp(CX[2] + 400, CX[2] + 212, go(t, tt - 0.2, 1.3)), g0 - 12, 1, sailship, sc=1.08)
+        R(cx, CX[2] - 5, g0 - 34, 126, 100, STONED, k, 2.5)
+        put(cx, CX[2] + 60, g0 - 104 + 70, A(T, t, "d2", "колониите"), goods, sc=0.95)
+        put(cx, CX[2] + 62, g0 - 112 + 88 + 26, ap(t, tp), coins, go(t, tp, 0.9), sc=1.0); edge(cx, 2, k)
+        tag(cx, "пари", CX[2] + 152, CY + 232, ap(t, tp), INK, 23)
+        for i in range(3):
+            f = go(t, tn - 0.5 + 0.12 * i, 0.8)
+            if 0 < f < 1: put(cx, lerp(CX[2] + 62, 800, f), lerp(g0 - 20, GY - 60, f) - 40 * math.sin(math.pi * f), 1, coin)
+        put(cx, 795, GY, ap(t, tn + 0.35), factory, go(t, tn + 0.6, 1.0), sc=0.46)
+    # 4. ресурси — въглища и руда една до друга
+    tc, to = W(T, "d2", "въглищата"), W(T, "d2", "желязната"); k = ap(t, tc - 0.3)
+    if k > 0:
+        clipcard(cx, 3, k, mix(SOIL, (1, 1, 1), 0.28)); R(cx, CX[3] - 5, CY - 5, CW_ + 10, 20, GRASS, k, 2)
+        seam(cx, CX[3] + 12, CY + 108, 138, 78, COALC, 1, go(t, tc, 0.7), 2); seam(cx, CX[3] + 156, CY + 108, 138, 78, OREC, 1, go(t, to, 0.7), 5)
+        put(cx, CX[3] + 81, CY + 88, A(T, t, "d2", "енергия"), lambda c, q: flame(c, q, 0, 0, 1.35)); put(cx, CX[3] + 225, CY + 60, A(T, t, "d2", "суровина"), gear, 27)
+        edge(cx, 3, k)
+        tag(cx, "въглища", CX[3] + 80, CY + 230, ap(t, tc + 0.2), INK, 21); tag(cx, "руда", CX[3] + 226, CY + 230, ap(t, to + 0.2), OREC, 21)
+    # градове и кораби: карта горе вдясно
     kd = A(T, t, "d3", "растат")
     if kd > 0:
-        cx.save(); cx.new_path(); rrect(cx, 24, 470, 384, 236, 18); cx.save(); cx.clip()
-        cx.set_source_rgba(*SEAC, kd); cx.paint(); cx.translate(206, 588); cx.scale(0.95, 0.95); q = P(-2.5, 52.75); cx.translate(-q[0], -q[1])
+        mx, my, mw, mh = 872, 118, 390, 306; ox, oy = mx + 190, my + 152; q = P(-2.3, 52.75); z = 1.12
+        mp = lambda lo, la: (ox + z * (P(lo, la)[0] - q[0]), oy + z * (P(lo, la)[1] - q[1]))
+        cx.save(); cx.new_path(); rrect(cx, mx, my, mw, mh, 18); cx.clip(); cx.set_source_rgba(*SEAC, kd); cx.paint(); cx.translate(ox, oy); cx.scale(z, z); cx.translate(-q[0], -q[1])
         shape(cx, B.PXO, LANDG, kd, 1.5); shape(cx, B.PXUK, UKC, kd, 1.5); cx.restore()
-        mp = lambda lo, la: (206 + 0.95 * (P(lo, la)[0] - q[0]), 588 + 0.95 * (P(lo, la)[1] - q[1]))
-        cx.new_path(); rrect(cx, 24, 470, 384, 236, 18); cx.set_source_rgba(*INK, kd); cx.set_line_width(3); cx.stroke(); cx.restore()
+        cx.new_path(); rrect(cx, mx, my, mw, mh, 18); cx.set_source_rgba(*INK, kd); cx.set_line_width(3); cx.stroke()
         for lo, la, s, w in ((-2.24, 53.48, "Манчестър", "манчестър"), (-1.9, 52.48, "Бирмингам", "бирмингам")):
-            x, y = mp(lo, la); kk = A(T, t, "d3", w)
-            put(cx, x, y + 6, kk, factory, sc=0.17); tag(cx, s, x + 84, y + 2, kk, INK, 20)
+            x, y = mp(lo, la); kk = A(T, t, "d3", w); put(cx, x, y + 6, kk, factory, sc=0.2); tag(cx, s, x + 92, y + 2, kk, INK, 21)
         ts = W(T, "d3", "корабите"); fs = go(t, ts, 2.4)
-        for i, (x0, y0, x1, y1) in enumerate(((*mp(-3.4, 53.55), *mp(-5.1, 53.5)), (*mp(0.5, 53.2), *mp(2.5, 53.9)), (*mp(-3.9, 51.2), *mp(-5.6, 51.2)))):
+        for i, (x0, y0, x1, y1) in enumerate(((*mp(-3.4, 53.55), *mp(-5.0, 53.5)), (*mp(1.85, 52.6), *mp(2.6, 53.35)), (*mp(-3.9, 51.2), *mp(-5.4, 51.0)))):
             kk = ap(t, ts + 0.2 * i)
-            if kk > 0: L(cx, [(x0, y0), (lerp(x0, x1, fs), lerp(y0, y1, fs))], BLUE, kk, 3, [7, 6]); put(cx, lerp(x0, x1, fs), lerp(y0, y1, fs), kk, ship, sc=0.42)
+            if kk > 0: L(cx, [(x0, y0), (lerp(x0, x1, fs), lerp(y0, y1, fs))], BLUE, kk, 3, [7, 6]); put(cx, lerp(x0, x1, fs), lerp(y0, y1, fs), kk, ship, sc=0.46)
 
 # ---------- 5. Днес ----------
 def scene_today(cx, t, T):
@@ -264,23 +283,26 @@ def scene_today(cx, t, T):
 # ---------- 6. Спри и помисли ----------
 def scene_you(cx, t, T):
     bg(cx, "Спри и помисли"); c0, c1 = T["s1"][1], T["s2"][0]
-    kq = A(T, t, "s1", "защо"); m = go(t, c1 - 0.3, 0.8)
-    x, y, s = 520, lerp(560, 372, m), lerp(1.24, 0.72, m)
+    m = go(t, c1 - 0.6, 0.8); x, y, s = lerp(520, 640, m), lerp(560, 510, m), lerp(1.24, 0.80, m)
+    te = W(T, "s2", "събира")
+    for i, (x0, y0, x1, y1) in enumerate(((345, 300, 505, 385), (900, 300, 780, 385), (362, 600, 505, 505), (915, 600, 780, 505))): arrow(cx, x0, y0, x1, y1, go(t, te + 0.25 * i, 0.5), ACCENT, 8)
     put(cx, x, y, ap(t, T["s1"][0] - 0.2), factory, sc=s)
+    kq = A(T, t, "s1", "назови") * (1 - ap(t, c1 - 0.6, 0.3))
     if kq > 0:
-        kq *= 1 - ap(t, W(T, "s2", "въглищата") - 0.1, 0.3); cx.save(); cx.translate(lerp(900, 760, m), lerp(440, 330, m)); q = max(0.05, pop(kq)) * lerp(1, 0.6, m); cx.scale(q, q); text(cx, "?", 0, 0, 260, VIOLET, kq, "c"); cx.restore()
-    tick(cx, 760, 300, 40, ap(t, W(T, "s2", "едно място")), OK, 14)
-    kc = A(T, t, "s1", "спри") * (1 - ap(t, c1 - 0.2, 0.4))
+        cx.save(); cx.translate(900, 410); q = max(0.05, pop(kq)); cx.scale(q, q); text(cx, "?", 0, 0, 240, VIOLET, kq, "c"); cx.restore()
+        text(cx, "2 причини", 900, 480, 40, INK, A(T, t, "s1", "две") * kq, "c")
+    kc = A(T, t, "s1", "спри") * (1 - ap(t, c1 - 0.6, 0.3))
     if kc > 0:
-        countdown(cx, t, c0, c1, kc, 900, 570, 52)
+        countdown(cx, t, c0, c1, kc, 900, 575, 52)
         if t < c0:
-            for dx in (-15, 5): R(cx, 900 + dx, 548, 11, 44, VIOLET, kc, 0)
-    kv, kr, ke = A(T, t, "s2", "въглищата"), A(T, t, "s2", "желязната"), A(T, t, "s2", "енергия")
-    if kv > 0:
-        put(cx, 210, 620, kv, pile, COALC, 1.15); tag(cx, "въглища", 210, 672, kv, INK, 28)
-        put(cx, 540, 620, kr, pile, OREC, 1.15); tag(cx, "желязна руда", 540, 672, kr, OREC, 28)
-        text(cx, "+", 375, 590, 80, INK, kr, "c"); text(cx, "=", 730, 590, 80, INK, ke, "c")
-        put(cx, 1010, 620, ke, engine, 0.9 + 4 * go(t, W(T, "s2", "енергия") + 0.5, 2.5), sc=1.05)
+            for dx in (-15, 5): R(cx, 900 + dx, 553, 11, 44, VIOLET, kc, 0)
+    k = A(T, t, "s2", "науката"); put(cx, 205, 335, k, newton, 1.0, sc=1.05); tag(cx, "наука", 205, 375, k, INK, 26)
+    k = A(T, t, "s2", "изобретенията"); put(cx, 1085, 335, k, engine, 0.9 + 4 * go(t, W(T, "s2", "парната"), 1.4), sc=0.84); tag(cx, "изобретения", 1070, 375, k, INK, 26)
+    k = A(T, t, "s2", "парите"); put(cx, 105, 640, k, coins, go(t, W(T, "s2", "парите"), 0.8), sc=1.35); tag(cx, "пари", 205, 688, k, INK, 26)
+    put(cx, 252, 638, A(T, t, "s2", "търговията"), sailship, sc=1.1)
+    k = A(T, t, "s2", "въглищата"); put(cx, 1000, 640, k, pile, COALC, 0.95); tag(cx, "въглища", 1000, 688, k, INK, 26)
+    k = A(T, t, "s2", "рудата"); put(cx, 1165, 640, k, pile, OREC, 0.95); tag(cx, "руда", 1165, 688, k, OREC, 26)
+    tick(cx, 640, 590, 34, A(T, t, "s2", "едно място"), OK, 13)
 
 # ---------- 7. Край ----------
 def scene_end(cx, t, T):

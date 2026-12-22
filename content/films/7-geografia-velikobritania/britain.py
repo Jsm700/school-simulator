@@ -380,3 +380,49 @@ def eu(cx, k, r=48):
         a = i * TAU / 12; x, y = r * math.sin(a), -r * math.cos(a); cx.new_path()
         for j in range(10): q = (7.5 if j % 2 == 0 else 3); b = -math.pi / 2 + j * math.pi / 5; cx.line_to(x + q * math.cos(b), y + q * math.sin(b))
         cx.close_path(); cx.set_source_rgba(1, 0.85, 0.12, k); cx.fill()
+
+# ---------- v2: причините за Индустриалната революция ----------
+def _wig(cx, x, y, s, k, col, long_=True):
+    cx.save(); cx.translate(x, y); cx.scale(s, s)
+    for sx in (-1, 1):
+        for i, yy in enumerate((-186, -164, -142) + ((-120, -100) if long_ else ())): circ(cx, sx * (38 + (4 if i in (1, 2, 3) else 0)), yy, 17, col, k, INK, 2.5)
+    cx.restore()
+def apple(cx, k, r=9):
+    circ(cx, 0, 0, r, RED, k, INK, 2); L(cx, [(0, -r), (3, -r - 6)], (0.40, 0.26, 0.15), k, 3)
+def appletree(cx, k):
+    poly(cx, [(-12, 0), (-8, -90), (8, -90), (13, 0)], (0.50, 0.34, 0.20), k)
+    for dx, dy, r in ((-38, -104, 32), (36, -106, 32), (0, -134, 38), (-4, -96, 34)): circ(cx, dx, dy, r, (0.34, 0.62, 0.34), k, INK, 2.5)
+    for dx, dy, r in ((-36, -104, 29), (34, -106, 29), (0, -132, 35), (-4, -98, 33)): circ(cx, dx, dy, r, (0.34, 0.62, 0.34), k)
+    for x, y in ((-46, -112), (4, -148), (42, -118), (8, -104)): cx.save(); cx.translate(x, y); apple(cx, k, 7); cx.restore()
+def newton(cx, k, fall=0.0, tree=1.0):
+    """Нютон под ябълката; земята е y = 0; fall 0..1 — ябълката пада"""
+    if tree > 0: cx.save(); cx.translate(62, 0); cx.scale(1.12, 1.12); appletree(cx, k * tree); cx.restore()
+    if tree > 0: y = lerp(-104, -10, fall * fall); cx.save(); cx.translate(8, y); apple(cx, k * tree, 10); cx.restore()
+    w = (0.86, 0.84, 0.80); _wig(cx, -72, -58, 0.62, k, w)
+    art.person(cx, -72, -58, 0.62, k, dict(hair=w, shirt=(0.52, 0.20, 0.24), pants=(0.25, 0.22, 0.26), kind="dad"), "smile", arms={"r": dict(hand=(62, -92), finger=-20)}, look=(3, 0))
+    R(cx, -80, -140, 16, 18, (1, 1, 1), k, 1.5, 3)
+def watt(cx, k):
+    w = (0.80, 0.80, 0.82); _wig(cx, 0, -55, 0.58, k, w, False)
+    art.person(cx, 0, -55, 0.58, k, dict(hair=w, shirt=(0.24, 0.36, 0.34), pants=(0.62, 0.55, 0.42), kind="dad"), "smile", arms={"r": dict(hand=(66, -96), finger=-15)})
+    R(cx, -7, -131, 14, 16, (1, 1, 1), k, 1.5, 3)
+def sailship(cx, k):
+    """търговски кораб с платна; водолинията е y = 0"""
+    for x, h in ((-42, 104), (2, 122), (44, 98)):
+        L(cx, [(x, -22), (x, -h)], (0.42, 0.28, 0.17), k, 5)
+        for a, b, w in ((0.36, 0.66, 21), (0.70, 0.94, 15)):
+            y0, y1 = -h * b, -h * a; cx.new_path(); cx.move_to(x - w * .8, y0); cx.line_to(x + w * .8, y0); cx.curve_to(x + w * 1.25, (y0 + y1) / 2, x + w * 1.1, y1, x + w, y1); cx.line_to(x - w, y1); cx.curve_to(x - w * .7, (y0 + y1) / 2, x - w * .8, y0, x - w * .8, y0); cx.close_path(); F(cx, (1, 0.98, 0.92), k, 2)
+    cx.save(); cx.translate(2, -134); flag(cx, k, 24); cx.restore()
+    cx.new_path(); cx.move_to(-78, -36); cx.line_to(-62, -26); cx.line_to(60, -26); cx.line_to(84, -40); cx.curve_to(74, -14, 62, 2, 46, 4); cx.line_to(-50, 4); cx.curve_to(-68, 0, -76, -16, -78, -36); cx.close_path(); F(cx, (0.55, 0.35, 0.20), k, 3)
+    L(cx, [(-70, -16), (68, -16)], BRASS, k, 4)
+def coin(cx, k, r=13): circ(cx, 0, 0, r, BRASS, k, INK, 2); text(cx, "£", 0, r * 0.45, r * 1.25, INK, k, "c")
+def coins(cx, k, f=1.0):
+    """купчинки монети, растат с f"""
+    n = 0
+    for x, h in ((-32, 3), (0, 6), (32, 4)):
+        for i in range(h):
+            a = max(0, min(1, f * 14 - n)); n += 1
+            if a > 0: cx.new_path(); cx.save(); cx.translate(x, -6 - i * 9); cx.scale(1, 0.42); cx.arc(0, 0, 16, 0, TAU); cx.restore(); F(cx, BRASS, k * a, 2)
+def goods(cx, k):
+    """стоки от колониите: чувал и сандъци"""
+    R(cx, -44, -34, 38, 34, WOOD, k, 2.5); L(cx, [(-42, -32), (-8, -2)], mix(WOOD, INK, .35), k, 2.5); R(cx, -34, -62, 32, 28, mix(WOOD, (1, 1, 1), .2), k, 2.5)
+    cx.new_path(); cx.move_to(2, 0); cx.curve_to(-6, -26, 4, -38, 16, -40); cx.line_to(24, -40); cx.curve_to(38, -36, 46, -24, 38, 0); cx.close_path(); F(cx, (0.90, 0.82, 0.62), k, 2.5); L(cx, [(12, -39), (28, -39)], INK, k, 4)
