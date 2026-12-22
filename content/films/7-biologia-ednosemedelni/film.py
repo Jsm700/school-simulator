@@ -4,6 +4,7 @@ import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from engine import *
 from lines import LINES
+from myth import scene_myth, scene_reveal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUBJ, TITLE = "Биология и здравно образование · 7. клас", "Многообразие на едносемеделните растения"
@@ -26,7 +27,11 @@ def fill_stroke(cx, col, a, lc=None, lw=2):
 
 def label(cx, s, x, y, tx, ty, k, col=INK, size=24, align="c"):
     if k <= 0: return
-    cx.set_source_rgba(*MUTED, k); cx.set_line_width(2); cx.move_to(x, y - 8 if ty > y else y + 8); cx.line_to(tx, ty); cx.stroke()
+    # чертичката тръгва от ръба на надписа, не през думата
+    w = text_w(cx, s, size); x0 = x - {"c": w / 2, "r": w, "l": 0}[align]; top, bot = y - size * 0.8, y + size * 0.3
+    if x0 <= tx <= x0 + w: sx, sy = tx, (top - 3 if ty < y else bot + 3)
+    else: sx, sy = (x0 - 7 if tx < x0 else x0 + w + 7), (top + bot) / 2
+    cx.set_source_rgba(*MUTED, k); cx.set_line_width(2); cx.move_to(sx, sy); cx.line_to(tx, ty); cx.stroke()
     cx.arc(tx, ty, 4, 0, 2 * math.pi); cx.fill()
     text(cx, s, x, y, size, col, k, align)
 
@@ -375,7 +380,7 @@ def scene_zhitni(cx, t, T):
             label(cx, "дълъг тесен лист обхваща стъблото", 760, 300, 400, 300, kl, GREEN, 26, "l")
         ke = ap(t, at(T, "c2", 0.85))
         if ke > 0:
-            ear(cx, 960, 430, 1.0, ke); label(cx, "плод — зърно", 760, 520, 950, 420, ke, DWHEAT, 30, "l")
+            ear(cx, 960, 430, 1.0, ke); label(cx, "плод — зърно", 690, 440, 944, 420, ke, DWHEAT, 30, "l")
         return
     if t < T["c4"][0]:
         k = ap(t, at(T, "c3", 0.05))
@@ -483,8 +488,8 @@ def scene_end(cx, t, T):
     text(cx, "Сега е твой ред!", 640, 560, 66, VIOLET, ap(t, at(T, "x1", 0.88)), "c")
     text(cx, "След края: бутонът „Опит на живо“", 640, 630, 28, BLUE, ap(t, at(T, "x1", 0.93)), "c")
 
-SCENES = [(["a1", "a2", "a3"], scene_seed), (["b1", "b2"], scene_krem), (["c1", "c2", "c3", "c4"], scene_zhitni),
-          (["d1"], scene_use), (["m1", "m2"], scene_err), (["s1", "s2"], scene_you), (["x1"], scene_end)]
+SCENES = [(["a1", "a2", "a3"], scene_seed), (["mf1"], scene_myth), (["b1", "b2"], scene_krem), (["c1", "c2", "c3", "c4"], scene_zhitni),
+          (["d1"], scene_use), (["m1", "m2"], scene_err), (["s1", "s2"], scene_you), (["mf2"], scene_reveal), (["x1"], scene_end)]
 
 if __name__ == "__main__":
     tl, total = timeline(LINES, os.path.join(HERE, "audio")); total += 1.5
