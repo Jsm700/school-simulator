@@ -1,11 +1,20 @@
 # Минава урок по общия шаблон в headless Chrome: python3 play.py <сглобен.html> <папка за снимки>
-# Прави и по един грешен опит на първата задача от всяка карта. Връща грешките от страницата.
+# На първата задача от всяка карта греши ДВА пъти и проверява, че „Подробно решение“ още е там, отваря се и не се дублира. Връща грешките от страницата.
 import sys, json
 from fractions import Fraction
 from playwright.sync_api import sync_playwright
 URL = "file://" + sys.argv[1]; OUT = sys.argv[2]
 def fr(v):
     f = Fraction(v).limit_denominator(1000); return str(f.numerator) if f.denominator == 1 else f"{f.numerator}/{f.denominator}"
+def steps_ok(pg, errs, where):
+    """след два грешни опита: бутонът е точно един, отваря се, а след отваряне не се появява втори"""
+    link = pg.locator(".card button.steplink:has-text('Подробно решение')")
+    if link.count() != 1: errs.append(f"{where}: след 2 грешни бутонът „Подробно решение“ е {link.count()} пъти"); return
+    link.click()
+    if pg.locator(".card .steps").count() != 1 or pg.locator(".card .steps .st").count() < 1: errs.append(f"{where}: решението не се отваря")
+    if link.count(): errs.append(f"{where}: бутонът се дублира след отваряне")
+    CHECKED[0] += 1
+CHECKED = [0]
 def run(level, width, shots, rounds=1):
     errs = []
     with sync_playwright() as p:
@@ -18,17 +27,20 @@ def run(level, width, shots, rounds=1):
         for rnd in range(rounds):
             for ci, C in enumerate(cards):
                 for task in range(12):
-                    t = pg.evaluate("window.__last"); k = C["kind"]
+                    t = pg.evaluate("window.__last"); k = C["kind"]; st = bool(t.get("steps")); w = f"карта {ci+1} ({k})"
                     if k == "quiz":
                         btns = pg.locator(".card .stack button")
+                        wrong = 0
                         for i in range(btns.count()):
                             if pg.locator(".fb.ok").count(): break
-                            if not btns.nth(i).is_disabled(): btns.nth(i).click()
+                            if not btns.nth(i).is_disabled(): btns.nth(i).click(); wrong += pg.locator(".fb.bad").count()
+                            if wrong == 2 and st and task == 0 and not pg.locator(".card .steps").count(): steps_ok(pg, errs, w)
                     elif k == "inputs":
                         ins = pg.locator(".card .mline input")
                         if task == 0:
                             for i in range(ins.count()): ins.nth(i).fill("987")
-                            pg.click(".card button:has-text('Провери')")
+                            pg.click(".card button:has-text('Провери')"); pg.click(".card button:has-text('Провери')")
+                            if st: steps_ok(pg, errs, w)
                         if t.get("none"):
                             pg.click(".card button:has-text('Няма решение')")
                         else:
@@ -40,14 +52,16 @@ def run(level, width, shots, rounds=1):
                         bl = pg.locator(".card .lines button")
                         if task == 0:
                             other = [i for i in range(1, len(t["lines"])) if i != t["bad"]]
-                            if other: bl.nth(other[0]).click()
+                            for i in other[:2]: bl.nth(i).click()
+                            if st and len(other) > 1: steps_ok(pg, errs, w)
                         bl.nth(t["bad"]).click()
                     elif k == "chips":
                         cb = pg.locator(".card .chips button")
                         if task == 0:
                             for i, c in enumerate(t["chips"]):
                                 if not c["ok"]: cb.nth(i).click(); break
-                            pg.click(".card button:has-text('Провери')")
+                            pg.click(".card button:has-text('Провери')"); pg.click(".card button:has-text('Провери')")
+                            if st: steps_ok(pg, errs, w)
                             for i, c in enumerate(t["chips"]):
                                 if not c["ok"] and "sel" in (cb.nth(i).get_attribute("class") or ""): cb.nth(i).click()
                         for i, c in enumerate(t["chips"]):
@@ -64,3 +78,4 @@ def run(level, width, shots, rounds=1):
     return errs
 for lv in (1, 2):
     print(lv, "phone", run(lv, 390, True)[:5]); print(lv, "desktop x3", run(lv, 1100, False, 3)[:5])
+print("проверки на „Подробно решение“ след 2 грешни:", CHECKED[0])
