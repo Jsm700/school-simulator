@@ -8,6 +8,7 @@ from film_common import *
 from lines import LINES
 from forest import *
 from forest import _o
+from myth import scene_myth, scene_reveal
 
 SUBJ, TITLE = "Биология и здравно образование · 7. клас", "Царство Гъби"
 at, W = make_sync(LINES)
@@ -497,7 +498,7 @@ def scene_end(cx, t, T):
         cx.save(); cx.translate(640, 165); sc = pop(kw); cx.scale(sc, sc)
         cx.new_path(); rrect(cx, -260, -44, 520, 80, 40); cx.set_source_rgba(*VIOLET, min(1, kw)); cx.fill(); text(cx, "Сега е твой ред!", 0, 14, 44, WHITE, min(1, kw), "c"); cx.restore()
 
-SCENES = [(["a0"], scene_overture), (["b1", "b2"], scene_kingdom), (["c1", "c2"], scene_cell), (["d1", "d1b", "d2", "d3"], scene_myc), (["e1", "e2", "e3"], scene_food),
-          (["f1", "f2"], scene_repro), (["s1", "s2"], scene_you), (["x1"], scene_end)]
+SCENES = [(["a0"], scene_overture), (["m1"], scene_myth), (["b1", "b2"], scene_kingdom), (["c1", "c2"], scene_cell), (["d1", "d1b", "d2", "d3"], scene_myc), (["e1", "e2", "e3"], scene_food),
+          (["f1", "f2"], scene_repro), (["s1", "s2"], scene_you), (["m2"], scene_reveal), (["x1"], scene_end)]
 
 if __name__ == "__main__": main(HERE, LINES, SCENES)
