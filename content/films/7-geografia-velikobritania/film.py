@@ -10,6 +10,7 @@ from lines import LINES
 from britain import *
 import britain as B
 import sweden as sw
+from myth_common import seg_sync, with_question
 
 SUBJ, TITLE = "География и икономика · 7. клас", "Великобритания"
 at, _W0 = make_sync(LINES)
@@ -98,8 +99,10 @@ def scene_myth(cx, t, T):
     if kn > 0: arrow(cx, 412, 330, 322, 362, kn, VIOLET, 5); bigben_tag(cx, 482, 336, kn)
     if kq > 0:
         k = ap(t, W(T, "m1", "запомни") + 0.5); art.dream(cx, 720, 150, 230, 200, (622, 392), k); text(cx, "?", 835, 302, 150, VIOLET, k, "c")
-def scene_reveal(cx, t, T):
-    tm = W(T, "m2", "мит", 2); tn = W(T, "m2", "така"); tb = W(T, "m2", "камбана"); kc = ap(t, tn, 0.5)
+# в края звучи m2_q.wav: въпросът се повтаря преди отговора; времената са измерени по паузите
+MQ = seg_sync({"m2": [(7.93, 8.37, "Мит!"), (8.95, 12.54, "Биг Бен не е нито кулата, нито часовникът."), (13.05, 16.42, "Така наричат най-голямата камбана вътре в кулата."), (17.01, 20.3, "А самата кула се казва Кулата на Елизабет.")]})
+def _reveal(cx, t, T):
+    tm = MQ(T, "m2", 0); tn = MQ(T, "m2", 2); tb = MQ(T, "m2", 2, "камбана"); kc = ap(t, tn, 0.5)
     myth_base(cx, 1, 1, 1, 1, "open" if tm < t < tm + 2.5 else "smile", ap(t, tm))
     tick(cx, 850, 482, 24, ap(t, tm + 0.1), OK, 12)
     m = go(t, tb - 0.1, 0.9); k0 = 1 - ap(t, tn, 0.4)
@@ -111,8 +114,10 @@ def scene_reveal(cx, t, T):
         th = tb + 1.0; hit = max(0, 1 - abs(t - th) / 0.35) if abs(t - th) < 0.35 else 0
         put(cx, 980, 292, kc, bellroom, 174, ease(hit), go(t, th, 0.9))
     x, y = lerp(482, 980, m), lerp(336, 430, m); bigben_tag(cx, x, y, 1, 30 + 6 * m)
-    if k0 > 0: cross(cx, 482, 326, 34, ap(t, W(T, "m2", "нито")) * k0, BAD, 9)
-    ke = ap(t, W(T, "m2", "кулата на")); tag(cx, "Кулата на Елизабет", TX, 672, ke, VIOLET, 32)
+    if k0 > 0: cross(cx, 482, 326, 34, ap(t, MQ(T, "m2", 1, "нито")) * k0, BAD, 9)
+    ke = ap(t, MQ(T, "m2", 3, "кулата на")); tag(cx, "Кулата на Елизабет", TX, 672, ke, VIOLET, 32)
+
+scene_reveal = with_question(scene_myth, _reveal, "m1", "m2", 2.83, 7.26, 1.89, 9.55)
 
 # ---------- 1. Къде е ----------
 MW = 740
