@@ -17,7 +17,7 @@
   function lin(a, b, v) { return cx(a, v) + plus(b); }
   function parse(s) {
     s = String(s || "").trim().replace(/−/g, "-").replace(/,/g, ".").replace(/\s+/g, "");
-    s = s.replace(/^[a-zA-Z]\d?=/, "").replace(/(km\/h|km|h|min|лв\.?|години|г\.|мм|см|м|m)$/i, "");
+    s = s.replace(/^[a-zA-Z]\d?=/, "").replace(/(km\/h|km|cm²|cm|°|′|h|min|лв\.?|години|г\.|мм|см|м|m)$/i, "");
     var m = s.match(/^(-?\d+(?:\.\d+)?)\/(-?\d+(?:\.\d+)?)$/);
     if (m) { var d = parseFloat(m[2]); return d === 0 ? NaN : parseFloat(m[1]) / d; }
     if (/^-?\d+(\.\d+)?$/.test(s)) return parseFloat(s);

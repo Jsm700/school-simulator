@@ -50,8 +50,8 @@ function post(m){try{window.ReactNativeWebView&&window.ReactNativeWebView.postMe
 function count(ok,card,detail){score.total++;if(ok)score.right++;else post({type:'mistake',exercise:card,detail:detail||''});post({type:'score',right:score.right,total:score.total});}
 var CURT=null;
 // подробно решение към задачата: t.steps = [{q: „какво би направил?“, f: стъпката, w: защо}] — първо въпросът, после „Покажи стъпка“
-function stepsPanel(box,t){if(!t||!t.steps||box._st)return;box._st=1;var a=el('button','steplink','🪜 Подробно решение');box.appendChild(el('br'));box.appendChild(a);
- a.onclick=function(){a.remove();var P=el('div','steps');box.parentNode.insertBefore(P,box.nextSibling);var i=0,all=el('button','small','Покажи всички');
+function stepsPanel(box,t){if(!t||!t.steps||box._st)return;var a=el('button','steplink','🪜 Подробно решение');box.appendChild(el('br'));box.appendChild(a);
+ a.onclick=function(){box._st=1;a.remove();var P=el('div','steps');box.parentNode.insertBefore(P,box.nextSibling);var i=0,all=el('button','small','Покажи всички');
   function step(){var s=t.steps[i],d=el('div','st');d.appendChild(el('div','stn','Стъпка '+(i+1)+' от '+t.steps.length));
    if(s.q)d.appendChild(el('div','stq','🤔 '+rich(s.q)));var b=el('button','small','Покажи стъпка '+(i+1));d.appendChild(b);P.insertBefore(d,all.parentNode?all:null);
    b.onclick=function(){b.remove();show(d,s);i++;if(i<t.steps.length)step();else all.remove();};}

@@ -16,6 +16,7 @@ function sides(q) { const p = q.split(" = "); if (p.length !== 2 || !/x/.test(q)
 for (const lv of [1, 2]) for (const C of LESSON.cards) for (let i = 0; i < N; i++) {
   const t = MG[C.gen](lv);
   if (!t) { fail([C.gen, lv, "null"]); continue; }
+  if (/-(79|[89]\d|1\d\d)$/.test(dir) && !(t.steps && t.steps.length >= 2)) fail([C.gen, lv, "няма подробно решение"]);
   if (C.kind === "quiz") { if (!t.opts.includes(t.ans) || new Set(t.opts).size !== t.opts.length) fail([C.gen, t.q, t.opts, t.ans]); }
   if (C.kind === "lines") { if (!(t.bad >= 0 && t.bad < t.lines.length)) fail([C.gen, t]); }
   if (C.kind === "chips") { if (!t.chips.some((c) => c.ok)) fail([C.gen, "no ok chip", t.q]); }
