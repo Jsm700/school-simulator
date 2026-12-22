@@ -4,6 +4,7 @@ import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from engine import *
 from lines import LINES
+from myth import scene_myth, scene_reveal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUBJ, TITLE = "Физика и астрономия · 7. клас", "Електрично напрежение"
@@ -195,7 +196,7 @@ def scene_energy(cx, t, T):
         defbox(cx, "Електричното напрежение е мярка за енергията, която електричните заряди отдават на консуматора при протичането на ток.", 555, ap(t, at(T, "b3", 0.05)))
         k4 = ap(t, at(T, "b4", 0.1))
         if k4 > 0:
-            text(cx, "повече енергия на 1 C  →  по-високо напрежение", 640, 485, 28, VIOLET, k4, "c")
+            text(cx, "повече енергия на 1 C", 610, 262, 30, VIOLET, k4, "c"); text(cx, "↓", 610, 299, 30, VIOLET, k4, "c"); text(cx, "по-високо напрежение", 610, 338, 30, VIOLET, k4, "c")
     else:
         defbox(cx, "Електричното напрежение на източник е мярка за енергията, която зарядите получават, когато преминат през източника.", 555, ap(t, at(T, "c2", 0.05)), OK)
     # легенда
@@ -299,8 +300,8 @@ def scene_end(cx, t, T):
     text(cx, "Сега е твой ред!", 640, 450, 72, VIOLET, ap(t, at(T, "x1", 0.85)), "c")
     text(cx, "След края: бутонът „Опит на живо“", 640, 530, 28, BLUE, ap(t, at(T, "x1", 0.92)), "c")
 
-SCENES = [(["a1", "a2"], scene_q), (["b1", "b2", "b3", "b4", "c1", "c2"], scene_energy), (["d1", "d2", "d3", "d4"], scene_unit),
-          (["v1", "v2", "v3"], scene_volt), (["s1", "s2"], scene_you), (["x1"], scene_end)]
+SCENES = [(["a1", "a2"], scene_q), (["m1"], scene_myth), (["b1", "b2", "b3", "b4", "c1", "c2"], scene_energy), (["d1", "d2", "d3", "d4"], scene_unit),
+          (["v1", "v2", "v3"], scene_volt), (["s1", "s2"], scene_you), (["m2"], scene_reveal), (["x1"], scene_end)]
 
 if __name__ == "__main__":
     tl, total = timeline(LINES, os.path.join(HERE, "audio")); total += 1.5
