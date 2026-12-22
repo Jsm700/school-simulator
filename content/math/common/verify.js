@@ -10,7 +10,7 @@ function toJs(s) {
   return s.replace(/−/g, "-").replace(/·/g, "*").replace(/,(\d)/g, ".$1").replace(/x²/g, "(x**2)").replace(/x³/g, "(x**3)").replace(/x⁴/g, "(x**4)")
     .replace(/\)²/g, ")**2").replace(/\)³/g, ")**3").replace(/(\d)²/g, "($1**2)")
     .replace(/\|([^|]*)\|/g, "Math.abs($1)").replace(/\|([^|]*)\|/g, "Math.abs($1)")
-    .replace(/(\d|\))\s*(x|\(|Math)/g, "$1*$2").replace(/x\s*\(/g, "x*(").replace(/x\s*Math/g, "x*Math").replace(/(\d+)\/(\d+)/g, "($1/$2)");
+    .replace(/(\d|\))\s*(x|\(|Math)/g, "$1*$2").replace(/x\s*\(/g, "x*(").replace(/x\s*Math/g, "x*Math").replace(/(?<![*\d.])(\d+)\/(\d+)/g, "($1/$2)");
 }
 function sides(q) { const p = q.split(" = "); if (p.length !== 2 || !/x/.test(q)) return null; try { return [Function("x", "return " + toJs(p[0])), Function("x", "return " + toJs(p[1]))]; } catch (e) { return "ERR:" + toJs(q); } }
 for (const lv of [1, 2]) for (const C of LESSON.cards) for (let i = 0; i < N; i++) {
@@ -18,7 +18,7 @@ for (const lv of [1, 2]) for (const C of LESSON.cards) for (let i = 0; i < N; i+
   if (!t) { fail([C.gen, lv, "null"]); continue; }
   if (/-(79|[89]\d|1\d\d)$/.test(dir) && !(t.steps && t.steps.length >= 2)) fail([C.gen, lv, "няма подробно решение"]);
   if (C.kind === "quiz") { if (!t.opts.includes(t.ans) || new Set(t.opts).size !== t.opts.length) fail([C.gen, t.q, t.opts, t.ans]); }
-  if (C.kind === "lines") { if (!(t.bad >= 0 && t.bad < t.lines.length)) fail([C.gen, t]); }
+  if (C.kind === "lines") { if (!(t.bad >= 0 && t.bad < t.lines.length)) fail([C.gen, t]); if (t.bad === 0 && !t.firstCanBeBad) fail([C.gen, "грешката е в ред 1, а той е заключен", t.key]); }
   if (C.kind === "chips") { if (!t.chips.some((c) => c.ok)) fail([C.gen, "no ok chip", t.q]); }
   if (C.kind === "ineq") {   // даденото неравенство (iq или q) срещу отговора в мрежа от точки и до самата граница
     const m = (t.iq || t.q).split(/ ([<>≤≥]) /), v = t.v || "x", ok = (a, o, b) => (Math.abs(a - b) < 1e-9 ? o === "≤" || o === "≥" : o === "<" || o === "≤" ? a < b : a > b);

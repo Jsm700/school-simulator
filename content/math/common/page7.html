@@ -63,7 +63,8 @@ function fb(box,cls,html){box.className='fb '+cls;box.innerHTML=html;stepsPanel(
  if(cls==='bad'&&L.steps){var a=el('button','steplink','🪜 Не ми е ясно — виж подробното решение');a.onclick=function(){post({type:'open-steps'});};box.appendChild(el('br'));box.appendChild(a);}}
 var FRX=/([{][^{}]*[}]|[(][^()]*[)]|[\u2212-]?[0-9a-zA-Z]+)[/]([(][^()]*[)]|[0-9]+|[a-zA-Z]+[0-9]*)/g;
 function unp(t){var f=t.charAt(0),l=t.charAt(t.length-1);return (f==='('&&l===')')||(f==='{'&&l==='}')?t.slice(1,-1):t;}
-function fx(h){return h.replace(FRX,function(m,a,b){return '<span class="fr"><span>'+unp(a)+'</span><span>'+unp(b)+'</span></span>';});}
+var FRP=/((?:\([^()]*\)[²³]?)*\([^()]*\)[²³]|(?:\([^()]*\)[²³]?)+\([^()]*\)|x²)\/(\d+)/g;
+function fx(h){h=h.replace(FRP,function(m,a,b){return '<span class="fr"><span>'+a+'<\/span><span>'+b+'<\/span><\/span>';});return h.replace(FRX,function(m,a,b){return '<span class="fr"><span>'+unp(a)+'</span><span>'+unp(b)+'</span></span>';});}
 function mx(s){return String(s).split('\n').map(function(l,i){var h=fx(esc(l).replace(/km\/h/g,'km\u2215h').replace(/m\/s/g,'m\u2215s'));return i?'<span class="m">'+h+'</span>':h;}).join('<br>');}
 function rich(s){return s&&s.html?s.html:mx(s);}
 var LV=1,ci=0,timerId=null,seen={},CARDS=L.cards;
