@@ -4,6 +4,7 @@ import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from engine import *
 from lines import LINES
+from myth import scene_myth, scene_reveal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUBJ, TITLE = "Биология и здравно образование · 7. клас", "Многообразие на двусемеделните растения"
@@ -26,7 +27,11 @@ def fill_stroke(cx, col, a, lc=None, lw=2):
 
 def label(cx, s, x, y, tx, ty, k, col=INK, size=24, align="c"):
     if k <= 0: return
-    cx.set_source_rgba(*MUTED, k); cx.set_line_width(2); cx.move_to(x, y - 8 if ty > y else y + 8); cx.line_to(tx, ty); cx.stroke()
+    # чертичката тръгва от ръба на надписа, не през думата
+    w = text_w(cx, s, size); x0 = x - {"c": w / 2, "r": w, "l": 0}[align]; top, bot = y - size * 0.8, y + size * 0.3
+    if x0 - 60 <= tx <= x0 + w + 60: sx, sy = max(x0 + 8, min(x0 + w - 8, tx)), (top - 3 if ty < y else bot + 3)
+    else: sx, sy = (x0 - 7 if tx < x0 else x0 + w + 7), (top + bot) / 2
+    cx.set_source_rgba(*MUTED, k); cx.set_line_width(2); cx.move_to(sx, sy); cx.line_to(tx, ty); cx.stroke()
     cx.arc(tx, ty, 4, 0, 2 * math.pi); cx.fill()
     text(cx, s, x, y, size, col, k, align)
 
@@ -312,7 +317,7 @@ def scene_ros(cx, t, T):
         kb = ap(t, at(T, "c2", 0.75))
         if kb > 0:
             ph = min(1, (t - at(T, "c2", 0.75)) / 2.5)
-            bee(cx, lerp(1150, 470, ease(ph)), lerp(180, 330, ease(ph)) + 8 * math.sin(t * 6), 40, kb)
+            bee(cx, lerp(690, 470, ease(ph)), lerp(150, 330, ease(ph)) + 8 * math.sin(t * 6), 40, kb)
             text(cx, "пчелите опрашват", 860, 470, 28, VIOLET, kb)
         k3 = ap(t, at(T, "c3", 0.05))
         if k3 > 0:
@@ -349,7 +354,7 @@ def scene_sun(cx, t, T):
             text(cx, "всяко е отделно цветче", 1000, 175, 28, INK, ap(t, at(T, "d3", 0.85)), "c")
         k4 = ap(t, at(T, "d4", 0.2))
         if k4 > 0:
-            arrow(cx, 900, 420, 900, 560, k4, DGREEN, 3)
+            arrow(cx, 900, 488, 900, 562, k4, DGREEN, 3)
             seed_semka(cx, 900, 625, 1.0, k4); text(cx, "плод — семка", 1060, 640, 32, DGREEN, k4, "c")
 
 # ---------- 6. Глухарче и други ----------
@@ -440,8 +445,8 @@ def scene_end(cx, t, T):
     text(cx, "Сега е твой ред!", 640, 540, 72, VIOLET, ap(t, at(T, "x1", 0.88)), "c")
     text(cx, "След края: бутонът „Опит на живо“", 640, 620, 28, BLUE, ap(t, at(T, "x1", 0.93)), "c")
 
-SCENES = [(["a1", "a2"], scene_seed), (["b1", "b2", "b3"], scene_fab), (["b4", "b5"], scene_roots), (["c1", "c2", "c3"], scene_ros),
-          (["d1", "d2", "d3", "d4"], scene_sun), (["d5", "d6"], scene_dand), (["e1", "e2"], scene_err), (["s1", "s2"], scene_you), (["x1"], scene_end)]
+SCENES = [(["a1", "a2"], scene_seed), (["m1"], scene_myth), (["b1", "b2", "b3"], scene_fab), (["b4", "b5"], scene_roots), (["c1", "c2", "c3"], scene_ros),
+          (["d1", "d2", "d3", "d4"], scene_sun), (["d5", "d6"], scene_dand), (["e1", "e2"], scene_err), (["s1", "s2"], scene_you), (["m2"], scene_reveal), (["x1"], scene_end)]
 
 if __name__ == "__main__":
     if os.environ.get("FAKE"):  # преглед без глас: всяка реплика ~ 0,07 s на знак
