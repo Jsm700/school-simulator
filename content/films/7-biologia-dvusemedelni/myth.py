@@ -3,7 +3,7 @@ import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(HERE, ".."))
 from engine import *
-from myth_common import seg_sync, ask_signs, reveal_signs, qmark, put, ap, circ
+from myth_common import with_question, shift, seg_sync, ask_signs, reveal_signs, qmark, put, ap, circ
 from light import tag
 
 SUBJ, TITLE = "Биология и здравно образование · 7. клас", "Многообразие на двусемеделните растения"
@@ -11,7 +11,8 @@ SEG = {
  "m1": [(0.0, 1.47, "Мит или факт?"), (2.15, 5.78, "Фъстъкът е ядка, като ореха и лешника."), (6.38, 9.3, "Запомни какво мислиш, в края ще разберем.")],
  "m2": [(0.0, 2.69, "А сега: мит или факт?"), (3.48, 3.99, "Мит!"), (4.50, 6.84, "Фъстъкът е бобово растение,"), (7.20, 9.07, "роднина на фасула и граха."),
         (9.78, 12.27, "И като тях е двусемеделен."), (12.74, 16.0, "А шушулките му узряват под земята.")]}
-S = seg_sync(SEG)
+OFF = 3.94      # в края звучи m2_q.wav: въпросът се повтаря преди отговора
+SEG["m2"] = shift(SEG["m2"], OFF, 1); S = seg_sync(SEG)
 SHELL, SHELLD = (0.87, 0.70, 0.44), (0.60, 0.42, 0.20)
 KERN, KERND = (0.72, 0.36, 0.26), (0.48, 0.20, 0.14)
 FAB = (0.55, 0.35, 0.85)
@@ -125,7 +126,7 @@ def scene_myth(cx, t, T):
     cx.restore()
 
 # ---------- m2 ----------
-def scene_reveal(cx, t, T):
+def _reveal(cx, t, T):
     from film import pod, bean
     header(cx, SUBJ, TITLE, "Мит или факт?")
     tm = S(T, "m2", 1); kb = 1 - ap(t, tm + .15, .5); f = ease(max(0, min(1, (t - tm) / .8)))
@@ -150,3 +151,5 @@ def scene_reveal(cx, t, T):
     # под земята
     ts = S(T, "m2", 5); soil_view(cx, 460, 452, 772, 246, ap(t, ts - .25), ap(t, ts + .15, 1.5), ap(t, ts + 1.3, 1.5))
     reveal_signs(cx, t, tm, False, 960, 1110, 285)
+
+scene_reveal = with_question(scene_myth, _reveal, "m1", "m2", 3.11, 6.74, 2.15)
