@@ -4,7 +4,7 @@ import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(HERE, ".."))
 from engine import *
-from myth_common import seg_sync, ask_signs, reveal_signs, qmark, put, ap, circ
+from myth_common import with_question, shift, seg_sync, ask_signs, reveal_signs, qmark, put, ap, circ
 from light import tag, pop
 
 SUBJ, TITLE = "Биология и здравно образование · 7. клас", "Многообразие на едносемеделните растения"
@@ -12,7 +12,8 @@ SEG = {
  "mf1": [(0.0, 1.35, "Мит или факт?"), (2.03, 3.16, "Бамбукът е дърво."), (3.89, 6.7, "Запомни какво мислиш, в края ще разберем.")],
  "mf2": [(0.0, 2.06, "А сега: мит или факт?"), (2.86, 3.34, "Мит!"), (3.73, 10.01, "Бамбукът е трева, роднина на житото и царевицата, и като тях е едносемеделно растение."),
          (10.57, 14.2, "И е рекордьор: някои видове растат с почти метър на ден.")]}
-S = seg_sync(SEG)
+OFF = 1.45      # в края звучи m2_q.wav: въпросът се повтаря преди отговора
+SEG["mf2"] = shift(SEG["mf2"], OFF, 1); S = seg_sync(SEG)
 CULM, CULMD, LEAFC = (0.55, 0.73, 0.28), (0.33, 0.52, 0.14), (0.36, 0.62, 0.20)
 BARK, CROWN = (0.50, 0.34, 0.20), (0.32, 0.58, 0.30)
 FUR, BLK = (0.99, 0.98, 0.95), (0.16, 0.17, 0.20)
@@ -107,7 +108,7 @@ def scene_myth(cx, t, T):
     put(cx, 1010, 300, ap(t, S(T, "mf1", 2)), lambda c, k: qmark(c, 0, 0, k), sc=2.0)
 
 # ---------- mf2 ----------
-def scene_reveal(cx, t, T):
+def _reveal(cx, t, T):
     from film import ear, corn_plant, corn, leafvein, DWHEAT
     header(cx, SUBJ, TITLE, "Мит или факт?")
     GY = 600; tm = S(T, "mf2", 1); ground(cx, GY, 1)
@@ -126,9 +127,11 @@ def scene_reveal(cx, t, T):
     put(cx, 660, 320, ap(t, te - 0.1), lf); put(cx, 660, 500, ap(t, te + 0.35), lambda c, k: corn(c, 0, 0, k, s=0.42))
     tag(cx, "1 семедел", 660, 590, ap(t, te + 0.35), LEAFC, 28)
     # метър за един ден
-    tr = S(T, "mf2", 3); tg = S(T, "mf2", 3, "растат"); te2 = T["mf2"][0] + 13.9; f = ease(max(0, min(1, (t - tg) / (te2 - tg))))
+    tr = S(T, "mf2", 3); tg = S(T, "mf2", 3, "растат"); te2 = T["mf2"][0] + 13.9 + OFF; f = ease(max(0, min(1, (t - tg) / (te2 - tg))))
     kr = ap(t, tr); ruler(cx, 850, GY, 270, kr); culm(cx, 905, GY, lerp(24, 243, f), 30, kr, node=58, leaves=False, tip=True)
     clock24(cx, 1010, 400, 48, ap(t, tr + 0.5), f)
     panda(cx, 1155, GY + 14, 1.05, ap(t, 0.1), -0.9 * ap(t, tr, 0.3), ap(t, tg + 0.5, 0.5))
     put(cx, 1000, 672, ap(t, S(T, "mf2", 3, "метър") - 0.1), lambda c, k: tag(c, "≈ 90 cm за 1 ден", 0, 0, k, ACCENT, 40))
     reveal_signs(cx, t, tm, False, 960, 1110, 285)
+
+scene_reveal = with_question(scene_myth, _reveal, "mf1", "mf2", 2.5, 3.63, 2.03)
