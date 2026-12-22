@@ -3,7 +3,7 @@ import math, os, sys, random
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(HERE, ".."))
 from forest import *
-from myth_common import seg_sync, ask_signs, reveal_signs, qmark, put, ap, circ
+from myth_common import with_question, shift, seg_sync, ask_signs, reveal_signs, qmark, put, ap, circ
 from usa_shape import USA, OREGON
 
 SUBJ, TITLE = "Биология и здравно образование · 7. клас", "Царство Гъби"
@@ -12,7 +12,8 @@ SEG = {
  "m2": [(0.0, 2.2, "А сега: мит или факт?"), (3.11, 3.60, "Факт!"),
         (3.86, 13.09, "В една гора в Орегон, в Америка, живее гъба, чийто мицел се простира под земята на почти десет квадратни километра."),
         (13.70, 16.27, "Това са повече от хиляда футболни игрища."), (16.71, 21.8, "Отгоре виждаш само малки гъбки, а всичко останало е скрито в почвата.")]}
-S = seg_sync(SEG)
+OFF = 5.85      # в края звучи m2_q.wav: въпросът се повтаря преди отговора
+SEG["m2"] = shift(SEG["m2"], OFF, 1); S = seg_sync(SEG)
 GOLD, GOLDD = (0.98, 0.76, 0.16), (0.75, 0.50, 0.05)
 SEA, WHALE, WHALE_B = (0.36, 0.62, 0.86), (0.27, 0.45, 0.66), (0.80, 0.88, 0.94)
 
@@ -107,7 +108,7 @@ def scene_myth(cx, t, T):
 
 # ---------- m2 ----------
 GY, C_MY = 330, FUN
-def scene_reveal(cx, t, T):
+def _reveal(cx, t, T):
     header(cx, SUBJ, TITLE, "Мит или факт?")
     cx.save(); cx.rectangle(0, 106, 1280, 614); cx.clip()
     sky(cx, 1, GY); far_trees(cx, GY, 0.55)
@@ -130,3 +131,5 @@ def scene_reveal(cx, t, T):
     put(cx, 330, 392, ap(t, S(T, "m2", 2, "десет") - 0.2), lambda c, k: tag(c, "≈ 10 km²", 0, 0, k, C_MY, 40))
     put(cx, 860, 392, ap(t, tp - 0.1), lambda c, k: tag(c, "> 1000 футболни игрища", 0, 0, k, (0.20, 0.48, 0.22), 36))
     cx.restore()
+
+scene_reveal = with_question(scene_myth, _reveal, "m1", "m2", 2.61, 8.31, 1.99)

@@ -29,3 +29,17 @@ def reveal_signs(cx, t, tr, fact, x1, x2, y, s=0.72):
     for x, w, col, win in ((x1, "МИТ", BAD, not fact), (x2, "ФАКТ", OK, fact)):
         if win: sign(cx, x, y, 1, w, col, s + up); tick(cx, x + 100 * s + 28, y - 115 * s, 20, ap(t, tr + 0.3))
         elif k < 1: cx.push_group(); sign(cx, x, y, 1, w, col, s); cx.pop_group_to_source(); cx.paint_with_alpha(1 - k)
+
+def with_question(myth, reveal, k1, k2, q0, q1, m0, d1=60):
+    """В края първо се вижда пак въпросът (картината и табелите от m1), после разкритието.
+    q0–q1 = твърдението в m2_q.wav, m0 = началото му в m1.wav, d1 = дължина на m1.wav (само ако сцената мери по дял от репликата)"""
+    def scene(cx, t, T):
+        t0 = T[k2][0]; f = ease(max(0, min(1, (t - t0 - q1 - 0.10) / 0.40)))
+        if f > 0: reveal(cx, t, T)
+        if f < 1:
+            a = t0 + q0 - m0; cx.push_group(); myth(cx, t, {k1: (a, a + d1)}); cx.pop_group_to_source(); cx.paint_with_alpha(1 - f)
+    return scene
+
+def shift(seg, off, keep=1):
+    """времената от старата m2 → m2_q: първите keep изречения си стоят, останалите се отместват"""
+    return seg[:keep] + [(a + off, b + off, s) for a, b, s in seg[keep:]]
