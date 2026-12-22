@@ -5,7 +5,7 @@ _D = os.path.dirname(os.path.abspath(__file__))
 for _p in ("7-bel-uslovno", "7-fizika-svetlina", "7-geografia-shvetsia", "7-geografia-politicheska-karta"): sys.path.append(os.path.join(_D, "..", _p))
 from engine import *
 import art, geo
-from light import pop, put, circ, tag, tick, thermo
+from light import pop, put, circ, tag, tick, cross, thermo
 from shapely.geometry import Polygon, Point, box
 from shapely.ops import unary_union
 
@@ -426,3 +426,42 @@ def goods(cx, k):
     """стоки от колониите: чувал и сандъци"""
     R(cx, -44, -34, 38, 34, WOOD, k, 2.5); L(cx, [(-42, -32), (-8, -2)], mix(WOOD, INK, .35), k, 2.5); R(cx, -34, -62, 32, 28, mix(WOOD, (1, 1, 1), .2), k, 2.5)
     cx.new_path(); cx.move_to(2, 0); cx.curve_to(-6, -26, 4, -38, 16, -40); cx.line_to(24, -40); cx.curve_to(38, -36, 46, -24, 38, 0); cx.close_path(); F(cx, (0.90, 0.82, 0.62), k, 2.5); L(cx, [(12, -39), (28, -39)], INK, k, 4)
+
+# ---------- Мит или факт: Биг Бен ----------
+def dial(cx, k, r):
+    circ(cx, 0, 0, r, (1, 1, 1), k, INK, 3); cx.new_path(); cx.arc(0, 0, r * 0.86, 0, TAU); cx.set_source_rgba(*NAVY, k); cx.set_line_width(1.5); cx.stroke()
+    for i in range(12): a = i * TAU / 12; L(cx, [(r * .70 * math.cos(a), r * .70 * math.sin(a)), (r * .84 * math.cos(a), r * .84 * math.sin(a))], INK, k, 2)
+    a = math.radians(60); L(cx, [(0, 0), (r * .45 * math.cos(a), r * .45 * math.sin(a))], INK, k, 4); L(cx, [(0, 0), (0, -r * .66)], INK, k, 3); circ(cx, 0, 0, 3, INK, k)
+def eliztower(cx, k):
+    """Кулата на Елизабет с камбанарията над часовника; висока ~412; часовник (0,-236), камбанария (0,-296)"""
+    R(cx, -44, -14, 88, 14, STONED, k); R(cx, -36, -194, 72, 180, STONE, k)
+    for x in (-24, -8, 8, 24): L(cx, [(x, -184), (x, -22)], STONED, k, 3.5)
+    for y in (-66, -110, -154): R(cx, -40, y, 80, 7, STONED, k, 1.5)
+    R(cx, -44, -278, 88, 86, STONE, k, 3); R(cx, -36, -270, 72, 70, (0.93, 0.80, 0.48), k, 1.5); cx.save(); cx.translate(0, -235); dial(cx, k, 32); cx.restore()
+    R(cx, -48, -284, 96, 8, STONED, k, 2); R(cx, -40, -322, 80, 38, STONE, k, 2.5)
+    for x in (-27, -9, 9, 27): cx.new_path(); cx.arc(x, -306, 6.5, math.pi, TAU); cx.line_to(x + 6.5, -286); cx.line_to(x - 6.5, -286); cx.close_path(); F(cx, (0.24, 0.24, 0.30), k, 1.5)
+    R(cx, -45, -328, 90, 7, STONED, k, 2); poly(cx, [(-42, -328), (-14, -368), (14, -368), (42, -328)], (0.32, 0.42, 0.45), k)
+    R(cx, -13, -380, 26, 13, STONE, k, 2); poly(cx, [(-16, -380), (0, -408), (16, -380)], (0.32, 0.42, 0.45), k); L(cx, [(0, -408), (0, -420)], BRASS, k, 3)
+def sign(cx, k, word, col):
+    """дървена табела на кол; земята е y = 0"""
+    R(cx, -9, -205, 18, 205, WOOD, k, 3)
+    poly(cx, [(-96, -186), (-90, -112), (94, -106), (98, -190)], mix(WOOD, (1, 1, 1), 0.45), k, 3)
+    for y0, y1 in ((-166, -168), (-140, -136)): L(cx, [(-84, y0), (88, y1)], WOOD, 0.55 * k, 2)
+    for x, y in ((-80, -174), (82, -177), (-77, -124), (80, -119)): circ(cx, x, y, 3.5, INK, k)
+    text(cx, word, 0, -133, 48, col, k, "c")
+    for x, h in ((-20, 13), (-13, 19), (14, 17), (21, 11)): L(cx, [(x * .7, 0), (x, -h)], (0.30, 0.58, 0.32), k, 4)
+def bellroom(cx, k, r, hit=0.0, waves=0.0):
+    """камбанарията отвътре, кръг с радиус r; hit 0..1 — чукът към камбаната"""
+    cx.save(); cx.new_path(); cx.arc(0, 0, r, 0, TAU); cx.clip(); cx.set_source_rgba(0.86, 0.80, 0.70, k); cx.paint()
+    for x in (-150, -50, 50, 150):
+        cx.new_path(); cx.arc(x, -60, 36, math.pi, TAU); cx.line_to(x + 36, 110); cx.line_to(x - 36, 110); cx.close_path(); F(cx, (0.70, 0.86, 0.97), k, 2.5)
+    R(cx, -r, 118, 2 * r, 90, mix(WOOD, INK, .15), k, 3)
+    R(cx, -r, -146, 2 * r, 26, IRON, k, 3); R(cx, -16, -122, 32, 26, IRON, k, 3)
+    cx.new_path(); cx.move_to(-34, -96); cx.curve_to(-62, -86, -60, -30, -72, 20); cx.curve_to(-78, 48, -94, 62, -108, 76); cx.line_to(108, 76); cx.curve_to(94, 62, 78, 48, 72, 20); cx.curve_to(60, -30, 62, -86, 34, -96); cx.close_path(); F(cx, (0.72, 0.53, 0.24), k, 4)
+    for y, w in ((-62, 56), (30, 74), (52, 82)): L(cx, [(-w, y), (w, y)], (0.52, 0.36, 0.14), k, 3.5)
+    cx.new_path(); cx.move_to(-36, -78); cx.curve_to(-46, -40, -44, 0, -54, 22); cx.set_source_rgba(1, 0.92, 0.66, 0.8 * k); cx.set_line_width(8); cx.stroke()
+    cx.save(); cx.translate(146, -118); cx.rotate(lerp(0.0, 0.26, hit)); R(cx, -5, 0, 10, 150, IRON, k, 2.5); R(cx, -34, 140, 58, 34, STEEL, k, 3, 6); cx.restore()
+    if waves > 0:
+        for i in range(3):
+            cx.new_path(); cx.arc(-70, 10, 62 + 24 * i, math.pi * 0.82, math.pi * 1.18); cx.set_source_rgba(*VIOLET, k * max(0, min(1, waves * 3 - i))); cx.set_line_width(6); cx.stroke()
+    cx.restore(); circ(cx, 0, 0, r, (0, 0, 0), 0); cx.new_path(); cx.arc(0, 0, r, 0, TAU); cx.set_source_rgba(*VIOLET, k); cx.set_line_width(6); cx.stroke()

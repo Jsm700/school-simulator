@@ -81,6 +81,39 @@ def m_map(cx, k):
 def m_fac(cx, k): cx.save(); cx.translate(0, 38); cx.scale(0.3, 0.3); factory(cx, k); cx.restore()
 def m_bank(cx, k): cx.save(); cx.translate(0, 32); cx.scale(0.52, 0.52); bank(cx, k); cx.restore()
 
+# ---------- Мит или факт ----------
+TX, TS = 250, 1.40
+def myth_base(cx, kt, km, kf, kb, expr, fa=None):
+    bg(cx, "Мит или факт?")
+    cx.save(); cx.new_path(); cx.rectangle(0, 106, 1280, 614); cx.clip()
+    g = cairo.LinearGradient(0, 106, 0, 690); g.add_color_stop_rgb(0, 0.70, 0.84, 0.96); g.add_color_stop_rgb(1, 0.98, 0.95, 0.88); cx.set_source(g); cx.paint()
+    R(cx, -5, 690, 1290, 40, GRASS, 1, 2); put(cx, TX, 700, kt, eliztower, sc=TS)
+    if kb > 0: art.person(cx, 570, 602, 0.98, kb, art.BOY, expr, arms={"r": dict(hand=(24, -128), finger=-70)} if expr == "think" else None, look=(3, -2))
+    put(cx, 850, 700, km, sign, "МИТ", RED); cx.push_group(); put(cx, 1110, 700, kf, sign, "ФАКТ", OK); cx.pop_group_to_source(); cx.paint_with_alpha(1 - 0.75 * (fa or 0)); cx.restore()
+def bigben_tag(cx, x, y, k, s=30): tag(cx, "Биг Бен", x, y, k, INK, s)
+def scene_myth(cx, t, T):
+    kq = A(T, t, "m1", "запомни")
+    myth_base(cx, A(T, t, "m1", "часовникът"), ap(t, W(T, "m1", "мит") - 0.1), A(T, t, "m1", "факт"), kq, "think")
+    kn = A(T, t, "m1", "биг бен")
+    if kn > 0: arrow(cx, 412, 330, 322, 362, kn, VIOLET, 5); bigben_tag(cx, 482, 336, kn)
+    if kq > 0:
+        k = ap(t, W(T, "m1", "запомни") + 0.5); art.dream(cx, 720, 150, 230, 200, (622, 392), k); text(cx, "?", 835, 302, 150, VIOLET, k, "c")
+def scene_reveal(cx, t, T):
+    tm = W(T, "m2", "мит", 2); tn = W(T, "m2", "така"); tb = W(T, "m2", "камбана"); kc = ap(t, tn, 0.5)
+    myth_base(cx, 1, 1, 1, 1, "open" if tm < t < tm + 2.5 else "smile", ap(t, tm))
+    tick(cx, 850, 482, 24, ap(t, tm + 0.1), OK, 12)
+    m = go(t, tb - 0.1, 0.9); k0 = 1 - ap(t, tn, 0.4)
+    if k0 > 0: arrow(cx, 412, 330, 322, 362, 1, mix((0.80, 0.87, 0.93), VIOLET, k0), 5)
+    if kc > 0:
+        by = 700 - 304 * TS                                                      # камбанарията на кулата
+        cx.new_path(); cx.arc(TX, by, 60, 0, TAU); cx.set_source_rgba(*VIOLET, kc); cx.set_line_width(5); cx.stroke()
+        L(cx, [(TX + 60, by), (lerp(TX + 60, 806, kc), lerp(by, 292, kc))], VIOLET, kc, 4, [10, 9])
+        th = tb + 1.0; hit = max(0, 1 - abs(t - th) / 0.35) if abs(t - th) < 0.35 else 0
+        put(cx, 980, 292, kc, bellroom, 174, ease(hit), go(t, th, 0.9))
+    x, y = lerp(482, 980, m), lerp(336, 430, m); bigben_tag(cx, x, y, 1, 30 + 6 * m)
+    if k0 > 0: cross(cx, 482, 326, 34, ap(t, W(T, "m2", "нито")) * k0, BAD, 9)
+    ke = ap(t, W(T, "m2", "кулата на")); tag(cx, "Кулата на Елизабет", TX, 672, ke, VIOLET, 32)
+
 # ---------- 1. Къде е ----------
 MW = 740
 def scene_pos(cx, t, T):
@@ -320,7 +353,7 @@ def scene_end(cx, t, T):
     if kr > 0:
         cx.save(); cx.translate(640, 688); s = pop(kr); cx.scale(s, s); text(cx, "Твой ред!", 0, 0, 60, VIOLET, min(1, kr), "c"); cx.restore()
 
-SCENES = [(["a0"], scene_overture), (["b1", "b2"], scene_pos), (["b3", "b4"], scene_nature), (["c1", "c2"], scene_people),
-          (["d1", "d2", "d3"], scene_ir), (["e1", "e2", "e3", "e4"], scene_today), (["s1", "s2"], scene_you), (["x1"], scene_end)]
+SCENES = [(["a0"], scene_overture), (["m1"], scene_myth), (["b1", "b2"], scene_pos), (["b3", "b4"], scene_nature), (["c1", "c2"], scene_people),
+          (["d1", "d2", "d3"], scene_ir), (["e1", "e2", "e3", "e4"], scene_today), (["s1", "s2"], scene_you), (["m2"], scene_reveal), (["x1"], scene_end)]
 
 if __name__ == "__main__": main(HERE, LINES, SCENES)
