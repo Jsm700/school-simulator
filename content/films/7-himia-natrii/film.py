@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.join(HERE, "..")); sys.path.insert(0, HERE)
 from engine import *
 from film_common import *
 from lines import LINES
+from myth import scene_myth, scene_reveal
 
 SUBJ, TITLE = "Химия и опазване на околната среда · 7. клас", "Натрий"
 at, W = make_sync(LINES)
@@ -152,9 +153,9 @@ def scene_chem(cx, t, T):
         props = [("не потъва", "не потъва"), ("стопява се на топче", "топче"), ("тича със съскане", "съскане")]
         for i, (s, w) in enumerate(props):
             kk = ap(t, W(T, "d3", w)); check(cx, 720, 225 + i * 55, 14, kk); text(cx, s, 750, 235 + i * 55, 26, INK, kk)
-        eqline(cx, "2Na + 2H₂O → 2NaOH + H₂↑", 450, ap(t, W(T, "d3", "получават")), 36, 900)
-        ctext(cx, "натриев хидроксид + водород", 900, 500, 24, BLUE, ap(t, W(T, "d3", "хидроксид")))
-        ctext(cx, "жълт пламък", 900, 560, 28, (0.85, 0.65, 0.05), kf)
+        eqline(cx, "2Na + 2H₂O → 2NaOH + H₂↑", 450, ap(t, W(T, "d3", "получават")), 36, 955)
+        ctext(cx, "натриев хидроксид + водород", 955, 500, 24, BLUE, ap(t, W(T, "d3", "хидроксид")))
+        ctext(cx, "жълт пламък", 955, 560, 28, (0.85, 0.65, 0.05), kf)
         eqline(cx, "2Na + 2HCl → 2NaCl + H₂↑", 640, ap(t, T["d4"][0]), 36, 640)
         return
     # e1: заместване
@@ -166,8 +167,8 @@ def scene_chem(cx, t, T):
     if kz > 0:
         for i, (left, mid, right) in enumerate((("2Na + 2", "H", "₂O → 2NaOH + H₂"), ("2Na + 2", "H", "Cl → 2NaCl + H₂"))):
             y = 250 + i * 120; full = left + mid + right; x0 = 640 - text_w(cx, full, 40) / 2
-            hx = x0 + text_w(cx, left, 40) + text_w(cx, mid, 40) / 2
-            cx.new_path(); cx.set_source_rgba(*BAD, kz); cx.set_line_width(4); cx.arc(hx, y - 14, 28, 0, 2 * math.pi); cx.stroke()
+            hx = x0 + text_w(cx, full, 40) - (text_w(cx, mid + right, 40) + text_w(cx, right, 40)) / 2   # отдясно: редът е с „→“ (DejaVu), а left сам би се мерил с Nunito
+            cx.save(); cx.translate(hx, y - 14); cx.scale(19, 27); cx.new_path(); cx.arc(0, 0, 1, 0, 2 * math.pi); cx.restore(); cx.set_source_rgba(*BAD, kz); cx.set_line_width(3.5); cx.stroke()
         ctext(cx, "Na заема мястото на H", 640, 470, 32, BAD, kz)
     defbox(cx, "Химично заместване — атомите на един елемент заемат мястото на атомите на друг елемент в съединението.", 530, ap(t, W(T, "e1", "заместване")), VIOLET, 24)
 
@@ -210,7 +211,7 @@ def scene_end(cx, t, T):
     summary(cx, t, T, W, [("Натрий", "мек, лек, много активен метал", BLUE, "натрият е"), ("Валентност", "I", VIOLET, "валентност"),
                           ("Реагира с", "O₂, Cl₂, S, H₂O, киселини", BAD, "реагира"), ("Пази се", "под петрол", ACCENT, "пази")])
 
-SCENES = [(["a0"], scene_overture), (["b1"], scene_nature), (["c1", "c2"], scene_phys), (["d1", "d2", "d3", "d4", "e1"], scene_chem),
-          (["f1"], scene_keep), (["f2"], scene_flame), (["s1", "s2"], scene_you), (["x1"], scene_end)]
+SCENES = [(["a0"], scene_overture), (["m1"], scene_myth), (["b1"], scene_nature), (["c1", "c2"], scene_phys), (["d1", "d2", "d3", "d4", "e1"], scene_chem),
+          (["f1"], scene_keep), (["f2"], scene_flame), (["s1", "s2"], scene_you), (["m2"], scene_reveal), (["x1"], scene_end)]
 
 if __name__ == "__main__": main(HERE, LINES, SCENES)
