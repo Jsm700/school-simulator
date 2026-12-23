@@ -4,6 +4,7 @@ import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from engine import *
 from lines import LINES
+from sync import W
 from myth import scene_myth, scene_reveal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -164,11 +165,12 @@ def defbox(cx, s, y, k, col=BLUE, size=27, h=None):
 # ---------- 1. Въпросът ----------
 def scene_q(cx, t, T):
     header(cx, SUBJ, TITLE, "Защо едната свети по-силно?")
-    for i, (v, g) in enumerate((("1,5 V", 0.25), ("4,5 V", 1.0))):
-        k = ap(t, at(T, "a1", 0.12 + 0.18 * i))
+    ts = W(T, "a1", "втората свети")
+    for i, (v, g, w0, w1) in enumerate((("1,5 V", 0.45, "ето", "един и"), ("4,5 V", 1.0, "еднакви", "четири"))):
         X = 230 + i * 560
-        circuit(cx, t, X, 220, X + 320, 520, k, v, g * ap(t, at(T, "a1", 0.55 + 0.1 * i), 0.8), lsize=32)
-    k = ap(t, at(T, "a2", 0.05))
+        circuit(cx, t, X, 220, X + 320, 520, ap(t, W(T, "a1", w0)), "", g * ap(t, ts + 0.35 * i, 0.8))
+        text(cx, v, X - 50, 380, 32, ACCENT, ap(t, W(T, "a1", w1)), "r")
+    k = ap(t, W(T, "a2", "разликата"))
     if k > 0:
         cx.set_source_rgba(*VIOLET, 0.12 * k); rrect(cx, 290, 575, 700, 90, 20); cx.fill()
         text(cx, "Разликата: електричното напрежение", 640, 632, 34, VIOLET, k, "c")
@@ -177,30 +179,30 @@ def scene_q(cx, t, T):
 def scene_energy(cx, t, T):
     stage_c = t > T["c1"][0] - 0.3
     header(cx, SUBJ, TITLE, "Източник → консуматор" if stage_c else "Напрежение върху консуматора")
-    k = ap(t, 0.2); g = ap(t, at(T, "b2", 0.25), 0.8)
-    circuit(cx, t, 330, 150, 950, 430, k, "", 0.9 * g, ap(t, at(T, "b2", 0.1)))
-    kb = ap(t, at(T, "b1", 0.2)) * (1 - ap(t, T["b3"][0], 0.4))
+    k = ap(t, 0.2); g = ap(t, W(T, "b2", "светва"), 0.6) + 0.45 * ap(t, W(T, "b4", "по-силно"), 0.6)
+    circuit(cx, t, 330, 150, 950, 430, k, "", 0.9 * g, ap(t, W(T, "b2", "зарядите")))
+    text(cx, "4,5 V", 280, 300, 30, ACCENT, ap(t, W(T, "b4", "четири")) * (1 - ap(t, T["c1"][0] - 0.3, 0.4)), "r")
+    kb = ap(t, W(T, "b1", "между")) * (1 - ap(t, T["b3"][0], 0.4))
     if kb > 0:  # „напрежение между краищата“
         cx.set_source_rgba(*VIOLET, kb); cx.set_line_width(3); cx.set_dash([8, 6])
         cx.move_to(985, 150); cx.line_to(1060, 150); cx.move_to(985, 430); cx.line_to(1060, 430); cx.stroke(); cx.set_dash([])
         arrow(cx, 1040, 290, 1040, 160, kb, VIOLET, 3); arrow(cx, 1040, 290, 1040, 420, kb, VIOLET, 3)
         text(cx, "U", 1070, 302, 40, VIOLET, kb)
-        text(cx, "без напрежение — няма ток", 640, 520, 30, MUTED, ap(t, at(T, "b1", 0.6)) * (1 - ap(t, T["b2"][0], 0.4)), "c")
-    kl = ap(t, at(T, "b2", 0.6)) * (1 - ap(t, T["c2"][0], 0.4))
+        text(cx, "без напрежение — няма ток", 640, 520, 30, MUTED, ap(t, W(T, "b1", "без")) * (1 - ap(t, T["b2"][0], 0.4)), "c")
+    kl = ap(t, W(T, "b2", "предали")) * (1 - ap(t, T["c2"][0], 0.4))
     if kl > 0:
         arrow(cx, 1010, 470, 975, 340, kl, ACCENT, 3); text(cx, "енергия → светлина и топлина", 1000, 500, 24, ACCENT, kl, "c")
-    ks = ap(t, at(T, "c1", 0.3)) * (1 - ap(t, T["c2"][0], 0.4))
+    ks = ap(t, W(T, "c1", "батерията")) * (1 - ap(t, T["c2"][0], 0.4))
     if ks > 0:
         arrow(cx, 200, 470, 300, 310, ks, OK, 3); text(cx, "тук получават енергия", 200, 500, 24, OK, ks, "c")
     if not stage_c:
-        defbox(cx, "Електричното напрежение е мярка за енергията, която електричните заряди отдават на консуматора при протичането на ток.", 555, ap(t, at(T, "b3", 0.05)))
-        k4 = ap(t, at(T, "b4", 0.1))
-        if k4 > 0:
-            text(cx, "повече енергия на 1 C", 610, 262, 30, VIOLET, k4, "c"); text(cx, "↓", 610, 299, 30, VIOLET, k4, "c"); text(cx, "по-високо напрежение", 610, 338, 30, VIOLET, k4, "c")
+        defbox(cx, "Електричното напрежение е мярка за енергията, която електричните заряди отдават на консуматора при протичането на ток.", 555, ap(t, W(T, "b3", "електричното")))
+        k4, k5 = ap(t, W(T, "b4", "повече")), ap(t, W(T, "b4", "по-високо"))
+        text(cx, "повече енергия на 1 C", 610, 262, 30, VIOLET, k4, "c"); text(cx, "↓", 610, 299, 30, VIOLET, k5, "c"); text(cx, "по-високо напрежение", 610, 338, 30, VIOLET, k5, "c")
     else:
-        defbox(cx, "Електричното напрежение на източник е мярка за енергията, която зарядите получават, когато преминат през източника.", 555, ap(t, at(T, "c2", 0.05)), OK)
+        defbox(cx, "Електричното напрежение на източник е мярка за енергията, която зарядите получават, когато преминат през източника.", 555, ap(t, W(T, "c2", "електричното")), OK)
     # легенда
-    kd = ap(t, at(T, "b2", 0.3))
+    kd = ap(t, W(T, "b2", "минават"))
     if kd > 0:
         for i, (col, s) in enumerate(((ENERGY, "заряд с енергия"), (GREY, "отдал енергията"))):
             cx.set_source_rgba(*col, kd); cx.arc(70, 160 + i * 40, 9, 0, 2 * math.pi); cx.fill()
@@ -209,47 +211,46 @@ def scene_energy(cx, t, T):
 # ---------- 4. U и волт ----------
 def scene_unit(cx, t, T):
     header(cx, SUBJ, TITLE, "Означение и единица")
-    k = ap(t, 0.2)
-    text(cx, "U", 330, 290, 140, VIOLET, k, "c"); text(cx, "напрежение", 330, 340, 26, MUTED, k, "c")
-    k2 = ap(t, at(T, "d1", 0.5))
-    text(cx, "волт", 760, 250, 56, INK, k2, "c"); text(cx, "V", 760, 340, 90, ACCENT, k2, "c")
-    k3 = ap(t, at(T, "d2", 0.1)) * (1 - ap(t, T["d3"][0], 0.4))
+    text(cx, "U", 330, 290, 140, VIOLET, ap(t, W(T, "d1", "буква")), "c"); text(cx, "напрежение", 330, 340, 26, MUTED, ap(t, W(T, "d1", "напрежението")), "c")
+    text(cx, "волт", 760, 250, 56, INK, ap(t, W(T, "d1", "волт")), "c"); text(cx, "V", 760, 340, 90, ACCENT, ap(t, W(T, "d1", "латинско")), "c")
+    k3 = ap(t, W(T, "d2", "алесандро")) * (1 - ap(t, T["d3"][0], 0.4))
     text(cx, "Алесандро Волта (Италия) · първата батерия, ок. 1800 г.", 640, 470, 28, MUTED, k3, "c")
-    for i, (v, nm, f) in enumerate((("1,5 V", "батерия", 0.12), ("4,5 V", "плоска", 0.2), ("9 V", "правоъгълна", 0.3), ("12 V", "акумулатор", 0.45), ("230 V", "контакт ⚠", 0.7))):
-        kk = ap(t, at(T, "d3", f)) * (1 - ap(t, T["d4"][0], 0.4))
+    for i, (v, nm, w0, w1) in enumerate((("1,5 V", "батерия", "обикновената", "един"), ("4,5 V", "плоска", "плоската", "четири"), ("9 V", "правоъгълна", "малката", "девет"), ("12 V", "акумулатор", "акумулаторът", "дванайсет"), ("230 V", "контакт ⚠", "контактът", "двеста"))):
+        out = 1 - ap(t, T["d4"][0], 0.4); kk = ap(t, W(T, "d3", w0)) * out
         if kk <= 0: continue
         X = 160 + i * 240; bad = i == 4
         cx.set_source_rgba(*(BAD if bad else BLUE), 0.12 * kk); rrect(cx, X - 100, 420, 200, 120, 18); cx.fill()
-        text(cx, v, X, 480, 40, BAD if bad else INK, kk, "c"); text(cx, nm, X, 520, 22, BAD if bad else MUTED, kk, "c")
-    k4 = ap(t, at(T, "d4", 0.05))
+        text(cx, v, X, 480, 40, BAD if bad else INK, ap(t, W(T, "d3", w1)) * out, "c"); text(cx, nm, X, 520, 22, BAD if bad else MUTED, kk, "c")
+    k4 = ap(t, W(T, "d4", "силата"))
     if k4 > 0:
         cx.set_source_rgba(1, 1, 1, k4); rrect(cx, 240, 420, 800, 200, 20); cx.fill()
         cx.set_source_rgba(*LINE, k4); cx.set_line_width(2); rrect(cx, 240, 420, 800, 200, 20); cx.stroke()
         cx.move_to(240, 520); cx.line_to(1040, 520); cx.stroke()
         text(cx, "сила на тока   I   →   ампер (A)", 640, 485, 32, BLUE, k4, "c")
-        text(cx, "напрежение   U   →   волт (V)", 640, 585, 32, ACCENT, ap(t, at(T, "d4", 0.45)), "c")
+        text(cx, "напрежение   U   →   волт (V)", 640, 585, 32, ACCENT, ap(t, W(T, "d4", "напрежението")), "c")
 
 # ---------- 5. Волтметър ----------
 def scene_volt(cx, t, T):
     header(cx, SUBJ, TITLE, "Волтметър")
-    k = ap(t, 0.2); onbat = ap(t, at(T, "v2", 0.05))
-    if t < T["v3"][0] + 0.2:
+    k = ap(t, 0.2); onbat = ap(t, W(T, "v2", "свързваш"))
+    if t < T["v3"][0]:
         circuit(cx, t, 330, 170, 850, 450, k, "", 0.8)
         my = 310
         if onbat < 1:  # към лампата
-            kk = ap(t, at(T, "v1", 0.25)) * (1 - onbat)
+            km = ap(t, W(T, "v1", "волтметър")) * (1 - onbat); kk = ap(t, W(T, "v1", "двата му")) * (1 - onbat)
             wire(cx, [(850, 240), (1010, 240), (1010, 280)], kk, VIOLET, 3); wire(cx, [(850, 380), (1010, 380), (1010, 340)], kk, VIOLET, 3)
-            meter(cx, 1010, my, kk)
+            meter(cx, 1010, my, km)
             for yy in (240, 380): cx.set_source_rgba(*VIOLET, kk); cx.arc(850, yy, 7, 0, 2 * math.pi); cx.fill()
         if onbat > 0:
             wire(cx, [(330, 240), (170, 240), (170, 280)], onbat, VIOLET, 3); wire(cx, [(330, 380), (170, 380), (170, 340)], onbat, VIOLET, 3)
             meter(cx, 170, my, onbat)
             for yy in (240, 380): cx.set_source_rgba(*VIOLET, onbat); cx.arc(330, yy, 7, 0, 2 * math.pi); cx.fill()
-        text(cx, "успоредно — към двата края, веригата не се прекъсва", 640, 540, 28, VIOLET, ap(t, at(T, "v1", 0.5)), "c")
+        parts = (("успоредно", "успоредно"), (" — към двата края", "двата му"), (", веригата не се прекъсва", "веригата")); x = 640 - text_w(cx, "".join(p for p, _ in parts), 28) / 2
+        for p, w in parts: text(cx, p, x, 540, 28, VIOLET, ap(t, W(T, "v1", w))); x += text_w(cx, p, 28)
     else:
-        k3 = ap(t, T["v3"][0] + 0.2)
-        for i, (let, col, ser, s) in enumerate((("A", BLUE, True, "амперметър — последователно"), ("V", VIOLET, False, "волтметър — успоредно"))):
-            X = 120 + i * 560
+        text(cx, "Запомни!", 640, 330, 54, VIOLET, ap(t, T["v3"][0] + 0.2, 0.3) * (1 - ap(t, W(T, "v3", "амперметърът") - 0.3, 0.3)), "c")
+        for i, (let, col, ser, s, w) in enumerate((("A", BLUE, True, "амперметър — последователно", "амперметърът"), ("V", VIOLET, False, "волтметър — успоредно", "волтметърът"))):
+            X = 120 + i * 560; k3 = ap(t, W(T, "v3", w))
             wire(cx, loop_pts(X, 190, X + 400, 450), k3)
             battery_v(cx, X, 320, k3); lamp_v(cx, X + 400, 320, k3, 0.7)
             if ser:
@@ -261,30 +262,30 @@ def scene_volt(cx, t, T):
 
 # ---------- 6. Спри и помисли ----------
 def scene_you(cx, t, T):
-    header(cx, SUBJ, TITLE, "Спри и помисли")
+    header(cx, SUBJ, TITLE, "Спри и опитай")
     c0, c1 = T["s1"][1], T["s2"][0]
     wrong = 1
     k = ap(t, 0.2)
-    X = 140 if t > c1 - 0.3 else 380
+    X = lerp(380, 140, ap(t, c1 - 0.4, 0.6))
     if wrong > 0:  # грешно: V в самата верига
         kw = k * (1 if t < c1 else 1)
         wire(cx, loop_pts(X, 200, X + 460, 470), kw); battery_v(cx, X, 335, kw); lamp_v(cx, X + 460, 335, kw, 0)
         cx.set_source_rgba(*PAPER, kw); cx.rectangle(X + 190, 185, 80, 30); cx.fill(); meter(cx, X + 230, 200, kw)
         if t > c1:
-            kx = ap(t, at(T, "s2", 0.05))
+            kx = ap(t, W(T, "s2", "не е"))
             cx.set_source_rgba(*BAD, kx); cx.set_line_width(8)
             cx.move_to(X + 195, 165); cx.line_to(X + 265, 235); cx.move_to(X + 265, 165); cx.line_to(X + 195, 235); cx.stroke()
-            text(cx, "последователно — грешно", X + 230, 540, 28, BAD, kx, "c")
+            text(cx, "последователно — грешно", X + 230, 540, 28, BAD, ap(t, W(T, "s2", "последователно")), "c")
     if t > c1:
-        kr = ap(t, at(T, "s2", 0.55))
+        kr = ap(t, W(T, "s2", "трябва")); ku = ap(t, W(T, "s2", "успоредно"))
         X2 = 700
         wire(cx, loop_pts(X2, 200, X2 + 380, 470), kr); battery_v(cx, X2, 335, kr); lamp_v(cx, X2 + 380, 335, kr, 0.8)
         wire(cx, [(X2 + 380, 265), (X2 + 470, 265), (X2 + 470, 305)], kr, VIOLET, 3); wire(cx, [(X2 + 380, 405), (X2 + 470, 405), (X2 + 470, 365)], kr, VIOLET, 3)
-        meter(cx, X2 + 470, 335, kr); check(cx, X2 + 40, 530, 34, kr); text(cx, "успоредно — вярно", X2 + 90, 552, 28, OK, kr)
-    kr = ap(t, at(T, "s1", 0.5)) * (1 - ap(t, c1 - 0.2, 0.4))
+        meter(cx, X2 + 470, 335, kr); check(cx, X2 + 40, 530, 34, ku); text(cx, "успоредно — вярно", X2 + 90, 552, 28, OK, ku)
+    out = 1 - ap(t, c1 - 0.5, 0.4); kq = ap(t, W(T, "s1", "правилно")) * out; kr = ap(t, W(T, "s1", "спри")) * out
+    text(cx, "Правилно ли е свързан волтметърът?", 640, 560, 34, INK, kq, "c")
     if kr > 0:
-        text(cx, "Правилно ли е свързан волтметърът?", 640, 560, 34, INK, kr, "c")
-        pause_icon(cx, 360, 600, 34, kr); text(cx, "Спри филмчето и помисли", 410, 630, 28, VIOLET, kr)
+        pause_icon(cx, 360, 600, 34, kr); text(cx, "Спри филмчето и опитай сам", 410, 630, 28, VIOLET, kr)
         Xc, Yc, R = 1000, 620, 40
         cx.set_source_rgba(*LINE, kr); cx.set_line_width(9); cx.new_path(); cx.arc(Xc, Yc, R, 0, 2 * math.pi); cx.stroke()
         if t >= c0:
@@ -295,10 +296,10 @@ def scene_you(cx, t, T):
 # ---------- 7. Край ----------
 def scene_end(cx, t, T):
     header(cx, SUBJ, TITLE, "")
-    rows = [("U — мярка за енергията, която зарядите отдават на консуматора", 0.1), ("единица: волт (V)", 0.45), ("волтметър — успоредно", 0.6)]
-    for i, (s, f) in enumerate(rows): text(cx, s, 640, 200 + i * 55, 28, INK, ap(t, at(T, "x1", f)), "c")
-    text(cx, "Сега е твой ред!", 640, 450, 72, VIOLET, ap(t, at(T, "x1", 0.85)), "c")
-    text(cx, "След края: бутонът „Опит на живо“", 640, 530, 28, BLUE, ap(t, at(T, "x1", 0.92)), "c")
+    rows = [("U — мярка за енергията, която зарядите отдават на консуматора", "напрежението"), ("единица: волт (V)", "мери се"), ("волтметър — успоредно", "волтметър")]
+    for i, (s, f) in enumerate(rows): text(cx, s, 640, 200 + i * 55, 28, INK, ap(t, W(T, "x1", f)), "c")
+    text(cx, "Сега е твой ред!", 640, 450, 72, VIOLET, ap(t, W(T, "x1", "сега")), "c")
+    text(cx, "След края: бутонът „Опит на живо“", 640, 530, 28, BLUE, ap(t, W(T, "x1", "сега") + 0.8), "c")
 
 SCENES = [(["a1", "a2"], scene_q), (["m1"], scene_myth), (["b1", "b2", "b3", "b4", "c1", "c2"], scene_energy), (["d1", "d2", "d3", "d4"], scene_unit),
           (["v1", "v2", "v3"], scene_volt), (["s1", "s2"], scene_you), (["m2"], scene_reveal), (["x1"], scene_end)]

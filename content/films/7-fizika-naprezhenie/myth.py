@@ -3,29 +3,15 @@ import math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.append(os.path.join(HERE, "..", "7-fizika-tok"))
 from engine import *
-from film_common import _plain, ap
+from film_common import ap
+from sync import W, Q0, Q1, Q2, Q3
 from tok import put, circ, glow, tag, tick, sign, qmark, along, plen, run, WOOD, WHITE, TAU
 
 SUBJ, TITLE = "Физика и астрономия · 7. клас", "Електрично напрежение"
 BROWN, BROWND, CREAM, CAP = (0.60, 0.41, 0.26), (0.38, 0.25, 0.16), (0.95, 0.88, 0.77), (0.47, 0.30, 0.20)
 BOOT, BOOTD = (0.98, 0.76, 0.10), (0.72, 0.50, 0.02)
 
-# (начало, край, изречение) — измерено по паузите в m1.wav / m2.wav
-SEG = {
- "m1": [(0.0, 1.56, "Мит или факт?"), (2.25, 8.95, "Птиците кацат спокойно на жиците с ток, защото краката им ги пазят като гумени ботуши."), (9.84, 12.9, "Запомни какво мислиш, в края ще разберем.")],
- "m2": [(0.28, 0.76, "А сега:"), (1.21, 2.67, "мит или факт?"), (3.62, 4.14, "Мит!"), (5.14, 7.77, "Напрежението винаги е между две точки."),
-        (8.27, 15.04, "През птицата ще потече ток само ако между двете места, с които тя докосва жиците, има напрежение."),
-        (15.61, 23.85, "Но двата ѝ крака са на една и съща жица, а жицата е отличен проводник: по нея напрежението почти не намалява."),
-        (24.45, 30.16, "Затова между краката на птицата то е почти нула и токът си продължава по жицата."),
-        (30.81, 38.87, "Опасно е, ако птицата докосне едновременно две жици или жица и стълб, например с крак и с крило."),
-        (39.70, 45.0, "Тогава между тези две точки има хиляди волта и токът минава през тялото ѝ.")]}
-
-def S(T, k, i, word=None):
-    """начало на i-тото изречение или на дума в него"""
-    a, b, s = SEG[k][i]; f = 0
-    if word:
-        p = _plain(s); j = p.find(_plain(word)); assert j >= 0, word; f = j / len(p)
-    return T[k][0] + a + (b - a) * f
+# Времената са в sync.py: W(T, реплика, "дума"); Q0–Q3 = твърдението вътре в m2.
 
 # ---------- рисунки ----------
 def boot(cx, x, y, s, k):
@@ -105,16 +91,14 @@ def dot(cx, x, y, k):
     circ(cx, x, y, 8, ENERGY, k, mix(ENERGY, INK, 0.6), 1.5)
 
 # ---------- m1 ----------
-def scene_myth(cx, t, T):
+def _myth(cx, t, t_mit, t_fact, t_say, t_land, t_legs, t_boots, t_q):
     header(cx, SUBJ, TITLE, "Мит или факт?")
-    t0 = T["m1"][0]
-    kw = ap(t, t0 + 1.55, 0.5); X0, X1 = 80, 1210
+    kw = ap(t, t_say - 0.4, 0.4); X0, X1 = 80, 1210
     pole(cx, X0, 130, 700, kw); pole(cx, X1, 130, 700, kw)
     cable(cx, X0, X1, 138, 26, kw, 4); cable(cx, X0, X1, 218, 90, kw, 5)
-    sign(cx, 820, 700, ap(t, t0 - 0.1), "МИТ", BAD); sign(cx, 1060, 700, ap(t, t0 + 0.8), "ФАКТ", OK)
-    kb = ap(t, S(T, "m1", 1, "гумени"), 0.4)
-    for i, x in enumerate((300, 600, 900)): fly_in(cx, x, sag(x, X0, X1, 218, 90) - 2, 1.05, t, S(T, "m1", 1) + i * 0.95)
-    kl = ap(t, S(T, "m1", 1, "краката") - 0.1)
+    sign(cx, 820, 700, ap(t, t_mit - 0.1), "МИТ", BAD); sign(cx, 1060, 700, ap(t, t_fact - 0.1), "ФАКТ", OK)
+    for i, x in enumerate((300, 600, 900)): fly_in(cx, x, sag(x, X0, X1, 218, 90) - 2, 1.05, t, t_say + i * (t_land - t_say))
+    kl = ap(t, t_legs - 0.1, 0.35)
     if kl > 0:   # лупа с краката
         x, y, r = 300, 548, 122; by = sag(300, X0, X1, 218, 90)
         cx.set_source_rgba(*VIOLET, 0.7 * kl); cx.set_line_width(3); cx.set_dash([7, 7])
@@ -123,10 +107,21 @@ def scene_myth(cx, t, T):
         cx.save(); cx.new_path(); cx.arc(x, y, r, 0, TAU); cx.set_source_rgba(1, 1, 1, kl); cx.fill_preserve(); cx.clip()
         cx.new_path(); cx.move_to(x - r, y + 66); cx.line_to(x + r, y + 66); cx.set_source_rgba(*INK, kl); cx.set_line_width(15); cx.stroke()
         bird(cx, x, y + 59, 3.6, kl, legs=(-13, 13)); 
-        for i, lx in enumerate((-13, 13)): boot(cx, x + lx * 3.6, y + 59, 2.5, ap(t, S(T, "m1", 1, "гумени") + i * 0.35, 0.3))
+        for i, lx in enumerate((-13, 13)): boot(cx, x + lx * 3.6, y + 59, 2.5, ap(t, t_boots + i * 0.3, 0.3))
         cx.restore()
         cx.new_path(); cx.arc(x, y, r, 0, TAU); cx.set_source_rgba(*VIOLET, kl); cx.set_line_width(6); cx.stroke()
-    put(cx, 560, 560, ap(t, S(T, "m1", 2)), lambda c, k: qmark(c, 0, 0, k), sc=1.7)
+    put(cx, 560, 560, ap(t, t_q), lambda c, k: qmark(c, 0, 0, k), sc=1.7)
+
+def scene_myth(cx, t, T):
+    w = lambda s: W(T, "m1", s)
+    _myth(cx, t, w("мит"), w("факт"), w("птиците"), w("кацат"), w("краката"), w("гумени"), w("запомни"))
+
+def scene_reveal(cx, t, T):
+    """първо пак твърдението от m1 (с двете табели), после разкритието"""
+    t0 = T["m2"][0]; f = ease(max(0, min(1, (t - t0 - Q3 - 0.10) / 0.40)))
+    if f > 0: _reveal(cx, t, T)
+    if f < 1:
+        cx.push_group(); _myth(cx, t, W(T, "m2", "мит"), W(T, "m2", "факт"), t0 + Q0, t0 + Q0 + 0.45, t0 + Q2 + 0.45, t0 + lerp(Q2, Q3, 0.62), 1e9); cx.pop_group_to_source(); cx.paint_with_alpha(1 - f)
 
 # ---------- m2 ----------
 WY, BX, BS, LEG = 450, 350, 2.5, 20          # жица, голямата птица, мащаб, разкрач
@@ -147,9 +142,9 @@ def touch(cx, x, y, k, hot):
     if k <= 0: return
     glow(cx, x, y, 9, BAD, hot * k, 5, 0.10); circ(cx, x, y, 9, mix(VIOLET, BAD, hot), k, WHITE, 2.5)
 
-def scene_reveal(cx, t, T):
+def _reveal(cx, t, T):
     header(cx, SUBJ, TITLE, "Мит или факт?")
-    tm = S(T, "m2", 2); km = ap(t, tm, 0.35)
+    tm = W(T, "m2", "мит", 2); km = ap(t, tm, 0.35)
     # табелите: ФАКТ изчезва, МИТ „удря“ и остава
     kf = 1 - km
     if kf > 0: cx.push_group(); sign(cx, 1170, 282, 1, "ФАКТ", OK, 0.72); cx.pop_group_to_source(); cx.paint_with_alpha(kf)
@@ -157,14 +152,14 @@ def scene_reveal(cx, t, T):
     tick(cx, 1092, 200, 22, ap(t, tm + 0.3))
     # голямата птица на жицата
     cx.new_path(); cx.move_to(0, WY); cx.line_to(690, WY); cx.set_source_rgba(*INK, 1); cx.set_line_width(9); cx.stroke()
-    tn = S(T, "m2", 6, "нула"); tr = S(T, "m2", 6, "токът")
-    clk = run(t, [(S(T, "m2", 5, "отличен"), S(T, "m2", 5, "намалява") + 0.7), (tr, T["m2"][0] + 30.4)], 110)
-    ke = ap(t, S(T, "m2", 5, "отличен") - 0.3)
+    tn = W(T, "m2", "нула"); tr = W(T, "m2", "токът"); te = T["m2"][0] + 32.5
+    clk = run(t, [(W(T, "m2", "отличен"), W(T, "m2", "намалява") + 0.7), (tr, te)], 110)
+    ke = ap(t, W(T, "m2", "отличен") - 0.3)
     if ke > 0:
         for i in range(-1, 9):
             x = (i * 86 + clk % 86) - 20
             if x < 684: dot(cx, x, WY, ke)
-    ks = ap(t, tr + 0.5, 0.2) * (1 - ap(t, T["m2"][0] + 30.3, 0.2))
+    ks = ap(t, tr + 0.5, 0.2) * (1 - ap(t, te - 0.1, 0.2))
     bird(cx, BX, WY - 4, BS, 1, legs=(-LEG, LEG), sing=ks)
     f = (t - tm) / 0.9     # ботушите изхвърчат
     for i, sg in enumerate((-1, 1)):
@@ -173,7 +168,7 @@ def scene_reveal(cx, t, T):
             cx.save(); cx.translate(BX + sg * (LEG * BS + 230 * f), WY - 4 - 330 * f + 620 * f * f); cx.rotate(sg * 5 * f); boot(cx, 0, 0, 1.75, 1 - max(0, f - 0.7) / 0.3); cx.restore()
     for i, (dx, dy) in enumerate(((195, -215), (240, -250))): text(cx, "♪", BX + dx, WY + dy, 44 + 8 * i, VIOLET, ap(t, tr + 0.6 + 0.35 * i, 0.3), "c")
     # двете точки и U между тях
-    kp = ap(t, S(T, "m2", 3, "между")); kp2 = ap(t, S(T, "m2", 3, "между") + 0.45); ku = ap(t, S(T, "m2", 3, "точки"))
+    kp = ap(t, W(T, "m2", "между")); kp2 = ap(t, W(T, "m2", "между") + 0.45); ku = ap(t, W(T, "m2", "точки"))
     for x, k in ((FL, kp), (FR, kp2)):
         if k > 0:
             glow(cx, x, WY, 11, VIOLET, k, 5, 0.08); circ(cx, x, WY, 11, VIOLET, k, WHITE, 3)
@@ -184,18 +179,18 @@ def scene_reveal(cx, t, T):
     k0 = ap(t, tn - 0.15, 0.35)
     text(cx, "U", BX, WY + 112, 58, VIOLET, ku * (1 - k0), "c"); put(cx, BX, WY + 112, k0, lambda c, k: text(c, "U ≈ 0", 0, 0, 62, OK, k, "c"))
     # опасните случаи
-    th = S(T, "m2", 8, "хиляди"); tb = S(T, "m2", 8, "токът"); hot = ap(t, th)
+    th = W(T, "m2", "хиляди"); tb = W(T, "m2", "токът", 2); hot = ap(t, th)
     # 1) крак на едната жица, крило до другата
-    k1 = ap(t, S(T, "m2", 7, "две жици")); s = 1.12; x1, yb, yt = 900, 462, 330
+    k1 = ap(t, W(T, "m2", "докосне едновременно")); s = 1.12; x1, yb, yt = 900, 462, 330
     if k1 > 0:
         for yy in (yt, yb): cx.new_path(); cx.move_to(770, yy); cx.line_to(1080, yy); cx.set_source_rgba(*INK, k1); cx.set_line_width(6); cx.stroke()
         tip = (-12, (yt - yb) / s + 1); bird(cx, x1, yb - 2, s, k1, wing=tip)
         A, B = (x1 + 10 * s, yb), (x1 + tip[0] * s, yt)
         shock(cx, [A, (x1 + 4, yb - 46), (x1 - 6, yb - 72), B], ap(t, tb, 0.8))
         touch(cx, *A, k1, hot); touch(cx, *B, k1, hot)
-        put(cx, 1164, 408, hot, lambda c, k: text(c, "хиляди V", 0, 0, 29, BAD, k, "c"))
+        put(cx, 1164, 408, hot, lambda c, k: text(c, "хиляди волта", 0, 0, 27, BAD, k, "c"))
     # 2) крак на жицата, крило до стълба
-    k2 = ap(t, S(T, "m2", 7, "жица и стълб")); yb2, px = 672, 800
+    k2 = ap(t, W(T, "m2", "докосне жица") - 0.2); yb2, px = 672, 800
     if k2 > 0:
         pole(cx, px, 520, 706, k2, bar=False)
         cx.new_path(); cx.move_to(px + 10, yb2); cx.line_to(1080, yb2); cx.set_source_rgba(*INK, k2); cx.set_line_width(6); cx.stroke()
@@ -204,4 +199,4 @@ def scene_reveal(cx, t, T):
         A, B = (x2 + 10 * s, yb2), (px + 11, yb2 - 78 * s)
         shock(cx, [A, (x2 + 4, yb2 - 44), (x2 - 14, yb2 - 58), B], ap(t, tb, 0.8))
         touch(cx, *A, k2, hot); touch(cx, *B, k2, hot)
-        put(cx, 1164, 618, hot, lambda c, k: text(c, "хиляди V", 0, 0, 29, BAD, k, "c"))
+        put(cx, 1164, 618, hot, lambda c, k: text(c, "хиляди волта", 0, 0, 27, BAD, k, "c"))
