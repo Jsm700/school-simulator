@@ -4,7 +4,54 @@ from engine import *
 
 WHITE = (1, 1, 1)
 
-def make_sync(LINES):
+def _pieces(plain, wav):
+    """по паузите в звука: [(позиция в текста, секунда)] — краищата на изреченията се закачат за истинските паузи, вътре се брои само говорът"""
+    import re, wave, numpy as np
+    with wave.open(wav) as w: sr = w.getframerate(); a = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32)
+    h = int(sr * 0.02); n = len(a) // h; e = np.sqrt((a[:n * h].reshape(n, h) ** 2).mean(1)); quiet = e < 0.06 * np.percentile(e, 90)
+    sil, i = [], 0
+    while i < n:
+        if quiet[i]:
+            j = i
+            while j < n and quiet[j]: j += 1
+            if j - i >= 6: sil.append((i * 0.02, j * 0.02))
+            i = j
+        else: i += 1
+    t0 = sil[0][1] if sil and sil[0][0] < 0.05 else 0.0; t1 = sil[-1][0] if sil and sil[-1][1] > n * 0.02 - 0.05 else n * 0.02
+    mid = [s for s in sil if s[0] > t0 and s[1] < t1]
+    voiced = lambda t: t - t0 - sum(min(t, b) - a for a, b in mid if a < t)
+    V = voiced(t1); L = len(plain); cuts = [m.end() for m in re.finditer(r"[.?!:]+ ", plain)]
+    INF = 1e9; K = len(cuts); best = [[INF] * (len(mid) + 1) for _ in range(K + 1)]; back = {}                    # избор на пауза за всеки край на изречение
+    for j in range(len(mid) + 1): best[0][j] = 0
+    for k in range(1, K + 1):
+        for j in range(1, len(mid) + 1):
+            s = mid[j - 1]; c = best[k - 1][j - 1] + abs(voiced(s[0]) - V * cuts[k - 1] / L) - 1.5 * min(s[1] - s[0], 0.7)
+            if c < best[k][j - 1]: best[k][j] = c; back[k, j] = True
+            else: best[k][j] = best[k][j - 1]; back[k, j] = False
+    pick, j = [], len(mid)
+    if K and best[K][j] < INF / 2:
+        for k in range(K, 0, -1):
+            while not back[k, j]: j -= 1
+            pick.append(mid[j - 1]); j -= 1
+    else: cuts = []
+    pick.reverse(); segs, p, t = [], 0, t0
+    for c, s in list(zip(cuts, pick)) + [(L, (t1, t1))]:
+        inner = [q for q in mid if q[0] >= t and q[1] <= s[0]]; segs.append((p, c, t, s[0], inner)); p, t = c, s[1]
+    return segs
+
+def _when(segs, i):
+    for p, c, a, b, inner in segs:
+        if i < c or c == segs[-1][1]:
+            need = (i - p) / max(1, c - p) * (b - a - sum(y - x for x, y in inner)); t = a
+            for x, y in inner:
+                if need < x - t: break
+                need -= x - t; t = y
+            return t + need
+
+def make_sync(LINES, audio=None, only=None):
+    """audio = папката с репликите → времената се закачат за паузите в звука (по-точно при дълги реплики); only = само за тези реплики"""
+    SEG = {}
+    if audio and not os.environ.get("FAKE"): SEG = {lid: _pieces(_plain(s), os.path.join(audio, lid + ".wav")) for lid, s, _ in LINES if only is None or lid in only}
     TXT = {lid: _plain(s) for lid, s, _ in LINES}
     def at(T, k, f=0.0): a, b = T[k]; return a + (b - a) * f
     def W(T, k, word, n=1):
@@ -12,6 +59,7 @@ def make_sync(LINES):
         s = TXT[k]; i = -1
         for _ in range(n): i = s.find(_plain(word), i + 1)
         assert i >= 0, (k, word)
+        if k in SEG: return T[k][0] + _when(SEG[k], i)
         return at(T, k, i / len(s))
     return at, W
 

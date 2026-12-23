@@ -134,12 +134,13 @@ def pig(cx, x, y, s, k):
         cx.new_path(); cx.arc(-10, -80, 66, 1.12 * math.pi, 1.38 * math.pi); cx.set_source_rgba(1, 1, 1, 0.55); cx.set_line_width(8); cx.set_line_cap(1); cx.stroke()
     pop(cx, x, y, k, d)
 
-def calendar(cx, x, y, s, k, flip=0.0, a="2026", b="2027"):
-    """календар, който прелиства година; (x, y) = средата"""
+def calendar(cx, x, y, s, k, flip=0.0, a="днес", b="+1"):
+    """календар, който прелиства „днес“ → „+1 година“ (без години, филмът да не остарява); (x, y) = средата"""
     def page(txt):
         cx.new_path(); rrect(cx, -62, -50, 124, 108, 10); _fs(cx, WHITE, 1, 3)
         cx.new_path(); cx.rectangle(-62, -44, 124, 24); cx.set_source_rgba(*BAD, 1); cx.fill()
-        text(cx, txt, 0, 32, 42, INK, 1, "c")
+        if txt == "+1": text(cx, txt, 0, 18, 40, INK, 1, "c"); text(cx, "година", 0, 46, 26, INK, 1, "c")
+        else: text(cx, txt, 0, 28, 36, INK, 1, "c")
     def d():
         cx.scale(s, s); page(b if flip > 0 else a)
         if 0 < flip < 1:

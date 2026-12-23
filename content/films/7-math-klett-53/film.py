@@ -8,7 +8,7 @@ from film_common import *
 from lines import LINES
 
 SUBJ, TITLE = "Математика · 7. клас", "Задачи от работа"
-at, W = make_sync(LINES)
+at, W = make_sync(LINES, os.path.join(HERE, "audio"), ["x1"])
 IV, PE = BLUE, ACCENT   # Иван, Петър
 def A(toks, k): return [(s, dict(o, a=k * o.get("a", 1))) for s, o in toks]
 
