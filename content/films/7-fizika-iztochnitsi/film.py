@@ -5,6 +5,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..")); sys.path.insert(0, HERE)
 from engine import *
 from lines import LINES
+from myth import scene_myth, scene_reveal
 
 SUBJ, TITLE = "Физика и астрономия · 7. клас", "Източници на електрично напрежение"
 WHITE = (1, 1, 1); ENERGY_C = (0.98, 0.78, 0.20); ZINC = (0.70, 0.72, 0.76); GRAPH = (0.18, 0.18, 0.20); MIXC = (0.55, 0.40, 0.25)
@@ -436,8 +437,8 @@ def scene_end(cx, t, T):
         text(cx, a, 200, 222 + i * 100, 32, col, kk); text(cx, b, 1080, 222 + i * 100, 26, INK, kk, "r")
     ctext(cx, "Сега е твой ред!", 640, 620, 64, VIOLET, ap(t, W(T, "x1", "сега")))
 
-SCENES = [(["a0"], scene_overture), (["a1", "a2"], scene_intro), (["b1", "b2", "b3"], scene_gen), (["c1", "c2", "c3"], scene_bat), (["d1", "d2"], scene_series),
-          (["e1", "e2", "e3"], scene_parallel), (["i1", "i2"], scene_err), (["s1", "s2"], scene_you), (["x1"], scene_end)]
+SCENES = [(["a0"], scene_overture), (["a1", "a2"], scene_intro), (["m1"], scene_myth), (["b1", "b2", "b3"], scene_gen), (["c1", "c2", "c3"], scene_bat), (["d1", "d2"], scene_series),
+          (["e1", "e2", "e3"], scene_parallel), (["i1", "i2"], scene_err), (["s1", "s2"], scene_you), (["m2"], scene_reveal), (["x1"], scene_end)]
 
 if __name__ == "__main__":
     if os.environ.get("FAKE"):
