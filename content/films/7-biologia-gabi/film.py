@@ -5,13 +5,16 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..")); sys.path.insert(0, HERE)
 from engine import *
 from film_common import *
+from seg_common import make_W
 from lines import LINES
 from forest import *
 from forest import _o
 from myth import scene_myth, scene_reveal
 
 SUBJ, TITLE = "Биология и здравно образование · 7. клас", "Царство Гъби"
-at, W = make_sync(LINES)
+SEG = {"x1": [(0.07, 0.79, "Да повторим."), (1.21, 3.09, "Гъбите са отделно царство."), (3.50, 5.73, "Тялото им е мицел от хифи."), (6.08, 7.40, "Стената е от хитин,"), (7.69, 8.87, "запасът е гликоген."),
+              (9.47, 11.61, "Хранят се сапрофитно и паразитно"), (12.04, 13.90, "и се размножават главно със спори."), (14.49, 15.37, "Сега е твой ред!")]}
+at = make_sync(LINES)[0]; W = make_W(LINES, SEG)
 C_PL, C_AN, C_F = (0.25, 0.58, 0.30), (0.82, 0.42, 0.18), (0.55, 0.35, 0.70)
 
 def K(t, T, lid, word, d=0.45, n=1): return ap(t, W(T, lid, word, n), d)
