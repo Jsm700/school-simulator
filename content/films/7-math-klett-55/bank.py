@@ -218,11 +218,11 @@ def cross(cx, x, y, r, k, lw=11):
     a = min(1, k * 2); cx.new_path(); cx.move_to(x - r, y - r); cx.line_to(lerp(x - r, x + r, a), lerp(y - r, y + r, a)); cx.stroke()
     if k > 0.5: b = k * 2 - 1; cx.new_path(); cx.move_to(x + r, y - r); cx.line_to(lerp(x + r, x - r, b), lerp(y - r, y + r, b)); cx.stroke()
 
-def tablet(cx, x, y, w, h, k, steps=()):
+def tablet(cx, x, y, w, h, k, steps=(), icon=None):
     """таблет с „Опит на живо“: задача и стъпки, които се отварят една по една"""
     def d():
         cx.new_path(); rrect(cx, -w / 2, -h / 2, w, h, 20); _fs(cx, (0.20, 0.24, 0.32), 1, 3); cx.new_path(); rrect(cx, -w / 2 + 14, -h / 2 + 14, w - 28, h - 28, 10); _fs(cx, PAPER, 1, 2)
-        coin(cx, -w / 2 + 48, -h / 2 + 52, 18); cx.set_source_rgba(*INK, 0.55)
+        (icon or (lambda: coin(cx, -w / 2 + 48, -h / 2 + 52, 18)))(); cx.set_source_rgba(*INK, 0.55)
         for i, q in enumerate((0.62, 0.42)): rrect(cx, -w / 2 + 78, -h / 2 + 38 + i * 18, (w - 110) * q, 9, 4); cx.fill()
         for i, q in enumerate(steps):
             if q <= 0: continue

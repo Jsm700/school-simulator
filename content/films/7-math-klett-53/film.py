@@ -186,7 +186,10 @@ def scene_you(cx, t, T):
         ks = ap(t, T["s3"][0])
         if ks > 0:
             cx.set_source_rgba(*VIOLET, 0.10 * ks); rrect(cx, 200, 540, 880, 90, 18); cx.fill()
-            ctext(cx, "🪜 Подробно решение — в опита на живо, към всяка задача", 640, 595, 26, VIOLET, ks)
+            cx.set_source_rgba(*VIOLET, ks); cx.set_line_width(5); cx.set_line_cap(1)          # стълбичка (емоджито го няма в шрифта)
+            for x in (458, 484): cx.move_to(x, 562); cx.line_to(x, 610); cx.stroke()
+            for y in (572, 586, 600): cx.move_to(458, y); cx.line_to(484, y); cx.stroke()
+            ctext(cx, "Подробно решение", 660, 597, 32, VIOLET, ks)
 
 def scene_end(cx, t, T):
     header(cx, SUBJ, TITLE, "")
