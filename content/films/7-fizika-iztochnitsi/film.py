@@ -20,6 +20,9 @@ def W(T, k, word, n=1):
     for _ in range(n): i = s.find(_plain(word), i + 1)
     assert i >= 0, (k, word)
     return at(T, k, i / len(s))
+from seg_common import make_W
+_W, _WB = W, make_W(LINES, {"b3": [(0.07, 3.74, "Енергията тръгва по електропроводи с много високо напрежение."), (4.14, 5.75, "Преди да стигне до дома ти,"), (6.15, 7.91, "напрежението се понижава"), (8.20, 11.09, "и в контакта е двеста и трийсет волта.")]})
+def W(T, k, word, n=1): return (_WB if k == "b3" else _W)(T, k, word, n)
 def ap(t, t0, d=0.45): return fade(t, t0, d)
 def ctext(cx, s, x, y, size, col, k): text(cx, s, x, y, size, col, k, "c")
 def card(cx, x, y, w, h, col, k, fill=0.08):
@@ -292,7 +295,7 @@ def scene_gen(cx, t, T):
     transformer(cx, 900, 400, 110, kt); ctext(cx, "понижава се", 900, 500, 24, OK, kt)
     if kt > 0: wire(cx, [(800, 366), (860, 380)], kt, INK, 2); wire(cx, [(945, 400), (1030, 420)], kt, INK, 2)
     kh = ap(t, W(T, "b3", "контакта")); house(cx, 1110, 420, 190, kh)
-    ctext(cx, "220 V", 1110, 580, 44, ACCENT, ap(t, W(T, "b3", "двеста")))
+    ctext(cx, "230 V", 1110, 580, 44, ACCENT, ap(t, W(T, "b3", "двеста")))
 
 def scene_bat(cx, t, T):
     header(cx, SUBJ, TITLE, "Батерии")
