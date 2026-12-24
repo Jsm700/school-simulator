@@ -6,8 +6,9 @@ from engine import *
 from lines import LINES
 from seg_common import make_W
 
-# говорните отрязъци на новата c2 (audio_v3)
-W = make_W(LINES, {"c2": [(0.28, 3.77, "Ако на дисплея в левия край светне само единица,"), (4.35, 6.03, "стойността е над обхвата."), (6.87, 8.11, "Превключи на по-голям.")]})
+# говорните отрязъци на новите a1 и c2 (audio_v4)
+W = make_W(LINES, {"a1": [(0.22, 0.80, "Здравей!"), (1.64, 6.12, "В лабораторията мериш тока и напрежението с мултицет."), (6.83, 8.08, "Това е един уред,"), (8.61, 9.82, "който може да бъде и"), (9.98, 11.11, "амперметър,"), (11.58, 12.50, "и волтметър.")],
+ "c2": [(0.28, 3.77, "Ако на дисплея в левия край светне само единица,"), (4.35, 6.03, "стойността е над обхвата."), (6.87, 8.11, "Превключи на по-голям.")]})
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUBJ, TITLE = "Физика и астрономия · 7. клас", "Измерване на ток и напрежение"
@@ -178,7 +179,7 @@ RED = (0.82, 0.18, 0.16); YEL = (0.98, 0.80, 0.18)
 JACKS = {"10ADC": -1, "VΩmA": 0, "COM": 1}
 DIAL = {"OFF": -90, "DCV": -160, "DCA": -20}
 
-def multimeter(cx, x, y, k, disp="", disp_col=INK, ang=-90, dial_lbl=True, hl=None, s=1.0):
+def multimeter(cx, x, y, k, disp="", disp_col=INK, ang=-90, dial_lbl=True, hl=None, s=1.0, left=False):
     """x, y — център на корпуса; връща координатите на буксите"""
     if k <= 0: return {nm: (x + i * 90 * s, y + 170 * s) for nm, i in JACKS.items()}
     w, h = 300 * s, 470 * s
@@ -186,7 +187,7 @@ def multimeter(cx, x, y, k, disp="", disp_col=INK, ang=-90, dial_lbl=True, hl=No
     cx.set_source_rgba(*INK, k); cx.set_line_width(3); rrect(cx, x - w / 2, y - h / 2, w, h, 30 * s); cx.stroke()
     cx.set_source_rgba(0.80, 0.86, 0.80, k); rrect(cx, x - 115 * s, y - 205 * s, 230 * s, 80 * s, 10 * s); cx.fill()
     cx.set_source_rgba(*INK, k); rrect(cx, x - 115 * s, y - 205 * s, 230 * s, 80 * s, 10 * s); cx.stroke()
-    if disp: text(cx, disp, x + 100 * s, y - 145 * s, 54 * s, disp_col, k, "r")
+    if disp: text(cx, disp, x + (-103 if left else 100) * s, y - 145 * s, 54 * s, disp_col, k, "l" if left else "r")
     dy = y - 10 * s; R = 70 * s
     cx.set_source_rgba(0.2, 0.22, 0.26, k); cx.arc(x, dy, R, 0, 2 * math.pi); cx.fill()
     a = math.radians(ang); cx.set_source_rgba(1, 1, 1, k); cx.set_line_width(6 * s)
@@ -214,7 +215,7 @@ def scene_mm(cx, t, T):
     header(cx, SUBJ, TITLE, "Мултицет")
     f = ap(t, at(T, "a2", 0.3), 1.2)
     multimeter(cx, 400, 410, ap(t, 0.2), "OFF" if f < 0.5 else "0.00", INK, lerp(-90, -160, f))
-    text(cx, "= амперметър + волтметър", 880, 300, 34, BLUE, ap(t, at(T, "a1", 0.55)), "c")
+    text(cx, "= амперметър + волтметър", 880, 300, 34, BLUE, ap(t, W(T, "a1", "амперметър")), "c")
     k = ap(t, at(T, "a2", 0.1))
     text(cx, "превключвателят избира:", 880, 400, 28, MUTED, k, "c")
     text(cx, "величината и обхвата", 880, 445, 34, INK, k, "c")
@@ -254,7 +255,7 @@ def scene_range(cx, t, T):
         arrow(cx, 480, 220, 480, 500, ka, VIOLET, 5); text(cx, "започни отгоре", 510, 350, 28, VIOLET, ka); text(cx, "и намалявай", 510, 388, 28, VIOLET, ka)
         k2 = ap(t, W(T, "c2", "дисплея"))
         if k2 > 0:
-            multimeter(cx, 960, 410, k2, "1      ", BAD, -150, False, None, 0.85)
+            multimeter(cx, 960, 410, k2, "1", BAD, -150, False, None, 0.85, left=True)
             cx.set_source_rgba(*BAD, 0.12 * ap(t, W(T, "c2", "превключи"))); rrect(cx, 760, 620, 400, 70, 16); cx.fill()
             text(cx, "→ по-голям обхват", 960, 665, 32, BAD, ap(t, W(T, "c2", "превключи")), "c")
     else:
