@@ -4,6 +4,13 @@ import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from engine import *
 from lines import LINES
+from seg_common import make_W
+
+# говорните отрязъци на новите реплики (audio_v10)
+W = make_W(LINES, {
+ "a1": [(0.0, 0.54, "Здравей!"), (1.12, 4.45, "Свързваме една и съща батерия първо с къс проводник,"), (4.81, 6.51, "а после с два пъти по-дълъг."), (6.91, 8.70, "Амперметърът показва,"), (8.78, 9.90, "че през дългия"), (10.39, 13.00, "тече два пъти по-слаб ток."), (13.45, 13.91, "Защо?")],
+ "c1": [(0.04, 1.70, "Единицата е ом,"), (2.11, 4.78, "в чест на немския физик Георг Ом."), (5.37, 8.03, "Пише се с гръцката буква омега."), (8.51, 9.70, "При напрежение"), (10.01, 10.95, "един волт"), (11.41, 13.07, "и ток един ампер"), (13.52, 15.91, "съпротивлението е точно един"), (16.14, 16.41, "ом.")],
+ "c2": [(0.05, 0.38, "Пример:"), (0.96, 1.88, "волтметърът"), (2.26, 4.76, "показва шест волта върху лампата."), (5.13, 6.18, "Амперметърът"), (6.41, 7.01, "показва"), (7.24, 8.41, "половин ампер."), (8.93, 10.45, "Шест, делено на половина,"), (10.86, 11.65, "е дванайсет."), (12.13, 14.38, "Съпротивлението е дванайсет ома.")]})
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUBJ, TITLE = "Физика и астрономия · 7. клас", "Електрично съпротивление"
@@ -171,9 +178,9 @@ def countdown(cx, t, c0, c1, kr, Xc, Yc, R=40):
 def A(toks, k): return [(s, dict(o, a=k * o.get("a", 1))) for s, o in toks]
 BEIGE = (0.86, 0.76, 0.58)
 
-def frac_eq(cx, t, left, num, den, x, y, size, k, col=INK, right=None, align="c"):
+def frac_eq(cx, t, left, num, den, x, y, size, k, col=INK, right=None, align="c", kr=1):
     toks = [(left, {"c": col}), ("§%s|%s" % (num, den), {"c": col})]
-    if right: toks += [(right, {"c": OK})]
+    if right: toks += [(right, {"c": OK, "a": kr})]
     return eq(cx, A(toks, k), x, y, size, t, align, gap=12)
 
 def zigwire(cx, x0, x1, y, k, n=0):
@@ -200,11 +207,11 @@ def scene_exp(cx, t, T):
     header(cx, SUBJ, TITLE, "Защо токът намалява?")
     k2 = ap(t, at(T, "a2", 0.05))
     kk = 1 - k2
-    exp_circuit(cx, t, 160, ap(t, at(T, "a1", 0.1)) * kk, 0, "1,2 A", 0.9)
-    text(cx, "къс проводник", 310, 150, 26, MUTED, ap(t, at(T, "a1", 0.1)) * kk, "c")
-    exp_circuit(cx, t, 780, ap(t, at(T, "a1", 0.35)) * kk, 3, "0,6 A", 0.4)
-    text(cx, "два пъти по-дълъг", 930, 150, 26, MUTED, ap(t, at(T, "a1", 0.35)) * kk, "c")
-    text(cx, "Защо?", 640, 620, 48, VIOLET, ap(t, at(T, "a1", 0.85)) * kk, "c")
+    exp_circuit(cx, t, 160, ap(t, W(T, "a1", "свързваме")) * kk, 0, "1,2 A", 0.9)
+    text(cx, "къс проводник", 310, 150, 26, MUTED, ap(t, W(T, "a1", "къс")) * kk, "c")
+    exp_circuit(cx, t, 780, ap(t, W(T, "a1", "после")) * kk, 3, "0,6 A", 0.4)
+    text(cx, "два пъти по-дълъг", 930, 150, 26, MUTED, ap(t, W(T, "a1", "два пъти")) * kk, "c")
+    text(cx, "Защо?", 640, 620, 48, VIOLET, ap(t, W(T, "a1", "защо")) * kk, "c")
     if k2 > 0:  # електрони сред атомите
         cx.set_source_rgba(1, 1, 1, k2); rrect(cx, 140, 160, 1000, 380, 24); cx.fill()
         cx.set_source_rgba(*LINE, k2); cx.set_line_width(3); rrect(cx, 140, 160, 1000, 380, 24); cx.stroke()
@@ -238,16 +245,16 @@ def scene_unit(cx, t, T):
     k = ap(t, 0.2) * (1 - ap(t, T["c2"][0], 0.4))
     if k > 0:
         text(cx, "Ω", 330, 380, 170, ACCENT, k, "c"); text(cx, "ом — Георг Ом", 330, 450, 28, MUTED, k, "c")
-        k2 = ap(t, at(T, "c1", 0.55)) * k
+        k2 = ap(t, W(T, "c1", "един волт")) * k
         frac_eq(cx, t, "1 Ω =", "1 V", "1 A", 820, 330, 64, k2)
     if t > T["c2"][0]:
         kc = ap(t, T["c2"][0] + 0.1)
         circuit(cx, t, 160, 190, 600, 460, kc, "", 0.8)
         cx.set_source_rgba(*PAPER, kc); cx.rectangle(340, 445, 80, 30); cx.fill(); meter(cx, 380, 460, kc, "A", BLUE)
         wire(cx, [(600, 260), (680, 260), (680, 295)], kc, VIOLET, 3); wire(cx, [(600, 390), (680, 390), (680, 355)], kc, VIOLET, 3); meter(cx, 680, 325, kc)
-        text(cx, "6 V", 760, 335, 36, VIOLET, ap(t, at(T, "c2", 0.15)))
-        text(cx, "0,5 A", 380, 540, 36, BLUE, ap(t, at(T, "c2", 0.3)), "c")
-        frac_eq(cx, t, "R =", "6 V", "0,5 A", 900, 260, 52, ap(t, at(T, "c2", 0.55)), INK, "= 12 Ω")
+        text(cx, "6 V", 760, 335, 36, VIOLET, ap(t, W(T, "c2", "шест волта")))
+        text(cx, "0,5 A", 380, 540, 36, BLUE, ap(t, W(T, "c2", "половин ампер")), "c")
+        frac_eq(cx, t, "R =", "6 V", "0,5 A", 900, 260, 52, ap(t, W(T, "c2", "шест, делено")), INK, "= 12 Ω", kr=ap(t, W(T, "c2", "дванайсет")))
 
 # ---------- 4. От какво зависи ----------
 def scene_dep(cx, t, T):

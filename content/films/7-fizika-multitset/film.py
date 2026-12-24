@@ -4,6 +4,10 @@ import math, os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from engine import *
 from lines import LINES
+from seg_common import make_W
+
+# говорните отрязъци на новата c2 (audio_v3)
+W = make_W(LINES, {"c2": [(0.28, 3.77, "Ако на дисплея в левия край светне само единица,"), (4.35, 6.03, "стойността е над обхвата."), (6.87, 8.11, "Превключи на по-голям.")]})
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUBJ, TITLE = "Физика и астрономия · 7. клас", "Измерване на ток и напрежение"
@@ -248,11 +252,11 @@ def scene_range(cx, t, T):
             text(cx, r, 330, 230 + i * 62, 40, INK, ap(t, at(T, "c1", 0.05 + 0.06 * i)), "c")
         ka = ap(t, at(T, "c1", 0.55))
         arrow(cx, 480, 220, 480, 500, ka, VIOLET, 5); text(cx, "започни отгоре", 510, 350, 28, VIOLET, ka); text(cx, "и намалявай", 510, 388, 28, VIOLET, ka)
-        k2 = ap(t, at(T, "c2", 0.05))
+        k2 = ap(t, W(T, "c2", "дисплея"))
         if k2 > 0:
             multimeter(cx, 960, 410, k2, "1      ", BAD, -150, False, None, 0.85)
-            cx.set_source_rgba(*BAD, 0.12 * ap(t, at(T, "c2", 0.4))); rrect(cx, 760, 620, 400, 70, 16); cx.fill()
-            text(cx, "→ по-голям обхват", 960, 665, 32, BAD, ap(t, at(T, "c2", 0.4)), "c")
+            cx.set_source_rgba(*BAD, 0.12 * ap(t, W(T, "c2", "превключи"))); rrect(cx, 760, 620, 400, 70, 16); cx.fill()
+            text(cx, "→ по-голям обхват", 960, 665, 32, BAD, ap(t, W(T, "c2", "превключи")), "c")
     else:
         for i, (rg, unit, f) in enumerate((("обхват 200 V", "53,4 V", 0.15), ("обхват 200 mV", "53,4 mV", 0.6))):
             kk = ap(t, at(T, "c3", f)); X = 330 + i * 620
