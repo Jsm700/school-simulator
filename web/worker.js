@@ -48,7 +48,12 @@ iframe{border:0;width:100%;height:100%;background:var(--bg);display:block}
 .tabs .share{margin-left:auto;border-style:dashed}
 .frame{flex:1;min-height:0;display:flex;flex-direction:column}
 .vend{position:absolute;inset:0;background:rgba(14,24,42,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff}
-.tvb{position:absolute;top:12px;right:12px;z-index:2;border:2px solid rgba(255,255,255,.55);background:rgba(14,24,42,.82);color:#fff;border-radius:14px;padding:9px 16px;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}.tvb.on{background:var(--primary);border-color:#fff}.tvb[hidden]{display:none}
+.vwrap{position:relative;flex:1;min-height:0;background:#0e182a}
+.vbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 14px;background:#0e182a;border-top:1px solid rgba(255,255,255,.14);color:#fff}
+.spd{display:flex;align-items:center;gap:6px}.spd[hidden]{display:none}.spd .sl{font-weight:800;font-size:14px;opacity:.8;margin-right:2px}
+.vbar button{border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;border-radius:999px;min-height:40px;padding:6px 13px;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}
+.vbar button.on{background:var(--primary);border-color:#fff}.vbar .tvb{margin-left:auto}.vbar .tvb[hidden]{display:none}.vnote{font-size:13px;opacity:.85}.vnote:empty{display:none}
+@media (max-width:480px){.vbar{padding:8px 10px}.spd .sl{display:none}.vbar button{padding:6px 11px}}
 .vend .vt{font:800 22px Nunito,system-ui,sans-serif}.vend .vs{font-size:15px;opacity:.85;margin-top:-6px}
 .vend .btn2{border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:14px;padding:10px 20px;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}
 .empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:18px;text-align:center;padding:40px;flex-direction:column;gap:16px}
@@ -258,21 +263,42 @@ async function openLesson(key,want){stopExam(true);hideDash();cur=key;setHash(ke
 function show(v){if(!LV)return;if(LV.view==="elena"&&v!=="elena")stopExam(false);LV.view=v;setHash(LV.key,v);
  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
  if(v==="elena"){examTab();return}
- if(v==="filmche"){const fr=$(".frame");fr.style.position="relative";fr.innerHTML='<video src="'+esc(LV.meta.video)+'" controls playsinline preload="metadata" style="width:100%;height:100%;background:#0e182a;display:block"></video>';
-  const vd=fr.querySelector("video");if(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<820){vd.addEventListener("play",()=>{if(document.fullscreenElement||vd.webkitDisplayingFullscreen||onTv(vd))return;try{if(vd.requestFullscreen){vd.requestFullscreen().then(()=>{try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{})}else if(vd.webkitEnterFullscreen){vd.webkitEnterFullscreen()}}catch(e){}});vd.addEventListener("ended",()=>{try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(vd.webkitDisplayingFullscreen&&vd.webkitExitFullscreen)vd.webkitExitFullscreen()}catch(e){}});document.addEventListener("fullscreenchange",()=>{try{if(!document.fullscreenElement&&screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}})}tvButton(fr,vd);vd.addEventListener("ended",()=>{if(LV.view!=="filmche"||fr.querySelector(".vend"))return;
+ if(v==="filmche"){const fr=$(".frame");fr.style.position="relative";fr.innerHTML='<div class="vwrap"><video src="'+esc(LV.meta.video)+'" controls playsinline preload="metadata" style="width:100%;height:100%;background:#0e182a;display:block"></video></div><div class="vbar"></div>';
+  const vd=fr.querySelector("video");if(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<820){vd.addEventListener("play",()=>{if(document.fullscreenElement||vd.webkitDisplayingFullscreen||onTv(vd))return;try{if(vd.requestFullscreen){vd.requestFullscreen().then(()=>{try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{})}else if(vd.webkitEnterFullscreen){vd.webkitEnterFullscreen()}}catch(e){}});vd.addEventListener("ended",()=>{try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(vd.webkitDisplayingFullscreen&&vd.webkitExitFullscreen)vd.webkitExitFullscreen()}catch(e){}});document.addEventListener("fullscreenchange",()=>{try{if(!document.fullscreenElement&&screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}})}speedBar(fr.querySelector(".vbar"),vd);tvButton(fr.querySelector(".vbar"),vd);vd.addEventListener("ended",()=>{if(LV.view!=="filmche"||fr.querySelector(".vend"))return;
    const nx=["pisalishte","opit","elena","pesen"].find(k=>LV.views.some(x=>x[0]===k));const lab={pisalishte:"✍️ Към Писалището",opit:"🔬 Към опита на живо",elena:"👩‍🏫 Към изпита с Елена",pesen:"🎵 Към песента"};
    const o=document.createElement("div");o.className="vend";
    o.innerHTML='<div class="vt">Видя как става. Сега е твой ред!</div>'+(nx?'<button class="btn" data-go="'+nx+'">'+lab[nx]+'</button>':'')+
     (nx==="opit"&&String(group).indexOf("_math_")>0?'<div class="vs">Там, на първия екран, е и „🖨 Лист за печат“.</div>':'')+(LV.views.some(x=>x[0]==="podrobno")?'<button class="btn2" data-go="podrobno">🪜 Нещо не ми е ясно — подробно решение</button>':'')+(LV.views.some(x=>x[0]==="pishtov")?'<button class="btn2" data-go="pishtov">📄 Пищов за печат</button>':'')+'<button class="btn2" data-go="again">↻ Пусни пак</button>';
-   o.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.go==="again"){o.remove();vd.currentTime=0;vd.play()}else show(b.dataset.go)};fr.appendChild(o)});return}
+   o.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.go==="again"){o.remove();vd.currentTime=0;vd.play()}else show(b.dataset.go)};fr.querySelector(".vwrap").appendChild(o)});return}
  if(v==="pishtov"){const b=esc(LV.meta.pishtov),fr=$(".frame");fr.style.position="";fr.innerHTML='<div style="height:100%;overflow:auto;background:#f3efe6;padding:14px;box-sizing:border-box;text-align:center"><div style="margin-bottom:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" style="text-decoration:none" href="'+b+'-A4x2.pdf" target="_blank" rel="noopener">🖨 Печат — 2 на лист A4</a><a style="text-decoration:none;border:2px solid var(--primary);color:var(--primary);border-radius:14px;padding:10px 20px;font:800 15px Nunito,system-ui,sans-serif" href="'+b+'.pdf" target="_blank" rel="noopener">📄 Само един (A5)</a></div><img src="'+b+'.png" alt="Пищов" style="max-width:100%;width:520px;box-shadow:0 2px 12px rgba(0,0,0,.15);background:#fff"></div>';return}
  $(".frame").style.position="";
  $(".frame").innerHTML='<iframe src="/'+v+'/'+encodeURIComponent(LV.key)+'" title="'+esc(LV.views.find(x=>x[0]===v)[1])+'" allow="autoplay"></iframe>'}
-// „На телевизора“: Google Cast (Chrome) или AirPlay (Safari). Бутонът се вижда само когато браузърът е намерил устройство и филмът не върви на самия телефон.
+// „На телевизора“: Google Cast (Chrome) или AirPlay (Safari). Бутонът се вижда само когато браузърът е намерил устройство.
 function onTv(vd){return !!((vd.remote&&vd.remote.state&&vd.remote.state!=="disconnected")||vd.webkitCurrentPlaybackTargetIsWireless)}
+// Скорост на филмчето: помни се на устройството. При кастване филма го върти телевизорът — ако той не спазва скоростта, бутоните се скриват.
+const SPEEDS=[1,1.25,1.5,2];
+function savedSpeed(){try{const r=parseFloat(localStorage.getItem("uchko_speed"));return SPEEDS.includes(r)?r:1}catch(e){return 1}}
+function speedBar(bar,vd){const box=document.createElement("div");box.className="spd";box.setAttribute("role","group");box.setAttribute("aria-label","Скорост на филмчето");
+ box.innerHTML='<span class="sl">Скорост</span>'+SPEEDS.map(r=>'<button type="button" data-r="'+r+'">'+String(r).replace(".",",")+'×</button>').join("");
+ const note=document.createElement("span");note.className="vnote";bar.append(box,note);
+ const mark=()=>box.querySelectorAll("button").forEach(b=>{const on=+b.dataset.r===vd.playbackRate;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});
+ const set=r=>{try{vd.defaultPlaybackRate=r;vd.playbackRate=r}catch(e){}mark()};
+ box.onclick=e=>{const b=e.target.closest("button");if(!b)return;const r=+b.dataset.r;set(r);try{localStorage.setItem("uchko_speed",r)}catch(x){}probe()};
+ vd.addEventListener("ratechange",()=>{mark();probe()});vd.addEventListener("loadedmetadata",()=>{if(vd.playbackRate!==vd.defaultPlaybackRate)set(vd.defaultPlaybackRate)});
+ let tm=0;
+ // мери колко филм минава за 6 секунди на телевизора; паузата, превъртането и зареждането отменят меренето
+ function probe(){clearTimeout(tm);if(!onTv(vd)||vd.paused||vd.seeking||vd.playbackRate===1)return;
+  const want=vd.playbackRate,c=vd.currentTime,t=performance.now();
+  tm=setTimeout(()=>{if(!onTv(vd)||vd.paused||vd.ended)return;const got=(vd.currentTime-c)/((performance.now()-t)/1000);
+   if(got>.8&&got<(1+want)/2){box.hidden=true;note.textContent="Телевизорът върти филма само на 1×"}},6000)}
+ const back=()=>{clearTimeout(tm);if(!onTv(vd)){box.hidden=false;note.textContent="";set(savedSpeed())}};
+ ["playing","seeked"].forEach(n=>vd.addEventListener(n,probe));["pause","waiting","seeking"].forEach(n=>vd.addEventListener(n,()=>clearTimeout(tm)));
+ if(vd.remote&&vd.remote.addEventListener){vd.remote.addEventListener("connect",probe);vd.remote.addEventListener("disconnect",back)}
+ vd.addEventListener("webkitcurrentplaybacktargetiswirelesschanged",()=>{onTv(vd)?probe():back()});
+ set(savedSpeed())}
 function tvButton(fr,vd){const R=vd.remote,ap=!R&&typeof vd.webkitShowPlaybackTargetPicker==="function";if(!(R&&R.prompt)&&!ap)return;
  const b=document.createElement("button");b.type="button";b.className="tvb";b.hidden=true;fr.appendChild(b);let av=false,tm=0;
- const draw=()=>{clearTimeout(tm);const on=onTv(vd);b.textContent=R&&R.state==="connecting"?"📺 Свързвам…":on?"📺 На телевизора ✓":"📺 На телевизора";b.classList.toggle("on",on);b.hidden=!(on||(av&&vd.paused))};
+ const draw=()=>{clearTimeout(tm);const on=onTv(vd);b.textContent=R&&R.state==="connecting"?"📺 Свързвам…":on?"📺 На телевизора ✓":"📺 На телевизора";b.classList.toggle("on",on);b.hidden=!(on||av)};
  const say=t=>{b.textContent=t;b.hidden=false;clearTimeout(tm);tm=setTimeout(draw,3500)};
  ["play","pause"].forEach(n=>vd.addEventListener(n,draw));
  if(ap){vd.addEventListener("webkitplaybacktargetavailabilitychanged",e=>{av=e.availability==="available";draw()});vd.addEventListener("webkitcurrentplaybacktargetiswirelesschanged",draw);b.onclick=()=>vd.webkitShowPlaybackTargetPicker();return}
