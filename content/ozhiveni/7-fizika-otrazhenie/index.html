@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Отражение на светлината</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Unbounded:wght@700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#101A33;color:#EAF0FF;font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:700 24px/1.15 Unbounded,Nunito,sans-serif;margin:0;text-wrap:balance}h2{font-size:21px;margin-bottom:12px}
+p{margin:0 0 14px}.w{max-width:560px;margin:auto;padding:18px 16px}
+button{font:800 17px/1.3 Nunito,system-ui,sans-serif;cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,.h:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+#dots{display:flex;gap:7px;flex:none}#dots i{width:11px;height:11px;border-radius:50%;background:#33457A}#dots i.on{background:#FFD84D}
+#say{min-height:3em;margin:0 0 8px}
+#bd{display:block;width:100%;border-radius:20px;background:#0A1126;user-select:none;-webkit-user-select:none}
+.h{cursor:grab;touch-action:none;outline:0}
+.ctl{display:flex;gap:10px;align-items:center;margin-top:12px;min-height:54px}.ctl button{min-height:52px;border-radius:16px;border:2px solid #40558F;background:#18254A;padding:8px 18px}
+.ctl .go{background:#FFD84D;border-color:#FFD84D;color:#101A33;margin-left:auto;padding:8px 24px}
+.lt{background:#F6F2EA;color:#1C2333}
+.def{background:#2563C9;color:#fff;border-radius:18px;padding:16px 18px;font-size:18px;font-weight:700}
+#sea{display:block;width:100%;height:320px;border-radius:20px;background:#0B1530}
+label{font-weight:800;display:block;margin-top:14px}input[type=range]{width:100%;height:44px;accent-color:#2563C9;margin:0 0 6px}
+h3{font:700 16px Unbounded,Nunito,sans-serif;color:#2563C9;margin:26px 0 10px}ul{margin:0;padding-left:20px}li{margin-bottom:9px}
+#re{min-height:52px;border:0;border-radius:16px;background:#2563C9;color:#fff;padding:10px 24px;margin:14px 0 24px}
+@keyframes gl{0%,100%{opacity:1}50%{opacity:.35}}.gl{animation:gl .5s ease-in-out 2}
+@media (prefers-reduced-motion:reduce){.gl{animation:none}}
+</style></head><body>
+<div class="w"><div class="top"><h1 id="ttl">Уцели звездата</h1><div id="dots" aria-hidden="true"></div></div>
+<p id="say" aria-live="polite">Завърти огледалото с пръст.</p>
+<svg id="bd" viewBox="0 0 360 360" role="group" aria-label="Тъмна стая с лъч, огледала и звезда"><g id="g1"></g><g id="g2"></g></svg>
+<div class="ctl"><button id="l" aria-label="Завърти малко наляво">↺</button><button id="r" aria-label="Завърти малко надясно">↻</button><button id="fire" class="go" hidden>Пусни лъча</button><button id="nx" class="go" hidden>Нататък</button></div>
+<div id="law" style="margin-top:16px" hidden><p class="def">Закон за отражението: ъгълът на отражение е равен на ъгъла на падане. И двата се мерят от перпендикуляра (бялата линия).</p>
+<p>Бледите ъгли до огледалото също са равни и с тях се мисли лесно. Но на контролното се мерят зелените. Ако лъчът сключва 30° с огледалото, ъгълът на падане е 90° − 30° = <b>60°</b>.</p></div>
+</div>
+<div id="aft" class="lt" hidden><div class="w" style="padding-top:30px">
+<h2>Защо виждаш листа, а себе си в него не</h2>
+<p>Огледалото праща лъча само в една посока. Хартията изглежда гладка, но отблизо е цяла планина от влакънца и всяко е обърнато различно. Лъчът се пръсва навсякъде.</p>
+<p>Затова виждаш листа, където и да седнеш: към всяко място стига по малко светлина. Но образ няма, защото лъчите са се разбъркали.</p>
+<p class="def">От гладка повърхност отражението е огледално и се вижда образ. От грапава е дифузно: светлината се разпръсква във всички посоки.</p>
+<h2 style="margin-top:32px">А ако огледалото се набръчка?</h2>
+<p>Това е Луната над спокойно море. Пусни вятър.</p>
+<canvas id="sea" role="img" aria-label="Луна над море и нейното отражение"></canvas>
+<label for="wind">Вятър</label><input id="wind" type="range" min="0" max="100" value="0">
+<p id="wt" aria-live="polite">Водата е гладка и в нея има само една Луна.</p>
+<div id="fin" hidden><h3>Най-важното</h3><ul>
+<li>При отражение лъчът достига повърхността в точката на падане и се връща в същата среда.</li>
+<li>Ъгълът на падане и ъгълът на отражение се мерят от перпендикуляра, а не от огледалото.</li>
+<li>Закон за отражението: ъгълът на отражение е равен на ъгъла на падане.</li>
+<li>Гладка повърхност: огледално отражение и образ. Грапава: дифузно отражение, без образ.</li></ul>
+<button id="re">Играй отначало</button></div>
+</div></div>
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.PI/180,still=matchMedia('(prefers-reduced-motion:reduce)').matches,Y='#FFD84D',O='#FF9A62',C=['#5CF2B0','#FF7AC8','#5FC8FF'];
+// s: лъч [x,y,към x,към y], m: огледала [x,y,начален ъгъл], b: стени [x,y,ш,в], t: звезда
+const L=[
+{say:'Завърти огледалото с пръст.',s:[16,300,1,300],m:[[285,300,-15]],b:[[0,95,215,150]],t:[245,42]},
+{say:'Сега са две.',s:[16,322,1,322],m:[[308,322,-20],[290,52,75]],b:[[0,120,245,150]],t:[42,84]},
+{say:'Три. Последното е най-капризно.',s:[16,40,1,40],m:[[318,40,20],[300,176,60],[44,182,100]],b:[[0,78,250,56],[104,226,256,58]],t:[68,326]},
+{say:'Бялата линия е перпендикулярът. Върти и гледай двете числа.',s:[36,70],m:[[180,300,12]],b:[],t:[326,150],t2:[236,44],ang:1},
+{say:'Сега отразеният лъч е скрит. Нагласи огледалото и чак тогава го пусни.',s:[330,120],m:[[180,300,-14]],b:[],t:[86,64],ang:2,blind:1},
+{say:'Последно. Някой е сменил огледалото с лист хартия.',s:[36,70],m:[[180,300,0]],b:[],t:[312,110],paper:1}];
+let n=0,ms,sel=0,done=false,hitT=0,shot=false,turned=0,tgt=0,T,ac=null;
+const el=(t,a)=>'<'+t+Object.entries(a).map(([k,v])=>' '+k+'="'+v+'"').join('')+'/>';
+const ln=(p,c,w,o=1,d='')=>'<polyline points="'+p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" opacity="'+o+'" stroke-linejoin="round" stroke-linecap="round"'+(d?' stroke-dasharray="'+d+'"':'')+'/>';
+const ends=m=>{const c=Math.cos(m[2]*R)*34,s=Math.sin(m[2]*R)*34;return[[m[0]-c,m[1]-s],[m[0]+c,m[1]+s]]};
+function seg(p,d,a,b){const e=[b[0]-a[0],b[1]-a[1]],q=d[0]*e[1]-d[1]*e[0];if(Math.abs(q)<1e-9)return 1/0;const w=[a[0]-p[0],a[1]-p[1]],t=(w[0]*e[1]-w[1]*e[0])/q,u=(w[0]*d[1]-w[1]*d[0])/q;return t>1e-4&&u>=0&&u<=1?t:1/0}
+function wall(p,d){let t=1/0;for(const b of[[0,0,360,360],...L[n].b]){const c=[[b[0],b[1]],[b[0]+b[2],b[1]],[b[0]+b[2],b[1]+b[3]],[b[0],b[1]+b[3]]];for(let i=0;i<4;i++)t=Math.min(t,seg(p,d,c[i],c[(i+1)%4]))}return t}
+function star(p,d){const x=T[0]-p[0],y=T[1]-p[1],k=x*d[0]+y*d[1];return k>0&&Math.abs(x*d[1]-y*d[0])<(L[n].blind?19:14)?k:1/0}
+function trace(max){const v=L[n],p=[v.s.slice(0,2)];let d=v.s.length>2?[v.s[2],v.s[3]-v.s[1]]:[ms[0][0]-v.s[0],ms[0][1]-v.s[1]],h=Math.hypot(...d),first=null,all=[];d=[d[0]/h,d[1]/h];
+ for(let i=0;i<=max;i++){const o=p[p.length-1],w=wall(o,d),s=star(o,d);let t=1/0,k=-1;ms.forEach((m,j)=>{const e=ends(m),q=seg(o,d,...e);if(q<t){t=q;k=j}});
+  const c=Math.min(w,s,t);p.push([o[0]+d[0]*c,o[1]+d[1]*c]);if(c===s)return{p,hit:true,first,all};if(c!==t)break;
+  let N=[-Math.sin(ms[k][2]*R),Math.cos(ms[k][2]*R)],q=d[0]*N[0]+d[1]*N[1];if(q>0){N=[-N[0],-N[1]];q=-q}
+  const r=[d[0]-2*q*N[0],d[1]-2*q*N[1]];const f={at:p[p.length-1],N,d,r,a:Math.acos(-q)/R};all.push(f);if(!first)first=f;d=r}
+ return{p,hit:false,first,all}}
+const starP=(x,y,r)=>{let s='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r;s+=(x+q*Math.cos(a)).toFixed(1)+','+(y+q*Math.sin(a)).toFixed(1)+' '}return s};
+// дъгичка между перпендикуляра и лъча; big = светнала (плътен сектор и дебела дъга)
+function arc(f,to,c,txt,rad,big,from){const F=from||f.N,a=Math.atan2(to[1],to[0]);let N=Math.atan2(F[1],F[0]),q=a-N;while(q>Math.PI)q-=2*Math.PI;while(q<-Math.PI)q+=2*Math.PI;
+ if(!from){const g=Math.sign(q)*Math.min(.12,Math.abs(q)*.3);N+=g;q-=g} // пролука до перпендикуляра, за да личат ДВА ъгъла
+ const P=[];for(let i=0;i<=16;i++){const z=N+q*i/16;P.push([f.at[0]+rad*Math.cos(z),f.at[1]+rad*Math.sin(z)])}
+ let o='<polygon points="'+[f.at,...P].map(e=>e[0].toFixed(1)+','+e[1].toFixed(1)).join(' ')+'" fill="'+c+'" opacity="'+(from?.1:big?.42:.16)+'"/>'+(big?ln(P,c,11,.3):'')+ln(P,c,from?2.5:big?6:4);
+ if(txt){const z=N+q/2+(Math.abs(q)<.35?Math.sign(q||1)*.2:0),rr=Math.min(135,Math.max(rad+28,24/Math.max(.05,Math.sin(Math.abs(q)/2))));o+='<text x="'+(f.at[0]+rr*Math.cos(z)).toFixed(1)+'" y="'+(f.at[1]+rr*Math.sin(z)+7).toFixed(1)+'" text-anchor="middle" font-size="'+(from?15:big?23:19)+'" font-weight="800" font-family="Nunito,system-ui,sans-serif" fill="'+c+'">'+txt+'</text>'}return o}
+// перпендикулярът: плътна бяла линия и знак за прав ъгъл при огледалото
+const mir=(f,u)=>{const m=[-f.N[1],f.N[0]];return m[0]*u[0]+m[1]*u[1]<0?[-m[0],-m[1]]:m};
+const perp=(f,l)=>{const m=mir(f,f.r),k=11,A=f.at,N=f.N;return ln([[A[0]+N[0]*k,A[1]+N[1]*k],[A[0]+(N[0]+m[0])*k,A[1]+(N[1]+m[1])*k],[A[0]+m[0]*k,A[1]+m[1]*k]],'#fff',2)+ln([A,[A[0]+N[0]*l,A[1]+N[1]*l]],'#0A1126',8)+ln([A,[A[0]+N[0]*l,A[1]+N[1]*l]],'#fff',3.5)};
+// име на ъгъла, от външната страна на лъча
+const name=(f,u,c,t,g)=>{const m=mir(f,u),D=138,w=t.length*9.6,R0=m[0]>0;let x=f.at[0]+u[0]*D+m[0]*14,y=f.at[1]+u[1]*D+m[1]*14;x=R0?Math.min(x,352-w):Math.max(x,8+w);
+ if(Math.abs(u[0])>.05)y=Math.max(y,f.at[1]+u[1]/u[0]*(x-f.at[0])+20);y=Math.min(322,Math.max(18,y));const T=(yy,z,q)=>'<text x="'+x.toFixed(1)+'" y="'+yy.toFixed(1)+'" text-anchor="'+(R0?'start':'end')+'" font-size="'+z+'" font-weight="800" font-family="Nunito,system-ui,sans-serif" fill="'+c+'">'+q+'</text>';return T(y,16,t)+T(y+24,24,g)};
+const rnd=[...Array(44)].map((_,i)=>[((i*.618)%1)*2-1,.35+((i*.37)%1)*.5]);
+function draw(){const v=L[n];let s='',b='',f=null,hit=false;
+ v.b.forEach(q=>s+=el('rect',{x:q[0],y:q[1],width:q[2],height:q[3],fill:'#24345F'})+el('rect',{x:q[0],y:q[1],width:q[2],height:5,fill:'#3A4F87'}));
+ if(v.paper){const m=ms[0],o=v.s,d=[m[0]-o[0],m[1]-o[1]];let N=[-Math.sin(m[2]*R),Math.cos(m[2]*R)];if(N[0]*d[0]+N[1]*d[1]>0)N=[-N[0],-N[1]];const A=Math.atan2(N[1],N[0]);
+  rnd.forEach(q=>{const a=A+Math.asin(q[0]*.98),D=[Math.cos(a),Math.sin(a)],k=wall([m[0]+N[0]*2,m[1]+N[1]*2],D);b+=ln([[m[0],m[1]],[m[0]+D[0]*k,m[1]+D[1]*k]],Y,1.6,q[1]*.6)});
+  b+=ln([[o[0],o[1]],[m[0],m[1]]],Y,9,.22)+ln([[o[0],o[1]],[m[0],m[1]]],Y,3.5)}
+ else{const t=trace(12);f=t.first;hit=t.hit;const P=v.blind&&!shot?t.p.slice(0,2):t.p;b+=ln(P,Y,11,.2)+ln(P,Y,3.5);if(v.ang&&P.length>2)b+=ln(P.slice(1),O,3.5);if(v.blind&&!shot)hit=false;
+  const on=hit||done,neg=e=>[-e[0],-e[1]];
+  if(v.ang&&f&&f.a<86){const g=Math.round(f.a)+'°',i=neg(f.d),see=!v.blind||shot;let q=on?'<g class="gl">'+arc(f,i,C[0],'',56,1)+arc(f,f.r,C[0],'',56,1)+'</g>':arc(f,i,Y,'',48)+(see?arc(f,f.r,O,'',48):'');
+   if(done&&v.ang===1){const h=90-Math.round(f.a)+'°';q=arc(f,i,'#A9B8E8',h,34,0,mir(f,i))+arc(f,f.r,'#A9B8E8',h,34,0,mir(f,f.r))+q}
+   b=q+b+perp(f,122)+name(f,i,on?C[0]:Y,'падане',g)+(see?name(f,f.r,on?C[0]:O,'отражение',g):'')}
+  else if(on)b='<g class="gl">'+t.all.map((e,i)=>arc(e,neg(e.d),C[i%3],'',40,1)+arc(e,e.r,C[i%3],'',40,1)).join('')+'</g>'+b+t.all.map(e=>perp(e,60)).join('')}
+ const lit=hit||done;s+=b;s+=el('circle',{cx:T[0],cy:T[1],r:lit?26:18,fill:Y,opacity:lit?.3:.08})+el('polygon',{points:starP(T[0],T[1],lit?18:15),fill:lit?Y:'#4A5C94',stroke:lit?'#fff':'#8FA3DB','stroke-width':2});
+ s+=el('circle',{cx:v.s[0],cy:v.s[1],r:9,fill:'#fff'})+el('circle',{cx:v.s[0],cy:v.s[1],r:5,fill:Y});
+ $('g1').innerHTML=s;
+ // дръжките остават едни и същи елементи: ако се сменят под пръста, докосването се губи
+ [...$('g2').children].forEach((h,i)=>{const m=ms[i];h.setAttribute('transform','rotate('+m[2].toFixed(2)+' '+m[0]+' '+m[1]+')');h.dataset.a=m[2].toFixed(2);h.setAttribute('aria-valuenow',Math.round(((m[2]+180)%360+360)%360-180));h.children[1].setAttribute('opacity',i===sel?.9:.4)});return hit}
+function handles(){$('g2').innerHTML=ms.map((m,i)=>{const e=[[m[0]-34,m[1]],[m[0]+34,m[1]]],pp=L[n].paper;return'<g class="h" data-i="'+i+'" tabindex="0" role="slider" aria-label="'+(pp?'Лист хартия':'Огледало '+(i+1))+'" aria-valuemin="-180" aria-valuemax="180">'+el('circle',{cx:m[0],cy:m[1],r:52,fill:'#fff',opacity:0})+el('circle',{cx:m[0],cy:m[1],r:42,fill:'none',stroke:'#8FA3DB','stroke-width':1.5,'stroke-dasharray':'3 7'})+(pp?ln(e,'#fff',7)+ln(e,'#C9CFDF',2,1,'2 5'):ln(e,'#5E7AC4',9)+ln(e,'#DCE8FF',4))+'</g>'}).join('')}
+function win(){if(done)return;done=true;draw();beep();$('nx').hidden=false;$('fire').hidden=true;
+ $('say').textContent=['Точно!','Има го.','И трите. Браво.','Видя ли? Двата ъгъла бяха равни през цялото време.','Позна къде ще отиде лъчът, преди да е тръгнал.'][n]||'';
+ if(n===3)law()}
+function law(){$('law').hidden=false}
+function check(h){clearTimeout(hitT);if(h&&!done)hitT=setTimeout(()=>{if(L[n].t2&&!tgt){tgt=1;T=L[n].t2;beep();$('say').textContent='А сега там. Гледай числата.';draw()}else win()},L[n].t2&&!tgt?1300:380)}
+function load(i){n=i;const v=L[n];ms=v.m.map(m=>[...m]);handles();$('law').hidden=true;sel=0;done=shot=false;turned=tgt=0;T=v.t;clearTimeout(hitT);$('say').textContent=v.say;$('nx').hidden=true;$('nx').textContent=n===3?'Пробвай сляпо':'Нататък';$('fire').hidden=!v.blind;
+ $('dots').innerHTML=L.map((_,j)=>'<i'+(j<=n?' class="on"':'')+'></i>').join('');draw()}
+function turn(i,a){if(done&&!L[n].paper)return;sel=i;const d=a-ms[i][2];ms[i][2]=a;turned+=Math.abs(d);if(L[n].blind)shot=false;const h=draw();
+ if(L[n].paper){if(turned>70&&$('aft').hidden){$('say').textContent='Върти колкото искаш. До звездата стига само троха светлина. Виж защо ↓';$('aft').hidden=false;sea()}}else check(h)}
+let g=null;const pos=e=>{const b=$('bd').getBoundingClientRect(),k=360/b.width;return[(e.clientX-b.left)*k,(e.clientY-b.top)*k]};
+$('bd').addEventListener('pointerdown',e=>{const h=e.target.closest('.h');if(!h)return;e.preventDefault();snd();const i=+h.dataset.i,p=pos(e),m=ms[i];sel=i;g={i,id:e.pointerId,a:Math.atan2(p[1]-m[1],p[0]-m[0])/R};draw()});
+$('bd').addEventListener('touchstart',e=>{if(e.target.closest('.h'))e.preventDefault()},{passive:false});
+const mv=e=>{if(!g||(e.pointerId!==undefined&&e.pointerId!==g.id))return;const p=pos(e),m=ms[g.i];if(Math.hypot(p[0]-m[0],p[1]-m[1])<8)return;const a=Math.atan2(p[1]-m[1],p[0]-m[0])/R;let d=a-g.a;while(d>180)d-=360;while(d<-180)d+=360;g.a=a;turn(g.i,m[2]+d)};
+addEventListener('pointermove',mv);addEventListener('pointerup',()=>g=null);addEventListener('pointercancel',()=>g=null);
+$('bd').addEventListener('keydown',e=>{const h=e.target.closest('.h'),k={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(!h||!k)return;e.preventDefault();const i=+h.dataset.i;turn(i,ms[i][2]+k)});
+[['l',-1],['r',1]].forEach(([id,k])=>{let t=0;const b=$(id),st=()=>{clearInterval(t);t=0};b.addEventListener('pointerdown',()=>{snd();st();t=setInterval(()=>turn(sel,ms[sel][2]+k*.8),60)});['pointerup','pointerleave','pointercancel'].forEach(x=>b.addEventListener(x,st));b.onclick=()=>turn(sel,ms[sel][2]+k*.8)});
+$('fire').onclick=()=>{snd();shot=true;if(draw())win();else{$('say').textContent='Не стигна. Нагласи пак: бялата линия трябва да е точно по средата между лъча и звездата.'}};
+$('nx').onclick=()=>load(n+1);
+$('re').onclick=()=>{$('aft').hidden=true;load(0);$('ttl').scrollIntoView({block:'center'})};
+function snd(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+function beep(){if(!ac)return;[660,990].forEach((f,i)=>{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+i*.11;o.frequency.value=f;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(.16,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+.35);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.4)})}
+// морето
+let run=false;const G=[...Array(520)].map((_,i)=>{const r=k=>{const z=Math.sin((i+1)*k)*43758.5453;return z-Math.floor(z)};return[r(12.9898)+r(3.17)+r(7.71)-1.5,r(78.233),r(37.719),r(4.581)]});
+function sea(){if(run)return;run=true;const c=$('sea'),x=c.getContext('2d'),f=t=>{const w=c.clientWidth,h=320,q=Math.min(2,devicePixelRatio||1);if(w){if(c.width!==Math.round(w*q)){c.width=Math.round(w*q);c.height=h*q}
+  x.setTransform(q,0,0,q,0,0);const k=+$('wind').value/100,H=118,X=w/2;x.fillStyle='#0B1530';x.fillRect(0,0,w,H);x.fillStyle='#12305A';x.fillRect(0,H,w,h-H);
+  x.fillStyle='#FFF3C4';x.beginPath();x.arc(X,56,24,0,7);x.fill();
+  const my=H+62;x.globalAlpha=Math.max(0,1-k*4);x.beginPath();x.arc(X,my,24,0,7);x.fill();
+  if(k>.02){const a=Math.min(1,k*4);G.forEach(p=>{const y=my+(H+4+p[1]*(h-H-10)-my)*Math.min(1,.12+k*1.1),de=(y-H)/(h-H),wx=(14+k*34)*(.55+de*.8),tw=.5+.5*Math.sin(t/(260+p[3]*400)+p[2]*40);x.globalAlpha=a*(.25+.75*tw)*(.55+.45*p[3]);x.beginPath();x.ellipse(X+p[0]*wx,y,2.5+de*7+k*3,1+de*1.6,0,0,7);x.fill()})}
+  x.globalAlpha=1}if(!still)requestAnimationFrame(f)};requestAnimationFrame(f);if(still)$('wind').addEventListener('input',()=>requestAnimationFrame(f))}
+$('wind').oninput=()=>{const v=+$('wind').value;$('wt').textContent=v<8?'Водата е гладка и в нея има само една Луна.':v<45?'Луната се накъсва.':'Това е лунната пътека. Вълничките са хиляди малки огледала, обърнати различно, и всяко ти праща свое късче Луна.';if(v>=45)$('fin').hidden=false};
+load(0);
+}
+</script></body></html>
