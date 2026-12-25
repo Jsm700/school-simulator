@@ -188,12 +188,21 @@ def scene_solve(cx, t, T):
 
 # ---------- 10. Луната: факт ----------
 def scene_fact(cx, t, T):
+    """първо пак въпросът (картината от m1), после разкритието"""
+    f = go(t, T["m2"][0] - 0.7, 0.5)
+    if f < 1:
+        head(cx, "Мит или факт?"); space_panel(cx, 60, 130, 700, 540, 1, 5); put(cx, 270, 390, ap(t, W_(T, "m2q", "повърхността") - 0.3), fullmoon, 130)
+        k = ap(t, W_(T, "m2q", "асфалт")); text(cx, "=", 445, 410, 70, (1, 1, 1), k, "c"); put(cx, 500, 300, k, asphalt, 220, 190)
+        sign(cx, 890, 650, ap(t, W_(T, "m2q", "мит")), "МИТ", BAD, 1.15); sign(cx, 1130, 650, ap(t, W_(T, "m2q", "факт")), "ФАКТ", OK, 1.15)
+    if f > 0: cx.push_group(); _fact(cx, t, T); cx.pop_group_to_source(); cx.paint_with_alpha(f)
+
+def _fact(cx, t, T):
     head(cx, "Мит или факт?")
     space_panel(cx, 40, 125, 1200, 560, 1, 9)
     MX, MY = 700, 390
     put(cx, 150, 390, ap(t, T["m2"][0] - 0.2), light.sun, 60); put(cx, MX, MY, 1, fullmoon, 120)
     tf = W_(T, "m2", "факт"); kn = 1 - ap(t, W_(T, "m2", "тя връща") - 0.3)
-    if kn > 0: sign(cx, 330, 650, kn * (1 - ap(t, tf)), "МИТ", BAD, 1.0); sign(cx, 330 + 160 * 0, 650, ap(t, tf) * kn, "ФАКТ", OK, 1.25)
+    if kn > 0: sign(cx, 330, 650, ap(t, tf) * kn, "ФАКТ", OK, 1.25)
     f = go(t, W_(T, "m2", "тя връща") - 1.2, 1.0)
     for i in range(10):
         y = MY - 90 + i * 20; ray(cx, 250, y, MX - math.sqrt(max(0, 120 ** 2 - (y - MY) ** 2)) - 6, y, f, 1, BEAM, 5)
@@ -222,5 +231,5 @@ def scene_end(cx, t, T):
     put(cx, 800 + 132 * math.cos(a), 655 + 132 * math.sin(a), k, star, 28, mix((0.6, 0.65, 0.8), ENERGY, f2))
 
 SCENES = [(["a0", "a1"], scene_room), (["m1"], scene_myth), (["b1", "b2"], scene_what), (["c1", "c2"], scene_names), (["d1", "d2"], scene_law), (["p1"], scene_scope),
-          (["e1", "e2", "e3"], scene_two), (["f1"], scene_path), (["s1", "s2", "s3"], scene_solve), (["m2"], scene_fact), (["x1", "x2"], scene_end)]
+          (["e1", "e2", "e3"], scene_two), (["f1"], scene_path), (["s1", "s2", "s3"], scene_solve), (["m2q", "m2"], scene_fact), (["x1", "x2"], scene_end)]
 if __name__ == "__main__": main(HERE, LINES, SCENES)
