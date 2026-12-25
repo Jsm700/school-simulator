@@ -23,6 +23,9 @@
 ## Домашни и Школо
 Домашните ВЕЧЕ имат място: `backend/server.py` (`/children/{child_id}/homework/...`, внос на `/import`) и екраните `src/screens/HomeworkScreen.js`, `ParentDashboardScreen.js`. Записите са отделни за всяко дете, не са в `index`. Липсва само екран в сайта. По Школо работи личният акаунт.
 
+## Пищови (НОВО, 26.12.2026)
+Когато Ясен говори за „пищови“: прочети `docs/PISHTOVI.md` (целия). Там са обхватът, редът, техниката и проверките. Първо 3 проби и чакаш „да“. Сваляне: `git sparse-checkout add 'docs/*' 'content/pishtovi/*'`.
+
 ## Оживяване на уроците (НОВО, 25.12.2026)
 Когато Ясен говори за „оживяване“, „куки“ или „уау“ в уроците: прочети `docs/OZHIVYAVANE.md` (целия) и примера `content/ozhiveni/7-fizika-zvuk/sravnenie.html`. Там е всичко: защо, как, какво НЕ се прави и първата задача. Сваляне: `git sparse-checkout add 'docs/*' 'content/ozhiveni/*'`.
 
