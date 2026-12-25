@@ -334,14 +334,14 @@ function speedBar(bar,vd){const box=document.createElement("div");box.className=
  if(vd.remote&&vd.remote.addEventListener){vd.remote.addEventListener("connect",probe);vd.remote.addEventListener("disconnect",back)}
  vd.addEventListener("webkitcurrentplaybacktargetiswirelesschanged",()=>{onTv(vd)?probe():back()});
  set(savedSpeed())}
-function tvButton(fr,vd){const R=vd.remote,ap=!R&&typeof vd.webkitShowPlaybackTargetPicker==="function";if(!(R&&R.prompt)&&!ap)return;
- const b=document.createElement("button");b.type="button";b.className="tvb";b.hidden=true;fr.appendChild(b);let av=false,tm=0;
- const draw=()=>{clearTimeout(tm);const on=onTv(vd);b.textContent=R&&R.state==="connecting"?"📺 Свързвам…":on?"📺 На телевизора ✓":"📺 На телевизора";b.classList.toggle("on",on);b.hidden=!(on||av)};
- const say=t=>{b.textContent=t;b.hidden=false;clearTimeout(tm);tm=setTimeout(draw,3500)};
+function tvButton(fr,vd){const R=vd.remote,ap=!R&&typeof vd.webkitShowPlaybackTargetPicker==="function";
+ const b=document.createElement("button");b.type="button";b.className="tvb";fr.appendChild(b);let tm=0;
+ const draw=()=>{clearTimeout(tm);const on=onTv(vd);b.textContent=R&&R.state==="connecting"?"📺 Свързвам…":on?"📺 На телевизора ✓":"📺 На телевизора";b.classList.toggle("on",on)};draw();
+ const say=t=>{b.textContent=t;clearTimeout(tm);tm=setTimeout(draw,5000)};
  ["play","pause"].forEach(n=>vd.addEventListener(n,draw));
- if(ap){vd.addEventListener("webkitplaybacktargetavailabilitychanged",e=>{av=e.availability==="available";draw()});vd.addEventListener("webkitcurrentplaybacktargetiswirelesschanged",draw);b.onclick=()=>vd.webkitShowPlaybackTargetPicker();return}
+ if(!(R&&R.prompt)&&!ap){b.onclick=()=>say("За телевизор отвори uchko.bg в Chrome");return}
+ if(ap){vd.addEventListener("webkitcurrentplaybacktargetiswirelesschanged",draw);b.onclick=()=>vd.webkitShowPlaybackTargetPicker();return}
  ["connecting","connect","disconnect"].forEach(n=>R.addEventListener(n,()=>{draw();if(n==="connect"&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}));
- if(R.watchAvailability)R.watchAvailability(a=>{av=a;draw()}).catch(e=>{if(e&&e.name==="NotSupportedError"){av=true;draw()}});
  b.onclick=()=>R.prompt().catch(e=>{const n=e&&e.name;if(n==="NotFoundError")say("Не намирам телевизор в мрежата");else if(n!=="NotAllowedError"&&n!=="AbortError")say("Не успях да се свържа")})}
 function rerenderLive(){if(LV&&LV.view==="elena")examTab()}
 async function copyLink(b){const u=location.href;let ok=false;try{await navigator.clipboard.writeText(u);ok=true}catch(e){}
