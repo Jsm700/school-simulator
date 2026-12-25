@@ -42,10 +42,10 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0}
 .term b{display:block;margin-bottom:2px}
 iframe{border:0;width:100%;height:100%;background:var(--bg);display:block}
 #live{display:flex;flex-direction:column;min-height:0;min-width:0}
-.tabs{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--card)}
 .tabs button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 16px;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer;color:var(--ink)}
 .tabs button.on{background:var(--subj);border-color:var(--subj);color:#fff}
-.tabs .share{margin-left:auto;border-style:dashed}
+.tabs .share{margin-left:auto;border-style:dashed}.tabs button[hidden]{display:none}
 .frame{flex:1;min-height:0;display:flex;flex-direction:column}
 .vend{position:absolute;inset:0;background:rgba(14,24,42,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;color:#fff}
 .vwrap{position:relative;flex:1;min-height:0;background:#0e182a}
@@ -89,6 +89,11 @@ iframe{border:0;width:100%;height:100%;background:var(--bg);display:block}
 .card input:focus{border-color:var(--primary)}
 .card .row{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
 .card .err{color:#B42318;font-weight:700;min-height:20px;margin-bottom:6px}
+.card.rep{width:min(560px,94vw);max-height:92vh;overflow:auto;padding:24px}.rep .rw{font-size:14px;color:var(--muted);font-weight:700;margin:0 0 12px}
+.rk{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.rk button{border:2px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:6px 13px;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer;color:var(--ink)}.rk button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.rep label{display:block;font-weight:800;font-size:15px;margin:0 0 5px}.rep label small{color:var(--muted);font-weight:700}
+.rep textarea{width:100%;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:600 16px/1.4 Nunito,system-ui,sans-serif;margin-bottom:12px;outline:none;resize:vertical;min-height:76px;color:var(--ink)}.rep textarea:focus{border-color:var(--primary)}
+.card.rep input.rt{width:84px;display:inline-block;padding:7px 10px;margin:0 0 0 8px;font-size:16px}.rep .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .kids{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}
 .kid{border:2px solid var(--line);background:#fff;border-radius:16px;padding:16px;cursor:pointer;text-align:center;font-weight:800;font-size:17px}
 .kid:hover{border-color:var(--primary)}.kid span{display:block;font-size:30px}.kid small{display:block;color:var(--muted);font-size:13px}
@@ -133,7 +138,7 @@ function renderWho(){const b=$("#who");if(ME.child){b.textContent=kidIcon(ME.chi
 async function loadMe(){try{ME=await api("/api/me")}catch(e){ME={loggedIn:false}}renderWho();await loadPassed()}
 async function loadPassed(){PASSED=new Set();if(ME.child){try{(await api("/api/progress")).completed.forEach(k=>PASSED.add(k))}catch(e){}}markPassed()}
 function markPassed(){document.querySelectorAll(".les").forEach(d=>d.classList.toggle("passed",PASSED.has(d.dataset.key)))}
-function closeOv(){$("#ov").classList.remove("show")}
+function closeOv(){$("#ov").classList.remove("show");$("#card").classList.remove("rep")}
 function showLogin(msg){$("#card").innerHTML='<h2>Вход в Учко</h2><p>'+(msg||"Със семейния код от приложението и паролата за сайта. Първия път паролата се задава тук.")+'</p>'+
  '<input id="lc" placeholder="Семеен код" autocomplete="username" style="text-transform:uppercase"><input id="lp" type="password" placeholder="Парола (поне 6 знака)" autocomplete="current-password">'+
  '<div class="err" id="le"></div><div class="row"><button class="btn ghost" id="lx">Затвори</button><button class="btn" id="lgo">Влез</button></div>';
@@ -156,7 +161,37 @@ function showKids(note){const ks=ME.children||[];
    if(!cur&&ME.child.grade&&Object.keys(IDX).some(x=>x.startsWith(ME.child.grade+"_")))pickGrade(String(ME.child.grade));
    const f=afterLogin;afterLogin=null;if(f)f();else rerenderLive()}catch(e){$("#ke").textContent=e.message}}}
 $("#who").onclick=()=>{if(ME.loggedIn)showKids();else showLogin()};
-$("#ov").onclick=e=>{if(e.target.id==="ov")closeOv()};
+$("#ov").onclick=e=>{if(e.target.id==="ov"&&!$("#card").classList.contains("rep"))closeOv()};
+
+/* ---------- сигнал за грешка ---------- */
+// [вид, надпис, полета]; поле = [име, въпрос, пример, максимум знаци, задължително]
+const RF_SHORT=[["wrong","Какво е сега и как трябва да е?","Например: казва „пчЕлите“, а трябва „пчелИте“",300,1]];
+const RF_FACT=[["wrong","Кое не е вярно или точно?","Напиши го така, както е казано или написано в урока",600,1],["right","Как е правилно и защо?","Обясни с твои думи",600,1],["source","Откъде го знаеш?","Учебник и страница, книга, сайт",300,0]];
+const RF_FREE=[["wrong","Обясни какво не е наред","Ако е задача, препиши и нея",600,1]];
+const RKINDS=[["accent","Ударение или изговор",RF_SHORT],["spelling","Правопис, граматика, пунктуация",RF_SHORT],["fact","Грешен факт",RF_FACT],["interp","Неточно или едностранчиво обяснение",RF_FACT],["picture","Картината не съвпада с думите",RF_FREE],["other","Друго",RF_FREE]];
+function mmss(t){t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+function reportButton(bar,vd){const b=document.createElement("button");b.type="button";b.className="repv";b.textContent="⚠ Чух/видях грешка";b.onclick=()=>reportForm(vd);bar.appendChild(b)}
+function reportForm(vd){if(!LV)return;const lv=LV,view=lv.view,vals={};let kind=null,sent=false;const was=!!(vd&&!vd.paused&&!vd.ended);if(vd)vd.pause();
+ const card=$("#card"),tab=(lv.views.find(x=>x[0]===view)||["",""])[1];card.classList.add("rep");
+ card.innerHTML='<h2>Забеляза ли грешка?</h2><div class="rw">'+esc(lv.L.title)+' · '+esc(tab)+(vd?'<br>Къде във филмчето: <input class="rt" id="rt" inputmode="text" aria-label="Минута и секунда" value="'+mmss(vd.currentTime)+'">':'')+'</div>'+
+  '<label>Какъв е проблемът?</label><div class="rk">'+RKINDS.map(k=>'<button type="button" data-k="'+k[0]+'" aria-pressed="false">'+k[1]+'</button>').join("")+'</div><div id="rf"></div>'+
+  '<div class="hp" aria-hidden="true"><input id="rh" tabindex="-1" autocomplete="off"></div><div class="err" id="re" role="alert"></div>'+
+  '<div class="row"><button class="btn ghost" id="rx">Затвори</button><button class="btn" id="rs" disabled>Изпрати</button></div>';
+ $("#ov").classList.add("show");
+ const close=()=>{closeOv();if(was&&LV===lv&&LV.view===view)vd.play().catch(()=>{})};
+ const flds=()=>(RKINDS.find(k=>k[0]===kind)||[0,0,[]])[2];
+ const keep=()=>card.querySelectorAll("#rf textarea").forEach(t=>vals[t.dataset.f]=t.value);
+ card.querySelector(".rk").onclick=e=>{const b=e.target.closest("button");if(!b)return;keep();kind=b.dataset.k;$("#re").textContent="";$("#rs").disabled=false;
+  card.querySelectorAll(".rk button").forEach(x=>{const on=x===b;x.classList.toggle("on",on);x.setAttribute("aria-pressed",on)});
+  $("#rf").innerHTML=flds().map(f=>'<label for="rf_'+f[0]+'">'+f[1]+(f[4]?'':' <small>(ако знаеш)</small>')+'</label><textarea id="rf_'+f[0]+'" data-f="'+f[0]+'" maxlength="'+f[3]+'" placeholder="'+esc(f[2])+'"></textarea>').join("");
+  card.querySelectorAll("#rf textarea").forEach(t=>t.value=(vals[t.dataset.f]||"").slice(0,t.maxLength));$("#rf textarea").focus()};
+ $("#rx").onclick=close;
+ $("#rs").onclick=async()=>{if(sent)return;keep();const miss=flds().find(f=>f[4]&&(vals[f[0]]||"").trim().length<3);
+  if(miss){$("#re").textContent="Попълни: „"+miss[1]+"“";$("#rf_"+miss[0]).focus();return}
+  const o={lessonKey:lv.key,view,kind,website:$("#rh").value};flds().forEach(f=>o[f[0]]=vals[f[0]]||"");if(vd)o.time=$("#rt").value;
+  sent=true;$("#rs").disabled=true;$("#re").textContent="";
+  try{await api("/api/report",o);card.innerHTML='<h2>Благодарим!</h2><p>Ще го проверим и ако има грешка, ще я оправим.</p><div class="row"><button class="btn" id="rx">Добре</button></div>';$("#rx").onclick=close;$("#rx").focus()}
+  catch(x){sent=false;$("#rs").disabled=false;$("#re").textContent=x.message==="Failed to fetch"?"Няма връзка. Опитай пак.":x.message}}}
 
 /* ---------- точки: дете и родител ---------- */
 const RQ={pending:"⏳ чака родител",delivered:"✅ дадено",cancelled:"↩️ отказано"};
@@ -257,14 +292,14 @@ async function openLesson(key,want){stopExam(true);hideDash();cur=key;setHash(ke
  const meta=(IDX[group].lessons||[]).find(l=>l.kvKey===key)||{};
  const views=[];if(String(meta.video||"").indexOf("https://media.uchko.bg/")===0)views.push(["filmche","🎬 Филмче"]);if(meta.hasSteps)views.push(["podrobno","🪜 Подробно решение"]);if(String(meta.pishtov||"").indexOf("https://media.uchko.bg/")===0)views.push(["pishtov","📄 Пищов"]);if(L.hasInteractive)views.push(["opit","🔬 Опит на живо"]);if(L.olv)views.push(["pisalishte","✍️ Писалище"]);if(meta.hasSong)views.push(["pesen","🎵 Песен"]);if(!L.noElena)views.push(["elena","👩‍🏫 Изпит с Елена"]);
  LV={key,L,meta,views,view:null};
- $("#live").innerHTML='<div class="tabs">'+views.map(v=>'<button data-v="'+v[0]+'">'+v[1]+'</button>').join("")+'<button class="share" id="share">🔗 Копирай линк</button></div><div class="frame"></div>';
- $(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="share"){copyLink(b);return}if(b.dataset.v)show(b.dataset.v)};
+ $("#live").innerHTML='<div class="tabs">'+views.map(v=>'<button data-v="'+v[0]+'">'+v[1]+'</button>').join("")+'<button class="share" id="share">🔗 Копирай линк</button><button id="repb" title="Кажи ни за грешка в урока">⚠ Има грешка</button></div><div class="frame"></div>';
+ $(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="share"){copyLink(b);return}if(b.id==="repb"){reportForm();return}if(b.dataset.v)show(b.dataset.v)};
  show(views.some(x=>x[0]===want)?want:views[0][0]);}
 function show(v){if(!LV)return;if(LV.view==="elena"&&v!=="elena")stopExam(false);LV.view=v;setHash(LV.key,v);
- document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("#repb").hidden=v==="filmche";
  if(v==="elena"){examTab();return}
  if(v==="filmche"){const fr=$(".frame");fr.style.position="relative";fr.innerHTML='<div class="vwrap"><video src="'+esc(LV.meta.video)+'" controls playsinline preload="metadata" style="width:100%;height:100%;background:#0e182a;display:block"></video></div><div class="vbar"></div>';
-  const vd=fr.querySelector("video");if(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<820){vd.addEventListener("play",()=>{if(document.fullscreenElement||vd.webkitDisplayingFullscreen||onTv(vd))return;try{if(vd.requestFullscreen){vd.requestFullscreen().then(()=>{try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{})}else if(vd.webkitEnterFullscreen){vd.webkitEnterFullscreen()}}catch(e){}});vd.addEventListener("ended",()=>{try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(vd.webkitDisplayingFullscreen&&vd.webkitExitFullscreen)vd.webkitExitFullscreen()}catch(e){}});document.addEventListener("fullscreenchange",()=>{try{if(!document.fullscreenElement&&screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}})}speedBar(fr.querySelector(".vbar"),vd);tvButton(fr.querySelector(".vbar"),vd);vd.addEventListener("ended",()=>{if(LV.view!=="filmche"||fr.querySelector(".vend"))return;
+  const vd=fr.querySelector("video");if(window.matchMedia&&matchMedia("(pointer:coarse)").matches&&Math.min(screen.width,screen.height)<820){vd.addEventListener("play",()=>{if(document.fullscreenElement||vd.webkitDisplayingFullscreen||onTv(vd))return;try{if(vd.requestFullscreen){vd.requestFullscreen().then(()=>{try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{})}else if(vd.webkitEnterFullscreen){vd.webkitEnterFullscreen()}}catch(e){}});vd.addEventListener("ended",()=>{try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});else if(vd.webkitDisplayingFullscreen&&vd.webkitExitFullscreen)vd.webkitExitFullscreen()}catch(e){}});document.addEventListener("fullscreenchange",()=>{try{if(!document.fullscreenElement&&screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}})}speedBar(fr.querySelector(".vbar"),vd);reportButton(fr.querySelector(".vbar"),vd);tvButton(fr.querySelector(".vbar"),vd);vd.addEventListener("ended",()=>{if(LV.view!=="filmche"||fr.querySelector(".vend"))return;
    const nx=["pisalishte","opit","elena","pesen"].find(k=>LV.views.some(x=>x[0]===k));const lab={pisalishte:"✍️ Към Писалището",opit:"🔬 Към опита на живо",elena:"👩‍🏫 Към изпита с Елена",pesen:"🎵 Към песента"};
    const o=document.createElement("div");o.className="vend";
    o.innerHTML='<div class="vt">Видя как става. Сега е твой ред!</div>'+(nx?'<button class="btn" data-go="'+nx+'">'+lab[nx]+'</button>':'')+
@@ -543,8 +578,44 @@ async function handleOlv(body, env) {
 
 const PISAL = "<!doctype html><html lang=\"bg\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<title>Писалище</title>\n<style>\n:root{--ink:#1d2433;--muted:#6b7280;--line:#e6dfd2;--paper:#faf6ef;--card:#fff;--acc:#B9531F;--ok:#1f7a3a;--mid:#b7791f;--bad:#c0392b;--blue:#2563C9}\n*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 \"Nunito\",\"Segoe UI\",system-ui,sans-serif}\n.wrap{max-width:900px;margin:0 auto;padding:18px 16px 60px}\n.q{background:var(--card);border-left:6px solid var(--acc);border-radius:12px;padding:14px 18px;box-shadow:0 2px 6px rgba(0,0,0,.05)}\n.q .lab{font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--acc)}\n.q .txt{font-weight:800;font-size:18px;margin-top:4px}\n.how{color:var(--muted);font-size:14px;margin:10px 2px 0}\n.step{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:14px;box-shadow:0 2px 6px rgba(0,0,0,.05);border:2px solid transparent}\n.step.ok{border-color:#bfe3c9}.step.almost{border-color:#f0d9a8}.step.no{border-color:#f2c4bf}\n.step h3{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}\n.chip{font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:#eee;color:var(--muted)}\n.chip.ok{background:#e3f3e7;color:var(--ok)}.chip.almost{background:#fbf0d9;color:var(--mid)}.chip.no{background:#fbe3e0;color:var(--bad)}\n.opora{color:var(--muted);font-size:14px;margin:6px 0 8px}\ntextarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;resize:vertical;background:#fffdf9}\ntextarea:focus{outline:2px solid #f3c9b3;border-color:#f3c9b3}\n.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}\nbutton{font:inherit;font-weight:800;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}\n.b1{background:var(--acc);color:#fff}.b2{background:#f1ebe1;color:var(--ink)}.b3{background:var(--blue);color:#fff}\nbutton:disabled{opacity:.5;cursor:default}\n.cnt{color:var(--muted);font-size:13px;margin-left:auto}\n.fb{margin-top:10px;padding:10px 12px;border-radius:10px;background:#f6f3ee;font-size:15px}\n.fb .h{font-weight:800}.fb ul{margin:6px 0 0 18px;padding:0}.fb li{margin:2px 0}\n.hint{margin-top:8px;padding:8px 12px;border-radius:10px;background:#eef4ff;font-size:15px}\n.mirror{background:var(--card);border-radius:12px;padding:16px;margin-top:18px;box-shadow:0 2px 6px rgba(0,0,0,.05)}\n.mirror .s{padding:1px 3px;border-radius:4px}\n.t-teza{background:#dbe8ff}.t-argument{background:#d9f0de}.t-prerazkaz{background:#fbeac2}.t-izvod{background:#e9ddf7}.t-drugo{background:#eee}\n.leg{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;margin:8px 0}.leg span{padding:1px 8px;border-radius:6px}\n.sc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:10px}\n.sc div{background:#f6f3ee;border-radius:10px;padding:8px 10px;font-size:14px}.sc b{font-size:20px}\n.sp{color:var(--bad);text-decoration:line-through}.spr{color:var(--ok);font-weight:800}\n.wait{color:var(--muted);font-style:italic}\n.err{color:var(--bad);font-weight:700}\n</style></head><body><div class=\"wrap\">\n<div class=\"q\"><div class=\"lab\">ЛИТЕРАТУРЕН ВЪПРОС</div><div class=\"txt\" id=\"qt\"></div></div>\n<div class=\"how\">Пишеш ти, стъпка по стъпка. Учко проверява всяка стъпка и подсказва с въпроси — няма да напише отговора вместо теб.</div>\n<div id=\"steps\"></div>\n<div class=\"row\" style=\"margin-top:16px\"><button class=\"b3\" id=\"mirrorBtn\">🪞 Огледало на целия отговор</button><button class=\"b2\" id=\"clearBtn\">Изчисти всичко</button></div>\n<div id=\"mirror\"></div>\n</div>\n<script id=\"olv\" type=\"application/json\">__OLV__</script>\n<script>\nconst KEY=__KEY__;const O=JSON.parse(document.getElementById(\"olv\").textContent);\nconst $=s=>document.querySelector(s);const esc=s=>String(s==null?\"\":s).replace(/[&<>\"]/g,c=>({\"&\":\"&amp;\",\"<\":\"&lt;\",\">\":\"&gt;\",'\"':\"&quot;\"}[c]));\nconst LS=\"pisal-\"+KEY;let S={};try{S=JSON.parse(localStorage.getItem(LS)||\"{}\")}catch(e){}\nfunction save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}\n$(\"#qt\").textContent=O.question;\nconst ST=O.steps;S.txt=S.txt||{};S.st=S.st||{};S.lvl=S.lvl||{};\n$(\"#steps\").innerHTML=ST.map((s,i)=>'<div class=\"step\" id=\"st'+i+'\"><h3>'+(i+1)+'. '+esc(s.title)+' <span class=\"chip\" id=\"ch'+i+'\">не е проверено</span></h3><div class=\"opora\">'+esc(s.opora)+'</div>'+\n '<textarea id=\"ta'+i+'\" placeholder=\"Пиши тук…\"></textarea><div class=\"row\"><button class=\"b1\" data-a=\"check\" data-i=\"'+i+'\">Провери</button><button class=\"b2\" data-a=\"hint\" data-i=\"'+i+'\">💡 Подсказка</button><span class=\"cnt\" id=\"cn'+i+'\"></span></div><div id=\"fb'+i+'\"></div><div id=\"hn'+i+'\"></div></div>').join(\"\");\nST.forEach((s,i)=>{const ta=$(\"#ta\"+i);ta.value=S.txt[i]||\"\";upd(i);ta.addEventListener(\"input\",()=>{S.txt[i]=ta.value;save();upd(i)});if(S.st[i])chip(i,S.st[i].status,S.st[i])});\nfunction sentences(t){return (t.match(/[^.!?…]+[.!?…]+|[^.!?…]+$/g)||[]).filter(x=>x.trim().length>2).length}\nfunction upd(i){const t=$(\"#ta\"+i).value.trim();$(\"#cn\"+i).textContent=t?sentences(t)+\" изр. · \"+t.split(/\\s+/).length+\" думи\":\"\"}\nconst LAB={ok:\"✓ добре\",almost:\"½ почти\",no:\"✗ поправи\"};\nfunction chip(i,st,d){const c=$(\"#ch\"+i);c.className=\"chip \"+(st||\"\");c.textContent=LAB[st]||\"не е проверено\";$(\"#st\"+i).className=\"step \"+(st||\"\");if(d)$(\"#fb\"+i).innerHTML=fbHtml(d)}\nfunction fbHtml(d){let h='<div class=\"fb\"><div class=\"h\">'+esc(d.feedback||\"\")+'</div>';\n const fe=d.fact_errors||[];if(fe.length)h+='<div style=\"margin-top:6px\"><b>Провери в текста:</b><ul>'+fe.map(x=>'<li>„'+esc(x.quote)+'“ — '+esc(x.why)+'</li>').join(\"\")+'</ul></div>';\n const sp=d.spelling||[];if(sp.length)h+='<div style=\"margin-top:6px\"><b>Правопис:</b> '+sp.map(x=>'<span class=\"sp\">'+esc(x.wrong)+'</span> → <span class=\"spr\">'+esc(x.right)+'</span>').join(\", \")+'</div>';\n return h+'</div>'}\nasync function api(body){const r=await fetch(\"/api/olv\",{method:\"POST\",headers:{\"content-type\":\"application/json\"},body:JSON.stringify(Object.assign({lessonKey:KEY},body))});\n const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||d.detail||(\"Грешка \"+r.status));return d}\nfunction others(i){return ST.map((s,j)=>j<i?{title:s.title,text:(S.txt[j]||\"\").trim()}:null).filter(x=>x&&x.text)}\n$(\"#steps\").onclick=async e=>{const b=e.target.closest(\"button\");if(!b)return;const i=+b.dataset.i;const t=$(\"#ta\"+i).value.trim();\n if(b.dataset.a===\"check\"){if(t.length<10){$(\"#fb\"+i).innerHTML='<div class=\"fb\">Първо напиши нещо — поне едно цяло изречение.</div>';return}\n  b.disabled=true;$(\"#fb\"+i).innerHTML='<div class=\"fb wait\">Учко чете…</div>';\n  try{const d=await api({mode:\"step\",step:i,text:t,before:others(i)});S.st[i]=d;save();chip(i,d.status,d)}catch(err){$(\"#fb\"+i).innerHTML='<div class=\"fb err\">'+esc(err.message)+'</div>'}b.disabled=false}\n if(b.dataset.a===\"hint\"){const lv=Math.min(3,(S.lvl[i]||0)+1);b.disabled=true;$(\"#hn\"+i).innerHTML='<div class=\"hint wait\">Мисля за подсказка…</div>';\n  try{const d=await api({mode:\"hint\",step:i,text:t,level:lv,before:others(i)});S.lvl[i]=lv;save();$(\"#hn\"+i).innerHTML='<div class=\"hint\"><b>Подсказка '+lv+'/3:</b> '+esc(d.hint)+'</div>'}catch(err){$(\"#hn\"+i).innerHTML='<div class=\"hint err\">'+esc(err.message)+'</div>'}b.disabled=false}};\nconst TL={teza:\"теза\",argument:\"аргумент\",prerazkaz:\"преразказ\",izvod:\"извод\",drugo:\"друго\"};\n$(\"#mirrorBtn\").onclick=async()=>{const parts=ST.map((s,j)=>({title:s.title,text:(S.txt[j]||\"\").trim()})).filter(x=>x.text);\n if(!parts.length){$(\"#mirror\").innerHTML='<div class=\"mirror\">Още няма какво да покажа — напиши поне една стъпка.</div>';return}\n const b=$(\"#mirrorBtn\");b.disabled=true;$(\"#mirror\").innerHTML='<div class=\"mirror wait\">Учко чете целия отговор…</div>';\n try{const d=await api({mode:\"mirror\",parts});\n  let h='<div class=\"mirror\"><h3 style=\"margin:0\">🪞 Огледало</h3><div class=\"leg\">'+Object.entries(TL).map(([k,v])=>'<span class=\"t-'+k+'\">'+v+'</span>').join(\"\")+'</div><div>'+\n   (d.sentences||[]).map(s=>'<span class=\"s t-'+esc(TL[s.type]?s.type:\"drugo\")+'\" title=\"'+esc(TL[s.type]||\"\")+(s.note?': '+esc(s.note):\"\")+'\">'+esc(s.text)+'</span>').join(\" \")+'</div>';\n  const sc=d.scores||{};h+='<div class=\"sc\">'+[[\"teza\",\"Теза\",2],[\"argumenti\",\"Аргументи\",3],[\"izvod\",\"Извод\",2],[\"ezik\",\"Език и правопис\",3]].map(([k,l,m])=>'<div>'+l+'<br><b>'+(sc[k]==null?\"–\":sc[k])+'</b> / '+m+'</div>').join(\"\")+'</div>';\n  const sp=d.spelling||[];if(sp.length)h+='<div style=\"margin-top:10px\"><b>Правопис:</b> '+sp.map(x=>'<span class=\"sp\">'+esc(x.wrong)+'</span> → <span class=\"spr\">'+esc(x.right)+'</span>').join(\", \")+'</div>';\n  h+='<div class=\"fb\" style=\"margin-top:10px\">'+esc(d.summary||\"\")+'</div></div>';$(\"#mirror\").innerHTML=h}catch(err){$(\"#mirror\").innerHTML='<div class=\"mirror err\">'+esc(err.message)+'</div>'}b.disabled=false};\n$(\"#clearBtn\").onclick=()=>{if(!confirm(\"Да изтрия ли всичко написано?\"))return;S={txt:{},st:{},lvl:{}};save();location.reload()};\n</script></body></html>\n";
 
+/* ---------- сигнали за грешки ----------
+   KV: report-<дата>-<случайно> → { id, at, status: "new"|"fixed"|"rejected", lessonKey, title, group, view, video, sec, kind, wrong, right, source }.
+   Без име, семеен код и адрес. За лимита се пази само хеш на адреса, 1 час. Сайтът не показва сигналите никъде. */
+const REPORT_FIELDS = {
+  accent: { wrong: 300 }, spelling: { wrong: 300 },
+  fact: { wrong: 600, right: 600, source: 300 }, interp: { wrong: 600, right: 600, source: 300 },
+  picture: { wrong: 600 }, other: { wrong: 600 },
+};
+const REPORTS_PER_HOUR = 5, REPORTS_PER_DAY = 200;
+async function handleReport(body, req, env) {
+  if (body.website) return json({ ok: true }); // скритото поле го попълват само ботове
+  const spec = Object.hasOwn(REPORT_FIELDS, String(body.kind)) ? REPORT_FIELDS[body.kind] : null;
+  if (!spec) return fail("Избери какъв е проблемът.");
+  const f = {};
+  for (const [k, max] of Object.entries(spec)) f[k] = String(body[k] || "").trim().slice(0, max);
+  if (f.wrong.length < 3 || ("right" in f && f.right.length < 3)) return fail("Обясни каква е грешката.");
+  const { idx } = await allowedKeys(env);
+  let group = null, les = null;
+  for (const [g, v] of Object.entries(idx || {})) { const l = (v.lessons || []).find((x) => x.kvKey === body.lessonKey); if (l) { group = g; les = l; break; } }
+  if (!les) return fail("Няма такъв урок.", 404);
+  const now = new Date().toISOString();
+  const ipKey = "reportlim-" + (await hmac(env.SESSION_SECRET, "report|" + (req.headers.get("cf-connecting-ip") || ""))).slice(0, 24);
+  const dayKey = "reportlim-day-" + now.slice(0, 10);
+  const [n, d] = (await Promise.all([env.LESSONS.get(ipKey), env.LESSONS.get(dayKey)])).map((x) => parseInt(x || "0", 10));
+  if (n >= REPORTS_PER_HOUR) return fail("Изпрати вече няколко сигнала. Опитай пак след час.", 429);
+  if (d >= REPORTS_PER_DAY) return fail("Днес получихме много сигнали. Опитай пак утре.", 429);
+  const view = ["filmche", "podrobno", "pishtov", "opit", "pisalishte", "pesen", "elena"].includes(body.view) ? body.view : "";
+  const t = view === "filmche" && String(body.time || "").trim().match(/^([0-9]{1,2})[:.,]([0-9]{1,2})$/);
+  const id = "report-" + now.replace(/[^0-9]/g, "").slice(0, 14) + "-" + b64url(crypto.getRandomValues(new Uint8Array(6)));
+  await env.LESSONS.put(id, JSON.stringify({ id, at: now, status: "new", lessonKey: les.kvKey, title: les.title, group, view, video: view === "filmche" ? les.video || "" : "", sec: t ? +t[1] * 60 + +t[2] : null, kind: body.kind, ...f }));
+  await Promise.all([env.LESSONS.put(ipKey, String(n + 1), { expirationTtl: 3600 }), env.LESSONS.put(dayKey, String(d + 1), { expirationTtl: 172800 })]).catch(() => {});
+  return json({ ok: true });
+}
+
 async function handleApi(p, req, env) {
+  if (p === "/api/report" && (req.method !== "POST" || +(req.headers.get("content-length") || 0) > 20000)) return fail("Невалидна заявка.", 400);
   const body = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+  if (p === "/api/report") return handleReport(body || {}, req, env);
   const s = await readSession(req, env);
 
   if (p === "/api/login") {
