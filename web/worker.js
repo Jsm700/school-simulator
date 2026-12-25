@@ -116,7 +116,8 @@ iframe{border:0;width:100%;height:100%;background:var(--bg);display:block}
 .concept{max-width:860px;margin:0 auto 18px;background:#EEF4FF;border:1px solid #C9DAF8;border-radius:20px;padding:16px 22px}.concept ul{margin:8px 0 0;padding-left:20px}.concept li{margin:0 0 6px;line-height:1.45}
 .warn{background:var(--halfBg);color:var(--half);border-radius:12px;padding:10px 12px;font-weight:700;margin-top:10px}
 .rowl{display:flex;align-items:center;gap:12px;margin-top:14px;flex-wrap:wrap}
-@media (max-width:900px){body{grid-template-columns:1fr;overflow:auto;height:auto}.body{grid-template-columns:1fr}aside{max-height:none}.msg{max-width:90%}}
+@media (max-width:900px){body{grid-template-columns:1fr;overflow:auto;height:auto}.body{grid-template-columns:1fr}aside{max-height:none}.msg{max-width:90%}.body.lv #live{order:-1}}
+.body.lvnow{grid-template-columns:1fr}.body.lvnow .notes{display:none}
 </style></head><body>
 <aside><div class="brand"><b>Учко</b><span>десктоп · проба</span><button class="who" id="who">🔑 Вход</button></div>
 <button class="pts" id="pts" style="display:none"></button>
@@ -276,7 +277,7 @@ function pickGrade(g,gk){grade=g;try{localStorage.setItem("uchko_grade",g)}catch
  if(!gk)pickGroup(ks[0]);}
 function pickGroup(k,key,view){group=k;setColor(k);
  document.querySelectorAll("#subjects .chip").forEach(b=>b.classList.toggle("on",b.dataset.k===k));
- $("#lessons").innerHTML=(IDX[k].lessons||[]).map((l,i)=>'<div class="les" data-key="'+esc(l.kvKey)+'"><div class="n">'+esc(String(l.id).length<=4?l.id:i+1)+'</div><div><div class="t">'+esc(l.title)+'</div><div class="s">'+esc(l.subtitle||"")+'</div>'+(l.hasInteractive?'<div class="tag">🔬 опит на живо</div>':'')+(l.video?'<div class="tag">🎬 филмче</div>':'')+(l.hasSong?'<div class="tag">🎵 песен</div>':'')+(l.hasSteps?'<div class="tag">🪜 подробно решение</div>':'')+(l.pishtov?'<div class="tag">📄 пищов</div>':'')+'</div></div>').join("");
+ $("#lessons").innerHTML=(IDX[k].lessons||[]).map((l,i)=>'<div class="les" data-key="'+esc(l.kvKey)+'"><div class="n">'+esc(String(l.id).length<=4?l.id:i+1)+'</div><div><div class="t">'+esc(l.title)+'</div><div class="s">'+esc(l.subtitle||"")+'</div>'+(l.hasLive?'<div class="tag">✨ оживен урок</div>':'')+(l.hasInteractive?'<div class="tag">🔬 опит на живо</div>':'')+(l.video?'<div class="tag">🎬 филмче</div>':'')+(l.hasSong?'<div class="tag">🎵 песен</div>':'')+(l.hasSteps?'<div class="tag">🪜 подробно решение</div>':'')+(l.pishtov?'<div class="tag">📄 пищов</div>':'')+'</div></div>').join("");
  markPassed();
  $("#lessons").onclick=e=>{const d=e.target.closest(".les");if(d)openLesson(d.dataset.key)};
  if(key){openLesson(key,view);const el=document.querySelector('.les[data-key="'+CSS.escape(key)+'"]');if(el)el.scrollIntoView({block:"center"})}}
@@ -290,12 +291,12 @@ async function openLesson(key,want){stopExam(true);hideDash();cur=key;setHash(ke
  $("#notes").innerHTML='<h3>Най-важното</h3><ul>'+(L.main_concepts||[]).map(c=>'<li>'+mtxt(c)+'</li>').join("")+'</ul>'+
   (Object.keys(v).length?'<h3>Речник</h3>'+Object.entries(v).map(([t,d])=>'<div class="term"><b>'+esc(t)+'</b>'+esc(d)+'</div>').join(""):"");
  const meta=(IDX[group].lessons||[]).find(l=>l.kvKey===key)||{};
- const views=[];if(String(meta.video||"").indexOf("https://media.uchko.bg/")===0)views.push(["filmche","🎬 Филмче"]);if(meta.hasSteps)views.push(["podrobno","🪜 Подробно решение"]);if(String(meta.pishtov||"").indexOf("https://media.uchko.bg/")===0)views.push(["pishtov","📄 Пищов"]);if(L.hasInteractive)views.push(["opit","🔬 Опит на живо"]);if(L.olv)views.push(["pisalishte","✍️ Писалище"]);if(meta.hasSong)views.push(["pesen","🎵 Песен"]);if(!L.noElena)views.push(["elena","👩‍🏫 Изпит с Елена"]);
- LV={key,L,meta,views,view:null};
+ const views=[];if(meta.hasLive)views.push(["ozhivi","✨ Оживи урока"]);if(String(meta.video||"").indexOf("https://media.uchko.bg/")===0)views.push(["filmche","🎬 Филмче"]);if(meta.hasSteps)views.push(["podrobno","🪜 Подробно решение"]);if(String(meta.pishtov||"").indexOf("https://media.uchko.bg/")===0)views.push(["pishtov","📄 Пищов"]);if(L.hasInteractive)views.push(["opit","🔬 Опит на живо"]);if(L.olv)views.push(["pisalishte","✍️ Писалище"]);if(meta.hasSong)views.push(["pesen","🎵 Песен"]);if(!L.noElena)views.push(["elena","👩‍🏫 Изпит с Елена"]);
+ LV={key,L,meta,views,view:null};$("#body").classList.toggle("lv",!!meta.hasLive);
  $("#live").innerHTML='<div class="tabs">'+views.map(v=>'<button data-v="'+v[0]+'">'+v[1]+'</button>').join("")+'<button class="share" id="share">🔗 Копирай линк</button><button id="repb" title="Кажи ни за грешка в урока">⚠ Има грешка</button></div><div class="frame"></div>';
  $(".tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="share"){copyLink(b);return}if(b.id==="repb"){reportForm();return}if(b.dataset.v)show(b.dataset.v)};
  show(views.some(x=>x[0]===want)?want:views[0][0]);}
-function show(v){if(!LV)return;if(LV.view==="elena"&&v!=="elena")stopExam(false);LV.view=v;setHash(LV.key,v);
+function show(v){if(!LV)return;if(LV.view==="elena"&&v!=="elena")stopExam(false);LV.view=v;setHash(LV.key,v);$("#body").classList.toggle("lvnow",v==="ozhivi");
  document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("#repb").hidden=v==="filmche";
  if(v==="elena"){examTab();return}
  if(v==="filmche"){const fr=$(".frame");fr.style.position="relative";fr.innerHTML='<div class="vwrap"><video src="'+esc(LV.meta.video)+'" controls playsinline preload="metadata" style="width:100%;height:100%;background:#0e182a;display:block"></video></div><div class="vbar"></div>';
@@ -307,7 +308,9 @@ function show(v){if(!LV)return;if(LV.view==="elena"&&v!=="elena")stopExam(false)
    o.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.go==="again"){o.remove();vd.currentTime=0;vd.play()}else show(b.dataset.go)};fr.querySelector(".vwrap").appendChild(o)});return}
  if(v==="pishtov"){const b=esc(LV.meta.pishtov),fr=$(".frame");fr.style.position="";fr.innerHTML='<div style="height:100%;overflow:auto;background:#f3efe6;padding:14px;box-sizing:border-box;text-align:center"><div style="margin-bottom:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn" style="text-decoration:none" href="'+b+'-A4x2.pdf" target="_blank" rel="noopener">🖨 Печат — 2 на лист A4</a><a style="text-decoration:none;border:2px solid var(--primary);color:var(--primary);border-radius:14px;padding:10px 20px;font:800 15px Nunito,system-ui,sans-serif" href="'+b+'.pdf" target="_blank" rel="noopener">📄 Само един (A5)</a></div><img src="'+b+'.png" alt="Пищов" style="max-width:100%;width:520px;box-shadow:0 2px 12px rgba(0,0,0,.15);background:#fff"></div>';return}
  $(".frame").style.position="";
- $(".frame").innerHTML='<iframe src="/'+v+'/'+encodeURIComponent(LV.key)+'" title="'+esc(LV.views.find(x=>x[0]===v)[1])+'" allow="autoplay"></iframe>'}
+ $(".frame").innerHTML='<iframe src="/'+v+'/'+encodeURIComponent(LV.key)+'" title="'+esc(LV.views.find(x=>x[0]===v)[1])+'" allow="autoplay"></iframe>';if(v==="ozhivi")fitLive($(".frame iframe"))}
+// на телефон оживеният урок се разгъва в цял ръст, за да няма скрол в скрола
+function fitLive(f){f.onload=()=>{try{const d=f.contentDocument,fit=()=>{f.style.height=innerWidth<=900?d.body.offsetHeight+"px":""};new f.contentWindow.ResizeObserver(fit).observe(d.body);f.contentWindow.addEventListener("resize",fit);fit();if(innerWidth<=900)$("#live").scrollIntoView({block:"start"})}catch(e){}}}
 // „На телевизора“: Google Cast (Chrome) или AirPlay (Safari). Бутонът се вижда само когато браузърът е намерил устройство.
 function onTv(vd){return !!((vd.remote&&vd.remote.state&&vd.remote.state!=="disconnected")||vd.webkitCurrentPlaybackTargetIsWireless)}
 // Скорост на филмчето: помни се на устройството. При кастване филма го върти телевизорът — ако той не спазва скоростта, бутоните се скриват.
@@ -604,7 +607,7 @@ async function handleReport(body, req, env) {
   const [n, d] = (await Promise.all([env.LESSONS.get(ipKey), env.LESSONS.get(dayKey)])).map((x) => parseInt(x || "0", 10));
   if (n >= REPORTS_PER_HOUR) return fail("Изпрати вече няколко сигнала. Опитай пак след час.", 429);
   if (d >= REPORTS_PER_DAY) return fail("Днес получихме много сигнали. Опитай пак утре.", 429);
-  const view = ["filmche", "podrobno", "pishtov", "opit", "pisalishte", "pesen", "elena"].includes(body.view) ? body.view : "";
+  const view = ["ozhivi", "filmche", "podrobno", "pishtov", "opit", "pisalishte", "pesen", "elena"].includes(body.view) ? body.view : "";
   const t = view === "filmche" && String(body.time || "").trim().match(/^([0-9]{1,2})[:.,]([0-9]{1,2})$/);
   const id = "report-" + now.replace(/[^0-9]/g, "").slice(0, 14) + "-" + b64url(crypto.getRandomValues(new Uint8Array(6)));
   await env.LESSONS.put(id, JSON.stringify({ id, at: now, status: "new", lessonKey: les.kvKey, title: les.title, group, view, video: view === "filmche" ? les.video || "" : "", sec: t ? +t[1] * 60 + +t[2] : null, kind: body.kind, ...f }));
@@ -796,11 +799,15 @@ export default {
       const { idx } = await allowedKeys(env);
       return Response.json(idx || {}, { headers: { "cache-control": "max-age=60" } });
     }
-    const m = p.match(/^\/(api\/lesson|opit|pesen|pisalishte|podrobno)\/(.+)$/);
+    const m = p.match(/^\/(api\/lesson|ozhivi|opit|pesen|pisalishte|podrobno)\/(.+)$/);
     if (m) {
       const key = decodeURIComponent(m[2]);
       const { keys } = await allowedKeys(env);
       if (!keys.has(key)) return new Response("Няма такъв урок", { status: 404 });
+      if (m[1] === "ozhivi") {
+        const lv = await env.LESSONS.get("live-" + key);
+        return lv ? html(lv) : new Response("Няма оживен урок", { status: 404 });
+      }
       if (m[1] === "podrobno") {
         const st = await env.LESSONS.get("steps-" + key);
         return st ? html(st) : new Response("Няма подробно решение", { status: 404 });
