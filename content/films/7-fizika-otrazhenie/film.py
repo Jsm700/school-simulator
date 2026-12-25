@@ -201,8 +201,7 @@ def _fact(cx, t, T):
     space_panel(cx, 40, 125, 1200, 560, 1, 9)
     MX, MY = 700, 390
     put(cx, 150, 390, ap(t, T["m2"][0] - 0.2), light.sun, 60); put(cx, MX, MY, 1, fullmoon, 120)
-    tf = W_(T, "m2", "факт"); kn = 1 - ap(t, W_(T, "m2", "тя връща") - 0.3)
-    if kn > 0: sign(cx, 330, 650, ap(t, tf) * kn, "ФАКТ", OK, 1.25)
+    sign(cx, 1060, 665, ap(t, W_(T, "m2", "факт")), "ФАКТ", OK, 1.1)
     f = go(t, W_(T, "m2", "тя връща") - 1.2, 1.0)
     for i in range(10):
         y = MY - 90 + i * 20; ray(cx, 250, y, MX - math.sqrt(max(0, 120 ** 2 - (y - MY) ** 2)) - 6, y, f, 1, BEAM, 5)
