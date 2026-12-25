@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Урок с и без оживяване</title>
+<meta name="claude:search" content="Сравнение на два урока по физика за 7. клас: „Отражение на светлината“ като сух текст и „Звук“ като поредица от загадки с опити. Детето залага, преди да научи, маха въздуха от похлупак и мери разстоянието до буря.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Unbounded:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F2EA,#121826);--card:light-dark(#fff,#1C2436);--ink:light-dark(#1C2333,#EEF1F8);--mut:light-dark(#5B6372,#A9B2C6);--line:light-dark(#E0D7C5,#354059);--blue:light-dark(#2563C9,#7FAEFF);--ok:light-dark(#167A43,#74D79C);--no:light-dark(#B4461A,#FFA27A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:700 30px/1.12 Unbounded,Nunito,sans-serif;margin:0 0 14px;text-wrap:balance}h2{font-size:22px}h3{font:700 16px Unbounded,Nunito,sans-serif;color:var(--blue);margin:26px 0 10px}
+.w{max-width:700px;margin:auto;padding:0 18px}
+button{font:800 17px/1.3 Nunito,system-ui,sans-serif;cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #F5B700;outline-offset:2px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+nav div{display:grid;grid-template-columns:1fr 1fr;gap:8px}nav button{min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--card);padding:6px 8px;font-size:16px}nav button[aria-pressed=true]{background:#2563C9;border-color:#2563C9;color:#fff}
+.sub{color:var(--mut);margin:0 0 6px;font-weight:700;font-size:15px}
+ul{padding-left:20px;margin:0}li{margin-bottom:10px}
+.term{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 8px}.term b{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<nav><div class="w"><button id="tA" aria-pressed="true">Без оживяване</button><button id="tB" aria-pressed="false">С оживяване</button></div></nav>
+
+<section id="A"><div class="w" style="padding-top:26px;padding-bottom:60px">
+<p class="sub">Физика, 7. клас · така е на сайта сега</p><h1>Отражение на светлината</h1>
+<h3>Най-важното</h3><ul><li>При отражение светлинният лъч достига повърхността в точката на падане O и се връща в същата среда като отразен лъч</li><li>Ъглите се мерят от перпендикуляра към повърхността, а не от самата повърхност: ъгъл на падане α_п и ъгъл на отражение α_о</li><li>Закон за отражението: α_о = α_п. Проверява се с оптичен кръг – при 20°, 40°, 60° на падане ъгълът на отражение е същият</li><li>От гладка повърхност (огледало, спокойна вода) отражението е огледално и се вижда образ. От грапава (хартия) е дифузно – затова виждаме листа от всички страни, но без образ</li><li>Лунната пътека на морето: вълничките са като много малки огледала, обърнати различно, и всяко дава свой образ на Луната</li></ul><h3>Речник</h3><p class="term"><b>отражение на светлината</b>явление, при което светлината, достигнала до повърхността на тяло, променя посоката си и се връща обратно в същата среда</p><p class="term"><b>падащ и отразен лъч</b>падащият лъч е насочен към повърхността, отразеният се отдалечава от нея; точката, в която лъчът достига повърхността, е точката на падане</p><p class="term"><b>ъгъл на падане (α_п)</b>ъгълът между падащия лъч и перпендикуляра към повърхността, издигнат в точката на падане</p><p class="term"><b>ъгъл на отражение (α_о)</b>ъгълът между отразения лъч и същия перпендикуляр</p><p class="term"><b>закон за отражението</b>ъгълът на отражение е равен на ъгъла на падане: α_о = α_п</p><p class="term"><b>огледално и дифузно отражение</b>от гладка повърхност успоредните лъчи остават успоредни (огледално); от грапава се разпръскват в различни посоки (дифузно)</p>
+</div></section>
+
+<style>
+#B svg.hero{display:block;width:100%;height:clamp(230px,44vw,380px)}
+.sc{padding:30px 0 8px}.sc p{margin:0 0 14px}
+.opts{display:grid;gap:9px;margin:18px 0}.opts button{text-align:left;min-height:54px;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px}
+.opts button.good{border-color:var(--ok);color:var(--ok)}.opts button.bad{border-color:var(--no);color:var(--no)}.opts button:disabled{cursor:default;opacity:1}
+.big{font:700 clamp(34px,10vw,54px)/1.05 Unbounded,Nunito,sans-serif;color:var(--blue);margin:6px 0 12px!important}
+.calc{margin:0 0 16px;padding:0;list-style:none}.calc li{padding:9px 0;border-bottom:1px solid var(--line);margin:0}
+.def{background:#2563C9;color:#fff;border-radius:18px;padding:16px 18px;margin:18px 0!important;font-size:18px;font-weight:700}
+.lab{background:#101A33;color:#fff;border-radius:20px;padding:16px;margin:16px 0}.lab canvas,.lab svg{display:block;width:100%}.lab p{margin:10px 0 0;font-size:16px}
+.go{min-height:52px;border:0;border-radius:16px;background:#F5B700;color:#1C2333;padding:12px 22px}.lab input{width:100%;height:44px;accent-color:#F5B700;margin:0}.lab label{font-weight:800;display:block;margin-top:12px}
+.lab [aria-live]{min-height:1.5em}
+.nxt{margin:8px 0 24px;background:#2563C9;color:#fff}
+details{border-top:1px solid var(--line);margin-top:34px;padding-top:6px}summary{min-height:48px;padding:12px 0;font-weight:800;cursor:pointer}
+</style>
+<section id="B" hidden>
+<svg class="hero" viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Изригващ вулкан в далечината и човек на бряг, до когото стигат звукови вълни">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B2550"/><stop offset="1" stop-color="#E8743B"/></linearGradient></defs>
+<rect width="800" height="380" fill="url(#sky)"/>
+<path d="M548 60q-60-40-8-54q34-30 70-4q54-14 62 22q30 34-24 44q-6 60-22 110h-40q-6-70-38-118z" fill="#3A2B45"/><path d="M590 80q30-34 62-20q-20 50-30 116h-20z" fill="#5A3B4C"/>
+<g fill="none" stroke="#FFE3A3" stroke-width="4"><path d="M520 130a130 130 0 0 0-14 120" opacity=".9"/><path d="M450 105a190 190 0 0 0-18 150" opacity=".7"/><path d="M375 85a250 250 0 0 0-20 175" opacity=".5"/><path d="M300 70a310 310 0 0 0-20 195" opacity=".32"/></g>
+<path d="M505 268l82-98q26 10 50 0l98 98z" fill="#231C33"/><path d="M637 170l98 98h-70z" fill="#160F22"/><path d="M587 170q26 12 50 0l-12 18-10-6-8 22-10-20z" fill="#FF8A3D"/>
+<rect y="264" width="800" height="116" fill="#17365E"/><path d="M0 290h800M0 318h800" stroke="#2C5A8C" stroke-width="3" stroke-dasharray="70 46"/>
+<path d="M0 262q120-30 236 40q40 30 60 78H0z" fill="#10192E"/><g fill="#0A1020"><circle cx="142" cy="206" r="13"/><path d="M122 280l5-46q14-22 31 0l5 46z"/><path d="M131 197h24l-4-10h-16z"/></g><path d="M156 236l16-22-14-6" fill="none" stroke="#0A1020" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<div class="w" id="flow" style="padding-bottom:60px">
+
+<div class="sc"><p class="sub">Физика, 7. клас · Звук</p><h1>Гърмежи от нищото</h1>
+<p>В нощта срещу 27 август 1883 г. на малкия остров Родригес в Индийския океан се чуват гърмежи, като от далечни оръдия. Началникът на полицията Джеймс Уолис ги записва в доклада си.</p>
+<p>Оръдия няма. Гърми вулканът Кракатау, <b>на около 4800 километра оттам</b>.</p>
+<p><b>Колко време е пътувал гърмежът до ушите на Уолис?</b></p>
+<div class="opts" data-ok="2"><button>Няколко секунди</button><button>Няколко минути</button><button>Няколко часа</button></div>
+<div class="after" hidden><p class="say"></p><p class="big">почти 4 часа</p>
+<ul class="calc"><li>Звукът във въздуха минава около 340 метра в секунда.</li><li>4800 km = 4 800 000 m</li><li>4 800 000 : 340 ≈ 14 100 секунди</li><li>14 100 : 3600 ≈ 3,9 часа</li></ul>
+<p>Когато Уолис чува гърмежа, той вече е на почти 4 часа. Чул е миналото.</p><button class="go nxt">Но какво точно е пътувало?</button></div></div>
+
+<div class="sc" hidden><h2>Кой измина 4800 километра?</h2><p>Нещо е тръгнало от вулкана и е стигнало до острова. <b>Какво?</b></p>
+<div class="opts" data-ok="1"><button>Въздухът от вулкана: издухан е чак дотам</button><button>Само трептенето: въздухът си е останал на място</button><button>Прахът от взрива</button></div>
+<div class="after" hidden><p class="say"></p>
+<div class="lab"><canvas id="cv" height="150"></canvas><p>Това са частици въздух. Гледай само <b style="color:#F5B700">жълтата</b>. Вълната минава през нея и продължава, а тя се люлее на едно място.</p></div>
+<p>Като „вълната“ на стадион: тя обикаля трибуните, а всеки зрител само става и сяда.</p>
+<p class="def">Звукът е трептене, което се предава от частица на частица. Звуковата вълна пренася енергия, но не и вещество.</p><button class="go nxt">А ако няма частици?</button></div></div>
+
+<div class="sc" hidden><h2>Взривът, който никой не чува</h2><p>Филм. Космически кораб се взривява в открития космос и киното се разтърсва. Ти си в съседния кораб. <b>Какво ще чуеш наистина?</b></p>
+<div class="opts" data-ok="2"><button>Същия взрив, само че по-тихо</button><button>Взрива, но със закъснение</button><button>Нищо</button></div>
+<div class="after" hidden><p class="say"></p><p>Провери сам. Будилникът звъни под стъклен похлупак. Пусни го и започни да изтегляш въздуха.</p>
+<div class="lab"><svg viewBox="0 0 320 190" role="img" aria-label="Будилник под стъклен похлупак"><g id="dots" fill="#7FAEFF"></g><g id="bell"><path d="M132 158l-9 12M188 158l9 12" stroke="#F5B700" stroke-width="7" stroke-linecap="round"/><circle cx="135" cy="80" r="14" fill="#C98F00"/><circle cx="185" cy="80" r="14" fill="#C98F00"/><circle cx="160" cy="123" r="42" fill="#F5B700"/><circle cx="160" cy="123" r="32" fill="#fff"/><path d="M160 102v21l15 9" fill="none" stroke="#1C2333" stroke-width="5" stroke-linecap="round"/></g><path d="M80 172V95a80 80 0 0 1 160 0v77" fill="none" stroke="#CFE0FF" stroke-width="4"/><path d="M96 98q4-38 32-54" fill="none" stroke="#fff" stroke-width="4" opacity=".5" stroke-linecap="round"/><rect x="58" y="172" width="204" height="10" rx="5" fill="#8794B5"/></svg>
+<button class="go" id="ring">Пусни будилника</button><label for="air">Въздух под похлупака: <span id="airv">100</span> %</label><input id="air" type="range" min="0" max="100" value="100"><p id="airt" aria-live="polite">Пусни звука на телефона.</p></div>
+<p class="def">На звука му трябва среда: газ, течност или твърдо тяло. Във вакуум няма какво да трепти и звук няма.</p><button class="go nxt">Последно: измери буря</button></div></div>
+
+<div class="sc" hidden><h2>На колко километра е бурята?</h2><p>Светкавицата и гърмът стават едновременно. Светлината стига до теб почти веднага, а звукът изостава. Значи закъснението издава разстоянието.</p>
+<p>Натисни „Светкавица“. <b>Щом чуеш гърма, натисни пак.</b></p>
+<div class="lab" id="storm"><svg viewBox="0 -16 320 166" role="img" aria-label="Буреносен облак"><path d="M70 74a28 28 0 0 1 22-46a40 40 0 0 1 74-8a34 34 0 0 1 58 14a26 26 0 0 1 14 40z" fill="#5C6B92"/><path id="bolt" d="M168 74l-26 36h18l-12 34 38-46h-19l15-24z" fill="#F5B700" opacity="0"/><path d="M0 150v-14l40-8 44 10 60-6 70 8 50-10 56 8v12z" fill="#0A1020"/></svg>
+<button class="go" id="fl">Светкавица</button><p id="flt" aria-live="polite">Всяка светкавица пада на различно място.</p></div>
+<div id="fin" hidden><p class="def">Скоростта на звука във въздуха е около 340 m/s. Затова на всеки 3 секунди между светкавицата и гърма се пада около 1 километър.</p>
+<p>Следващия път, когато загърми наистина, вече знаеш какво да броиш.</p>
+<h3>Най-важното (чак сега, за преговор)</h3><ul><li>Източник на звука е трептящо тяло.</li><li>Звукът е вълна: пренася енергия, но не и вещество.</li><li>Разпространява се в газове, течности и твърди тела, но не и във вакуум.</li><li>Във въздуха скоростта му е около 340 m/s, а в стомана е около 17 пъти по-голяма.</li></ul></div></div>
+
+<details><summary>Същият урок „Звук“, както е на сайта сега</summary><h3>Най-важното</h3><ul><li>Източниците на звук са трептящи тела. Трептенията често не се забелязват, защото са с голяма честота и малка амплитуда – топче до звучащ камертон отскача</li><li>Звукът се разпространява в газове, течности и твърди тела, но не и във вакуум. Будилник под похлупак, от който е изтеглен въздухът, не се чува</li><li>Звукът се разпространява като вълна (като вълните около камъче във водата): частиците трептят около равновесните си положения и предават енергията нататък. Вълната пренася енергия, но не и вещество</li><li>Скоростта на звука във въздух е около 340 m/s. В течности и твърди тела е по-голяма (в стомана – около 17 пъти). Зависи и от температурата: v ≈ (331 + 0,6·t) m/s</li><li>Звукът се отразява – така се получава ехо. В зала, покрита с мек плат, ехо няма, защото платът поглъща звука. Високоговорителят превръща електричните сигнали в трептене на мембрана</li></ul><h3>Речник</h3><p class="term"><b>източник на звук</b>трептящо тяло – линийка, струна, камертон, гласните струни на човека</p><p class="term"><b>звукова вълна</b>трептенията на източника се предават от частица на частица в средата като области на сгъстяване и разреждане</p><p class="term"><b>честота на звука</b>честотата, с която трептят частиците на средата; равна е на честотата на източника</p><p class="term"><b>скорост на звука</b>скоростта, с която звуковата вълна се отдалечава от източника; във въздух около 340 m/s, в течности и твърди тела – по-голяма</p><p class="term"><b>ехо</b>отразеният звук – при отражение от скала, стена или друга граница между две среди</p></details>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const tab=b=>{$('A').hidden=b;$('B').hidden=!b;$('tA').setAttribute('aria-pressed',!b);$('tB').setAttribute('aria-pressed',b);scrollTo(0,0);hush()};
+$('tA').onclick=()=>tab(false);$('tB').onclick=()=>tab(true);
+const say=[
+['Секунди стигат за буря наблизо. Тук разстоянието е 4800 километра.','За 5 минути звукът минава около 100 километра. Остават му още 4700.','Позна. Ето сметката:'],
+['Ако въздухът беше стигнал дотам, щеше да е ураган, а не звук.','Точно така. Виж как става:','Прахът лети много по-бавно и не гърми. Виж какво се движи наистина:'],
+['Така е в киното. В космоса обаче няма въздух, който да донесе звука.','Закъснение има, когато звукът пътува. Тук няма по какво да пътува.','Да. Филмите лъжат, защото тихият взрив е скучен за киното.']];
+const scs=[...document.querySelectorAll('.sc')];
+scs.forEach((s,i)=>{const o=s.querySelector('.opts');if(o)o.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const all=[...o.children],n=all.indexOf(b),ok=+o.dataset.ok;
+ all.forEach(x=>x.disabled=true);all[ok].classList.add('good');all[ok].append(' ✓');if(n!==ok)b.classList.add('bad');
+ const a=s.querySelector('.after');a.querySelector('.say').textContent=say[i][n];a.hidden=false;if(i===1)wave()};
+ const n=s.querySelector('.nxt');if(n)n.onclick=()=>{hush();n.hidden=true;scs[i+1].hidden=false;scs[i+1].scrollIntoView({behavior:still?'auto':'smooth',block:'start'})}});
+document.documentElement.style.scrollPaddingTop='72px';
+// частиците
+let on=false;function wave(){if(on)return;on=true;const c=$('cv'),x=c.getContext('2d');
+ const f=t=>{const w=c.clientWidth,r=Math.min(3,devicePixelRatio||1);if(w&&!$('B').hidden){if(c.width!==Math.round(w*r)){c.width=Math.round(w*r);c.height=150*r;c.style.height='150px'}
+  x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,150);const g=13,m=Math.round(w/g/2),K=2*Math.PI/150;
+  for(let i=-1;i<w/g+1;i++)for(let j=0;j<8;j++){const X=i*g+(j%2)*5,px=X+11*Math.sin(K*X-t/420),me=i===m&&j===4;if(me)continue;x.fillStyle='#7FAEFF';x.beginPath();x.arc(px,12+j*18,3,0,7);x.fill()}
+  const X=m*g;x.strokeStyle='rgba(245,183,0,.6)';x.lineWidth=2;x.beginPath();x.moveTo(X-11,84);x.lineTo(X+11,84);x.stroke();x.fillStyle='#F5B700';x.beginPath();x.arc(X+11*Math.sin(K*X-t/420),84,7,0,7);x.fill()}
+  if(!still)requestAnimationFrame(f)};requestAnimationFrame(f)}
+// звук
+let ac=null,bell=null;const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();return ac}catch(e){return null}};
+let D='';for(let i=0;i<46;i++){const a=i*2.4,r=72*Math.sqrt((i+.5)/46);D+='<circle r="2.6" cx="'+(160+r*Math.cos(a)).toFixed(1)+'" cy="'+(98+r*Math.sin(a)*.92).toFixed(1)+'"/>'}$('dots').innerHTML=D;
+const level=()=>{const v=+$('air').value;$('airv').textContent=v;[...$('dots').children].forEach((c,i)=>c.style.opacity=(i*17%46)/46<v/100?1:0);
+ if(bell&&bell.g)bell.g.gain.setTargetAtTime(.22*(v/100)**1.6,ac.currentTime,.05);
+ $('airt').textContent=!bell?'Първо пусни будилника.':v>70?'Чува се ясно. Изтегляй въздуха.':v>12?'Все по-тихо, а будилникът трепти точно както преди.':v>0?'Едва се чува…':'Тишина. Будилникът още звъни, но няма какво да донесе звука до теб.'};
+function hush(){if(!bell)return;clearInterval(bell.i);if(bell.o)bell.o.forEach(o=>{try{o.stop()}catch(e){}});bell=null;$('bell').removeAttribute('transform');$('ring').textContent='Пусни будилника';level()}
+$('ring').onclick=()=>{if(bell){hush();return}const a=audio();bell={};if(a){const g=a.createGain(),t=a.createGain(),l=a.createOscillator(),lg=a.createGain();g.gain.value=0;t.gain.value=.5;l.type='square';l.frequency.value=11;lg.gain.value=.5;l.connect(lg).connect(t.gain);
+  const o=[1900,2530].map(f=>{const q=a.createOscillator();q.type='triangle';q.frequency.value=f;q.connect(t);q.start();return q});t.connect(g).connect(a.destination);l.start();bell.g=g;bell.o=[...o,l]}
+ let k=0;bell.i=setInterval(()=>{if(!still)$('bell').setAttribute('transform','translate('+(k++%2?1.6:-1.6)+' 0)')},45);$('ring').textContent='Спри будилника';level()};
+$('air').oninput=level;level();$('airt').textContent='Пусни звука на телефона.';
+// бурята
+let st=0,t0=0,real=0,tm=0;
+function boom(){const a=audio();if(!a)return;const n=a.sampleRate*3|0,b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);let y=0;for(let i=0;i<n;i++){y=y*.97+(Math.random()*2-1)*.03;const t=i/a.sampleRate;d[i]=y*9*Math.exp(-t*1.5)*(1+.5*Math.sin(t*17))*Math.min(1,t*60)}
+ const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type='lowpass';f.frequency.value=700;g.gain.value=.9;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start()}
+$('fl').onclick=()=>{if(st===0){hush();audio();st=1;real=2+Math.random()*5;t0=performance.now();$('bolt').style.opacity=1;$('storm').style.background='#3D4F86';setTimeout(()=>{$('bolt').style.opacity=0;$('storm').style.background=''},260);
+  $('fl').textContent='Чух го!';$('flt').textContent='Слушай…';tm=setTimeout(()=>{st=2;boom();$('flt').textContent='Гръм!'},real*1000)}
+ else if(st===1){clearTimeout(tm);st=0;$('fl').textContent='Светкавица';$('flt').textContent='Избърза, още не беше гръмнало. Пробвай пак.'}
+ else{const s=(performance.now()-t0)/1000,m=Math.round(s*340/10)*10,z=(+s.toFixed(1)).toString().replace('.',',');st=0;$('fl').textContent='Нова светкавица';$('flt').textContent='Преброи '+z+' s. Разстоянието е 340 · '+z+' ≈ '+m+' m, тоест около '+(m/1000).toFixed(1).replace('.',',')+' km.';$('fin').hidden=false}};
+}
+</script></body></html>
