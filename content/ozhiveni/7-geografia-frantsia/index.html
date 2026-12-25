@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Франция</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Unbounded:wght@700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#FFF6DF;color:#2B2338;font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:700 24px/1.2 Unbounded,Nunito,sans-serif;margin:0 0 12px;text-wrap:balance}h2{font-size:21px}
+p{margin:0 0 14px}.w{max-width:560px;margin:auto;padding:22px 16px}
+section{border-top:10px solid #fff}section.a{background:#E4EEF9}section.k{background:#241D33;color:#FBF3E2}section.e{background:#fff}
+button{font:800 17px/1.3 Nunito,system-ui,sans-serif;cursor:pointer;color:inherit;min-height:52px;border-radius:16px;border:2px solid #C9B98F;background:#fff;padding:8px 18px}
+button:focus-visible,.h:focus-visible,input:focus-visible,.pl:focus-visible{outline:3px solid #2F6FDB;outline-offset:2px}
+.go{background:#2F4FA8;border-color:#2F4FA8;color:#fff}.k .go{background:#FFC93C;border-color:#FFC93C;color:#241D33}
+.go:disabled{opacity:.45;cursor:default}
+svg.m{display:block;width:100%;border-radius:20px;background:#BBDDF2;user-select:none;-webkit-user-select:none;margin:0 0 12px}
+.h{cursor:ns-resize;touch-action:none;outline:0}.pl{cursor:pointer;outline:0}
+.lg{display:flex;flex-wrap:wrap;gap:6px 18px;font-weight:800;font-size:15px;margin:0 0 14px}.lg span{display:flex;align-items:center;gap:7px}.lg i{width:22px;height:14px;border-radius:4px;display:block}
+.vs{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 14px}.vs b{color:#2F4FA8}.k .vs b{color:#FFC93C}
+.def{background:#2F4FA8;color:#fff;border-radius:18px;padding:16px 18px;font-size:18px;font-weight:700}
+.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}.pk button{padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:16px}.pk button[aria-pressed=true]{border-color:#2F4FA8;box-shadow:inset 0 0 0 2px #2F4FA8}.pk svg{width:52px;height:44px}.pk small{font-weight:700;font-size:13px;min-height:19px;color:#3D6A12}
+#out{min-height:6.2em;margin:0 0 6px}
+#hob{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:0 0 14px}#hob i{aspect-ratio:1;border-radius:50%;border:3px solid #6B5E86;background:radial-gradient(circle,#FF7A3D 0 28%,#B93A17 30% 42%,#FF7A3D 44% 58%,#6E2413 60%);display:block}
+#hob i.off{background:radial-gradient(circle,#3A3150 0 28%,#2C2440 30% 42%,#3A3150 44% 58%,#2C2440 60%);border-color:#463B5E}
+input[type=range]{width:100%;height:44px;accent-color:#FFC93C;margin:0}
+label{font-weight:800;display:block}
+.ch{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}.ch button{font-size:22px;padding:8px}.ch button.y{border-color:#2F4FA8;box-shadow:inset 0 0 0 2px #2F4FA8}
+#tb{display:block;width:100%;margin:0 0 12px}
+h3{font:700 16px Unbounded,Nunito,sans-serif;color:#2F4FA8;margin:28px 0 10px}ul{margin:0;padding-left:20px}li{margin-bottom:9px}.sm{font-size:15px;color:#5D536E}
+.in{animation:in .4s ease-out both}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.in{animation:none}}
+</style></head><body>
+<div class="w"><h1>Границата, която я няма на картата</h1>
+<p>През Франция минава граница. Без бариери, без митничари и на никоя карта няма да я намериш. От едната ѝ страна от векове готвят с краве масло, а от другата със зехтин.</p>
+<p id="task"><b>Къде минава според теб?</b> Дърпай двете дръжки. Над линията остава маслото, под нея зехтинът.</p>
+<svg class="m" id="m1" viewBox="0 0 360 341" role="group" aria-label="Карта на Франция с линия, която можеш да местиш"></svg>
+<div class="lg" id="lg" hidden><span><i style="background:#F7C62F"></i>краве масло</span><span><i style="background:#6E9A2B"></i>зехтин</span><span><i style="background:#D9693B"></i>гъша мас</span></div>
+<button class="go" id="ok">Готово, покажи истинската</button>
+<div id="r1" hidden><div class="vs"><b>Ти</b><span id="you"></span><b>Наистина</b><span>Не е една линия. Зехтинът държи само ивицата край Средиземно море. В Гренобъл, макар да е на юг, готвят с масло. А в Тулуза и Бордо не ползват нито едното, нито другото. Там готвят с <strong>гъша мас</strong>.</span></div>
+<p class="sm">Говорим за традиционната, бабината кухня. Границите са размити, а в неоцветената част се е ползвала и свинска мас.</p>
+<button class="go" id="n1">Защо точно там?</button></div></div>
+
+<section class="a" id="s2" hidden><div class="w"><h2>Масло, зехтин и гъша мас не падат от небето</h2>
+<p>За масло трябва крава. За зехтин трябва маслина. За гъша мас трябва много добре хранена гъска. Намери на всяка къде ѝ е най-добре: избери я и докосни място на картата.</p>
+<div class="pk" id="pk"></div>
+<svg class="m" id="m2" viewBox="0 0 360 341" role="group" aria-label="Карта с четири места"></svg>
+<p id="out" aria-live="polite">Коя ще настаниш първа?</p>
+<div id="r2" hidden><p class="def">По Атлантика климатът е умерен океански: мека зима, прохладно лято, дъжд през цялата година. На юг е средиземноморски: мека зима и горещо, сухо лято.</p>
+<p>Ето я цялата верига. Океанът носи дъжд, дъждът храни тревата, тревата храни кравата, а кравата дава маслото. Границата в тигана всъщност е граница в климата. А Алпите я объркват, защото във високото е хладно и зелено и на юг.</p>
+<p>Равнините на север са за пшеница, затова Франция е страна на багетата. По брой на говедата е първа в Европа.</p>
+<p>А лозята? Те искат слънце и топло лято, затова повечето са на юг от Париж. <b>Лозарство</b> се нарича отглеждането на лози за грозде и вино. По производство на вино Франция е втора в Европа, след Италия.</p>
+<button class="go" id="n2">Да сготвим</button></div></div></section>
+
+<section class="k" id="s3" hidden><div class="w"><h2>Десет котлона</h2>
+<p>Вечерята е на печката и всички котлони работят. Токът във Франция идва от различни места. Да речем, че всеки котлон е една десета от него.</p>
+<p>Ако спрат атомните централи, колко котлона ще угаснат?</p>
+<div id="hob" role="img" aria-label="Десет включени котлона"></div>
+<label for="g">Моят залог: <span id="gv">3</span></label><input id="g" type="range" min="0" max="10" value="3">
+<button class="go" id="off">Спри атомните централи</button>
+<div id="r3" hidden><div class="vs" style="margin-top:6px"><b>Ти</b><span id="you3"></span><b>Наистина</b><span>Угасват седем. През 2025 г. атомните централи са дали около 68% от тока на Франция, един от най-високите дялове в света.</span></div>
+<p>Трите, които още светят, са водата, вятърът и слънцето с още малко газ. В планините реките са бързи, затова по горните им течения има водноелектрически централи.</p>
+<p class="def" style="background:#FFC93C;color:#241D33">Ядрена енергетика: производство на ток в атомни централи.</p>
+<button class="go" id="n3">Гостите идват</button></div></div></section>
+
+<section class="e" id="s4" hidden><div class="w"><h2>На масата има двама французи</h2>
+<p>Във Франция живеят около 67 милиона души. Ако ги сбием до двама домакини, колко чужди туристи ще седнат при тях за една година?</p>
+<svg id="tb" viewBox="0 0 360 150" role="img" aria-label="Маса с двама домакини"></svg>
+<div class="ch" id="ch"><button>1</button><button>2</button><button>3</button><button>6</button></div>
+<div id="r4" hidden><div class="vs"><b>Ти</b><span id="you4"></span><b>Наистина</b><span>Трима. През 2025 г. са дошли 102 милиона чужденци, повече от населението на самата страна. Никоя друга държава не посреща толкова.</span></div>
+<p>Идват за Париж, за морето, за ските в Алпите. И за яденето, разбира се.</p>
+<p>Но Франция не живее само от гости. Помниш ли Тулуза с гъшата мас? В същия град сглобяват огромни пътнически самолети. Страната прави още автомобили, кораби, лекарства и модни дрехи, а по парфюми и козметика е сред първите в света.</p>
+<p>Готвят различно, говорят и различни местни езици, но държавата е една: република, начело с президент, който се избира за пет години.</p>
+<h3>Най-важното</h3><ul>
+<li>Франция е най-голямата по площ страна в Западна Европа. Излиза на Атлантическия океан и на Средиземно море. Столицата е Париж.</li>
+<li>Релефът е разнообразен: равнини на север и запад, Централният масив в средата, Алпите на изток и югоизток, Пиренеите на юг. Главни реки: Сена, Лоара, Гарона, Рона.</li>
+<li>Климатът е умерен океански по Атлантика и средиземноморски на юг.</li>
+<li>Селското стопанство е силно: пшеница, царевица, лозя, маслини, говеда.</li>
+<li>Индустрията е модерна: автомобили, самолети, кораби, лекарства, мода, парфюми и козметика.</li>
+<li>Около две трети от тока идва от атомни централи.</li>
+<li>Франция е най-посещаваната страна в света.</li></ul>
+<button id="re" style="margin-top:12px">Отначало</button></div></div></section>
+<script>
+{
+const D={"fr": "M351,295L352,309L348,316L348,323L343,335L337,330L335,328L336,324L333,322L333,316L330,316L332,312L332,311L330,308L329,306L332,304L330,302L329,302L332,295L335,293L340,291L342,289L346,290L346,290L348,279L349,279L350,281L350,292ZM98,177L100,179L103,182L102,185L98,180ZM302,130L297,130L296,129L294,129L290,132L293,134L285,144L280,147L279,153L272,160L271,164L272,166L272,169L269,172L269,174L271,174L274,172L276,170L275,168L279,164L287,165L288,170L287,173L293,181L288,185L288,188L293,196L296,199L294,204L289,208L285,208L284,209L284,210L287,215L292,218L293,222L292,223L289,229L290,235L292,237L300,242L307,241L308,244L304,251L304,254L302,254L301,255L297,258L289,265L286,267L285,271L283,273L272,278L270,277L265,277L262,274L256,272L254,268L248,268L248,265L239,267L228,264L224,260L221,261L218,264L206,274L201,283L202,294L205,299L197,298L192,301L192,302L181,300L177,302L176,302L175,299L170,297L170,295L170,293L165,292L163,294L161,290L148,286L146,286L145,291L136,290L135,289L129,291L123,286L116,287L112,282L108,282L103,279L100,278L100,277L98,279L96,278L97,272L89,269L88,266L92,265L96,261L99,246L101,227L103,224L105,223L103,221L101,224L102,207L105,195L111,200L112,202L114,209L117,213L115,210L112,197L102,188L102,187L106,188L104,181L103,168L98,167L89,161L82,151L82,148L83,144L82,141L79,140L81,136L83,136L90,138L84,135L75,136L72,135L71,132L74,129L71,127L66,128L65,127L67,125L65,124L61,125L59,124L57,122L50,121L49,120L39,117L30,117L27,112L21,110L23,108L28,107L30,106L25,104L24,102L25,101L32,101L28,99L20,99L19,96L20,93L25,90L36,87L44,87L49,84L55,83L60,85L68,93L73,89L82,90L84,92L86,88L88,90L98,89L96,88L94,84L93,71L88,61L87,58L87,55L93,55L98,54L101,55L101,61L104,65L118,66L126,68L133,64L140,62L140,62L137,62L133,60L133,59L134,54L144,49L159,44L163,41L167,35L166,34L167,19L169,14L175,10L189,7L190,12L190,14L194,19L196,20L202,18L205,22L206,26L214,28L216,34L217,32L222,33L224,33L227,36L226,39L227,41L226,45L232,46L236,45L238,44L239,41L242,39L243,39L241,45L242,47L243,51L246,51L253,55L258,60L265,59L270,63L275,61L280,63L282,64L286,72L287,72L290,71L293,72L293,74L303,72L305,75L307,76L319,79L319,81L312,90L309,102L307,106L305,122L306,125L307,125L304,127Z", "ot": "M97,272L96,278L97,279L100,277L103,279L112,282L116,287L123,286L129,291L145,291L146,286L148,286L161,290L163,294L165,292L170,293L170,297L176,302L181,300L192,302L192,301L197,298L205,299L207,304L204,305L206,316L200,322L184,332L178,338L167,341L0,341L0,261L25,266L46,263L59,268L63,265L76,269L88,266L89,269ZM265,59L258,60L253,55L243,51L241,45L242,39L236,45L226,45L227,36L222,33L216,34L214,28L206,26L202,18L196,20L194,19L190,14L189,7L201,0L360,0L360,244L346,236L334,232L329,235L316,250L304,254L304,251L308,244L307,241L300,242L290,235L289,229L293,222L292,218L287,215L284,209L289,208L294,204L296,199L288,186L293,181L287,173L287,165L279,164L275,168L276,170L274,172L270,174L269,172L272,169L271,163L273,158L279,153L280,147L285,144L293,134L290,132L292,130L296,129L301,130L307,125L305,122L307,106L312,90L319,81L319,79L307,76L303,72L293,74L290,71L286,72L280,63L274,61L270,63ZM148,12L135,18L125,16L112,18L97,14L99,16L95,19L83,19L84,23L83,24L76,22L74,24L60,20L51,23L45,36L42,36L33,31L20,34L14,38L11,43L9,43L4,40L0,42L0,38L6,36L16,26L24,18L25,11L30,9L33,3L54,4L61,0L163,0L162,5L154,9L152,13ZM100,18L105,21L101,24L94,21Z", "o": "M179,290L188,263L214,243L239,229L260,243L283,246L298,240L301,242L307,241L308,242L304,251L304,254L297,258L286,267L283,273L272,278L265,277L262,274L256,272L254,268L248,268L248,265L239,267L228,264L224,260L221,261L206,274L204,277L201,286L202,294L205,299L197,298L192,301L192,302L182,300ZM352,308L348,316L348,325L343,335L335,328L336,324L333,322L333,316L330,316L332,311L330,308L329,306L332,304L329,302L335,293L340,291L342,289L346,290L347,282L349,279Z", "g": "M116,192L160,196L179,223L183,263L174,287L174,299L170,297L170,293L165,292L163,294L161,290L148,286L146,286L145,291L142,291L135,289L129,291L123,286L116,287L112,282L103,279L100,277L97,279L96,278L97,272L89,269L88,266L92,265L96,261L101,227L105,223L103,221L101,224L105,195L111,200L114,209L117,213L115,210L112,197L108,193Z", "b": "M273,159L271,164L272,166L272,169L269,172L269,174L274,172L276,170L275,168L279,164L287,165L288,170L287,173L293,181L288,186L296,199L294,204L289,208L284,209L287,215L292,218L293,222L289,228L279,229L260,223L260,182L269,159ZM206,26L207,101L183,125L137,148L104,169L89,161L82,151L82,148L83,144L79,140L81,136L83,136L90,138L84,135L73,135L71,132L74,129L71,127L66,128L67,125L65,124L59,124L57,122L50,121L39,117L30,117L27,112L21,110L30,106L24,102L32,101L28,99L20,99L20,93L36,87L44,87L49,84L55,83L60,85L68,93L73,89L82,90L84,92L86,88L88,90L98,89L94,84L93,71L88,61L87,55L101,55L101,61L104,65L126,68L140,62L140,62L133,60L134,54L144,49L159,44L163,41L167,35L166,34L167,16L175,10L189,7L190,14L194,19L196,20L202,18L204,19Z", "c": {"Брест": [26, 98], "Руан": [156, 63], "Париж": [185, 82], "Гренобъл": [263, 206], "Бордо": [117, 218], "Тулуза": [164, 260], "Монпелие": [220, 259], "Марсилия": [255, 270], "Ница": [299, 256]}, "h": 341},$=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const K={b:['#F7C62F','масло'],o:['#6E9A2B','зехтин'],g:['#D9693B','гъша мас']},Z={'Брест':'b','Руан':'b','Париж':'b','Гренобъл':'b','Бордо':'g','Тулуза':'g','Монпелие':'o','Марсилия':'o','Ница':'o'};
+const base=z=>'<path d="'+D.ot+'" fill="#EDE6D3"/><path d="'+D.fr+'" fill="#FFFDF6" stroke="#8A7A55" stroke-width="1.5"/>'+(z?'<defs><clipPath id="cf"><path d="'+D.fr+'"/></clipPath><filter id="bl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs><g clip-path="url(#cf)">'+Object.keys(K).map((k,i)=>'<path class="in" style="animation-delay:'+i*.5+'s" d="'+D[k]+'" fill="'+K[k][0]+'" opacity=".9" filter="url(#bl)"/>').join('')+'</g>'+'<path d="'+D.fr+'" fill="none" stroke="#8A7A55" stroke-width="1.5"/>':'');
+const tx=(x,y,t,s=13,a='middle',c='#2B2338')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" font-size="'+s+'" font-weight="800" font-family="Nunito,system-ui,sans-serif" fill="'+c+'" stroke="#fff" stroke-width="3.5" paint-order="stroke" stroke-linejoin="round">'+t+'</text>';
+const seas=tx(50,236,'Атлантически',12,'middle','#2B6C96')+tx(50,250,'океан',12,'middle','#2B6C96')+tx(232,318,'Средиземно море',12,'middle','#2B6C96');
+// ---- 1. границата
+let L=[120,120],done1=false;
+const yAt=x=>L[0]+(L[1]-L[0])*(x-24)/312;
+const city=(n,z)=>{const[x,y]=D.c[n],left=n==='Марсилия';return'<circle cx="'+x+'" cy="'+y+'" r="5" fill="'+(z?K[Z[n]][0]:'#2B2338')+'" stroke="#2B2338" stroke-width="2"/>'+tx(x,n==='Марсилия'?y+18:y-10,n,12)};
+$('m1').innerHTML='<g id="ba"></g><g id="ln"></g>'+[0,1].map(i=>'<g class="h" data-i="'+i+'" tabindex="0" role="slider" aria-label="'+(i?'Дясна':'Лява')+' дръжка на границата" aria-valuemin="20" aria-valuemax="320"><circle r="30" fill="#fff" opacity="0"/><circle r="15" fill="#2F4FA8" stroke="#fff" stroke-width="3"/><path d="M-5,-2L0,-8L5,-2M-5,2L0,8L5,2" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>').join('');
+const HS=[...$('m1').querySelectorAll('.h')];
+function d1(){$('ba').innerHTML=base(done1)+seas+Object.keys(Z).map(n=>city(n,done1)).join('');line()}
+function line(){$('ln').innerHTML='<line x1="24" y1="'+L[0]+'" x2="336" y2="'+L[1]+'" stroke="#2F4FA8" stroke-width="'+(done1?3:5)+'" stroke-linecap="round" '+(done1?'stroke-dasharray="3 8"':'')+'/>'+(done1?tx(336,L[1]-9,'ти',15,'end','#2F4FA8'):tx(180,Math.max(16,yAt(180)-12),'масло',15,'middle','#8A6500')+tx(180,yAt(180)+24,'зехтин',15,'middle','#41610F'));HS.forEach((h,i)=>{h.setAttribute('transform','translate('+(i?336:24)+' '+L[i]+')');h.setAttribute('aria-valuenow',Math.round(L[i]))})}
+const cl=v=>Math.max(20,Math.min(320,v));
+HS.forEach((h,i)=>{h.onpointerdown=e=>{if(done1)return;h.setPointerCapture(e.pointerId);h.on=1;e.preventDefault()};h.onpointermove=e=>{if(!h.on)return;const r=$('m1').getBoundingClientRect();L[i]=cl((e.clientY-r.top)*341/r.height);line()};h.onpointerup=h.onpointercancel=()=>h.on=0;h.onkeydown=e=>{const q={ArrowUp:-8,ArrowDown:8}[e.key];if(q&&!done1){L[i]=cl(L[i]+q);line();e.preventDefault()}}});
+$('ok').onclick=()=>{done1=true;HS.forEach(h=>h.style.display='none');d1();$('ok').hidden=true;$('task').hidden=true;$('lg').hidden=false;
+ const N=Object.keys(Z).filter(n=>Z[n]!=='g'),good=N.filter(n=>(D.c[n][1]<yAt(D.c[n][0]))===(Z[n]==='b')),bad=N.filter(n=>!good.includes(n));
+ $('you').textContent=bad.length?'Позна '+good.length+' от '+N.length+' града. Размина се за: '+bad.join(', ')+'.':'Позна и седемте града, в които се готви с масло или зехтин.';$('r1').hidden=false};
+$('n1').onclick=()=>show('s2','n1');
+function show(s,b){$(b).hidden=true;$(s).hidden=false;$(s).scrollIntoView({behavior:still?'auto':'smooth',block:'start'})}
+// ---- 2. кой къде живее
+const I={c:'<svg viewBox="0 0 52 44" aria-hidden="true"><path d="M8 16h26q6 0 6 6v8H8z" fill="#fff" stroke="#2B2338" stroke-width="2"/><path d="M14 16q6 8 11 0zM30 30q1-7 8-6v6z" fill="#2B2338"/><path d="M11 30v9M17 30v9M31 30v9M37 30v9M8 18q-5 2-3 11" stroke="#2B2338" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 9h11l2 10q-7 6-13 0z" fill="#fff" stroke="#2B2338" stroke-width="2"/><path d="M37 17h11l-1 4q-5 3-9 0z" fill="#F2A7A0"/><circle cx="40" cy="13" r="1.5"/><circle cx="45" cy="13" r="1.5"/></svg>',
+m:'<svg viewBox="0 0 52 44" aria-hidden="true"><path d="M6 36Q24 26 46 8" stroke="#6B5A33" stroke-width="3" fill="none" stroke-linecap="round"/><g fill="#8DB04A" stroke="#3F5A17" stroke-width="1.5"><path d="M18 30Q8 24 9 13Q19 17 18 30ZM30 22Q22 14 25 4Q34 10 30 22ZM40 14Q50 16 50 26Q41 24 40 14Z"/></g><ellipse cx="25" cy="35" rx="6" ry="7.5" fill="#4C3A5E" stroke="#2B2338" stroke-width="1.5"/><ellipse cx="37" cy="28" rx="5.5" ry="7" fill="#6E9A2B" stroke="#2B2338" stroke-width="1.5"/></svg>',
+g:'<svg viewBox="0 0 52 44" aria-hidden="true"><path d="M6 22Q10 36 24 36Q42 36 40 22L38 10Q37 4 32 5Q28 6 30 12Q32 20 26 20Q16 18 6 22Z" fill="#fff" stroke="#2B2338" stroke-width="2" stroke-linejoin="round"/><path d="M38 8l9 3-9 3z" fill="#F08A24" stroke="#2B2338" stroke-width="1.5" stroke-linejoin="round"/><circle cx="34" cy="9" r="1.6"/><path d="M12 26q8 7 17 1" stroke="#2B2338" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M20 36v5h5M28 36v5h5" stroke="#F08A24" stroke-width="3" fill="none" stroke-linecap="round"/></svg>'};
+const A={c:'Крава',m:'Маслина',g:'Гъска'},Pz={br:['Бретан',52,104],al:['Алпите',282,196],pr:['Прованс',262,262],ga:['Гаскония',146,262]};
+const T={c:{br:[1,'Океанът праща дъжд дори през юли. Тревата расте сама, кравата не вдига глава от нея. Млякото тече, маслото е готово.'],al:[1,'Горе по планинските пасища лятото е прохладно и тревата е сочна. Затова и тук, на юг, готвят с масло.'],pr:[0,'Няма дъжд от седмици. До август тревата е станала на слама, а кравата те гледа с укор.'],ga:[0,'Няма да ѝ е зле. Но земята тук е топла и плодородна и фермерът я пази за друго растение. Коя ли го яде?']},
+m:{br:[0,'Зимата е мека и дървото може и да оцелее. Но лятото е прохладно и облачно и маслините не узряват. Имаш красив храст.'],al:[0,'През зимата студът пада под минус 12 градуса. Маслината не го издържа. През пролетта имаш дърва за огрев.'],pr:[1,'Мека зима и горещо, сухо лято. Дървото е свикнало да пие малко. Точно тук Франция прави зехтина си.'],ga:[0,'Расте някоя и друга година, после идва един студен януари и край. Никой не чака зехтин от такова място.']},
+g:{br:[0,'Гъската ще живее навсякъде, не е капризна. Но за да стане тлъста, иска царевица, а за нея тук лятото е прохладно.'],al:[0,'На стръмното няма ниви. Гъската се разхожда, гледката е чудесна, мас няма.'],pr:[0,'Царевицата иска много вода, а тук лятото е сухо. Гъската остава слаба. За съжаление и ти.'],ga:[1,'Топло, но и дъжд има. Царевицата расте висока, гъските и патиците я обожават. Оттам идва и маста.']}};
+let sel='',ok={};
+$('pk').innerHTML=Object.keys(A).map(k=>'<button data-k="'+k+'" aria-pressed="false">'+I[k]+A[k]+'<small></small></button>').join('');
+function d2(hit){$('m2').innerHTML=base(0)+Object.entries(Pz).map(([k,[n,x,y]])=>'<g class="pl" data-p="'+k+'" tabindex="0" role="button" aria-label="'+n+'"><circle cx="'+x+'" cy="'+y+'" r="30" fill="'+(hit===k?'#FFE9A8':'#fff')+'" stroke="#2F4FA8" stroke-width="'+(hit===k?4:2)+'" opacity=".95"/>'+(hit===k&&sel?'<g transform="translate('+(x-23)+' '+(y-21)+') scale(.88)">'+I[sel].replace(/<\/?svg[^>]*>/g,'')+'</g>':Object.keys(A).filter(q=>ok[q]===k).map(q=>'<g transform="translate('+(x-23)+' '+(y-21)+') scale(.88)">'+I[q].replace(/<\/?svg[^>]*>/g,'')+'</g>').join(''))+tx(x,k==='pr'?y+45:y-36,n,14)+'</g>').join('')}
+$('pk').onclick=e=>{const b=e.target.closest('button');if(!b)return;sel=b.dataset.k;[...$('pk').children].forEach(q=>q.setAttribute('aria-pressed',q===b));$('out').textContent=A[sel]+'. Къде ще я пуснеш?'.replace('пуснеш',sel==='m'?'засадиш':'пуснеш');d2()};
+const put=e=>{const g=e.target.closest('.pl');if(!g)return;if(!sel){$('out').textContent='Първо избери кого ще настаняваш, отгоре.';return}const p=g.dataset.p,[y,t]=T[sel][p];if(y){ok[sel]=ok[sel]||p;[...$('pk').children].find(b=>b.dataset.k===sel).querySelector('small').textContent={c:'масло ✓',m:'зехтин ✓',g:'гъша мас ✓'}[sel]}
+ d2(p);$('out').innerHTML='<b>'+A[sel]+', '+Pz[p][0]+'.</b> '+t;if(Object.keys(ok).length===3)$('r2').hidden=false};
+$('m2').onclick=put;$('m2').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();const p=e.target.closest('.pl');put(e);if(p)$('m2').querySelector('[data-p='+p.dataset.p+']').focus()}};
+$('n2').onclick=()=>show('s3','n2');
+// ---- 3. котлоните
+$('hob').innerHTML='<i></i>'.repeat(10);$('g').oninput=()=>$('gv').textContent=$('g').value;
+$('off').onclick=()=>{const v=+$('g').value,H=[...$('hob').children];$('g').disabled=true;$('off').disabled=true;[0,6,2,8,4,1,7].forEach((q,i)=>setTimeout(()=>H[q].className='off',still?0:i*260));
+ setTimeout(()=>{$('off').hidden=true;$('hob').setAttribute('aria-label','Седем угаснали и три включени котлона');$('you3').textContent=v===7?'Каза 7. Точно.':'Каза '+v+'. '+(v<7?'Повече са.':'Чак толкова не.');$('r3').hidden=false},still?0:2100)};
+$('n3').onclick=()=>show('s4','n3');
+// ---- 4. масата
+const P=(x,c,i)=>'<g class="in" style="animation-delay:'+i*.35+'s"><circle cx="'+x+'" cy="38" r="17" fill="'+c+'" stroke="#2B2338" stroke-width="2"/><circle cx="'+(x-6)+'" cy="36" r="2"/><circle cx="'+(x+6)+'" cy="36" r="2"/><path d="M'+(x-6)+' 44q6 5 12 0M'+(x-22)+' 88v-14q0-16 22-16t22 16v14z" fill="'+c+'" stroke="#2B2338" stroke-width="2"/></g>';
+const table=n=>{$('tb').innerHTML=[58,112].map((x,i)=>P(x,'#8FB8F0',0)).join('')+[182,236,290].slice(0,n).map((x,i)=>P(x,'#FFC98A',i+1)).join('')+'<rect x="16" y="88" width="328" height="14" rx="7" fill="#A8743F"/><path d="M40 102v40M320 102v40" stroke="#A8743F" stroke-width="10" stroke-linecap="round"/>'+tx(85,124,'домакини',14)+(n?tx(236,124,'гости',14):'');$('tb').setAttribute('aria-label',n?'Маса с двама домакини и трима гости':'Маса с двама домакини')};
+$('ch').onclick=e=>{const b=e.target.closest('button');if(!b||!$('r4').hidden)return;b.className='y';[...$('ch').children].forEach(q=>q.disabled=true);table(3);const v=+b.textContent;$('you4').textContent=v===3?'Каза 3. Точно.':'Каза '+v+'.';$('r4').hidden=false};
+$('re').onclick=()=>{location.reload()};
+d1();d2();table(0);
+}
+</script></body></html>
