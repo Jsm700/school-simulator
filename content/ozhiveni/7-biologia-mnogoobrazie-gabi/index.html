@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Многообразие на гъбите</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Unbounded:wght@700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#EAF1DC;color:#26301F;font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:700 24px/1.2 Unbounded,Nunito,sans-serif;margin:0 0 12px;text-wrap:balance}h2{font-size:21px}
+p{margin:0 0 14px}.w{max-width:560px;margin:auto;padding:22px 16px}
+section{border-top:10px solid #fff}section.a{background:#FBEFD9}section.k{background:#1F2B33;color:#EEF4F2}section.e{background:#fff}
+button{font:800 17px/1.3 Nunito,system-ui,sans-serif;cursor:pointer;color:#26301F;min-height:52px;border-radius:16px;border:2px solid #A9B892;background:#fff;padding:8px 16px}
+button:focus-visible{outline:3px solid #C2410C;outline-offset:2px}
+.go{background:#2F5D3A;border-color:#2F5D3A;color:#fff}.k .go{background:#8FD6B4;border-color:#8FD6B4;color:#1F2B33}
+button:disabled{opacity:.5;cursor:default}
+svg.m{display:block;width:100%;border-radius:20px;margin:0 0 12px}
+.r{display:grid;gap:8px;margin:0 0 14px}.r3{grid-template-columns:repeat(3,1fr)}.r button{padding:8px 6px}
+.r button.y{border-color:#2F5D3A;box-shadow:inset 0 0 0 2px #2F5D3A;opacity:1}
+.def{background:#2F5D3A;color:#fff;border-radius:18px;padding:16px 18px;font-size:18px;font-weight:700}
+.k .def{background:#8FD6B4;color:#1F2B33}
+.vs{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 14px}.vs b{color:#2F5D3A}
+table{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:16px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #A9B892;vertical-align:top}th{font-weight:800}
+.chk{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}.chk button{text-align:left}
+.say{min-height:5em}
+.tl{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;margin:0 0 14px}.tl b{color:#A33A0B;white-space:nowrap}
+.warn{border:3px solid #A33A0B;border-radius:18px;padding:14px 16px;font-weight:700;background:#fff}
+h3{font:700 16px Unbounded,Nunito,sans-serif;color:#2F5D3A;margin:28px 0 10px}ul{margin:0;padding-left:20px}li{margin-bottom:9px}
+.drop{animation:d .6s linear infinite}@keyframes d{from{transform:translateY(-40px)}to{transform:translateY(40px)}}
+.in{animation:in .4s ease-out both}@keyframes in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.in,.drop{animation:none}}
+</style></head><body>
+<div class="w"><h1>Коя отива в кошницата?</h1>
+<p>Две червени гъби една до друга. Едната е <b>булка</b>, от най-вкусните в гората. Другата е <b>червена мухоморка</b> и е силно отровна.</p>
+<svg class="m" id="f" viewBox="0 0 360 270" role="img" aria-label="Две гъби в гората"></svg>
+<p id="t1" class="say" aria-live="polite">Избери булката.</p>
+<div class="r r3" id="p1"><button data-v="0">Лявата</button><button data-v="1">Дясната</button><button data-v="2">Никоя</button></div>
+<button class="go" id="rain" hidden>Заваля</button>
+<div id="look" hidden><div class="r r3"><button data-l="g">Под шапката</button><button data-l="s">Пънчето</button><button data-l="b">Основата</button></div></div>
+<div id="r1" hidden>
+<table><tr><th></th><th>Булка</th><th>Мухоморка</th></tr><tr><th>Под шапката</th><td>златистожълти пластинки</td><td>бели пластинки</td></tr><tr><th>Пънче</th><td>златистожълто</td><td>бяло, с пръстенче</td></tr><tr><th>Основа</th><td>бяло калъфче</td><td>задебелена, без калъфче</td></tr><tr><th>Гора</th><td>широколистна</td><td>иглолистна</td></tr></table>
+<p class="def">Отровен двойник: отровна гъба, която прилича на ядлива. Гъба се разпознава по група белези, никога само по един.</p>
+<p>Тук имаше само две гъби и знаеше, че едната е добра. В гората никой не ти го казва.</p>
+<button class="go" id="n1">Баба знае три проверки</button></div></div>
+
+<section class="a" id="s2" hidden><div class="w"><h2>Три „сигурни“ проверки</h2>
+<p>Ето една бледозелена гъба. Хората си предават три начина да познаеш отровната. Пробвай ги и трите.</p>
+<svg class="m" id="z" viewBox="0 0 360 190" role="img" aria-label="Бледозелена гъба"></svg>
+<div class="chk" id="chk"><button data-c="0">Мирише ли лошо?</button><button data-c="1">Бягат ли червеите от нея?</button><button data-c="2">Почернява ли сребърна лъжица в тенджерата?</button></div>
+<p id="t2" class="say" aria-live="polite"></p>
+<div class="r" id="q2" hidden style="grid-template-columns:1fr 1fr"><button data-v="1">За ядене е</button><button data-v="0">Не я пипам</button></div>
+<div id="r2" hidden><div class="vs"><b>Ти</b><span id="you2"></span><b>Вярното</b><span>Това е зелената мухоморка. Тя причинява повечето смъртни отравяния с гъби по света. Мина и трите проверки.</span></div>
+<div class="tl"><b>Вечеря</b><span>Вкусна е. Никой нищо не усеща.</span><b>След 6 до 24 часа</b><span>Чак сега започват болките в корема и повръщането.</span><b>През това време</b><span>Отровата уврежда черния дроб.</span></div>
+<p>Затова проверките са опасни: дават сигурност, каквато няма. Много отровни гъби имат приятен вкус и мирис, а червеите си ги похапват.</p>
+<p class="warn">Не бери гъби без човек, който наистина ги познава. Ако някой е ял съмнителна гъба, звъни на 112 веднага, без да чакаш да му стане лошо.</p>
+<button class="go" id="n2">Към микроскопа</button></div></div></section>
+
+<section class="k" id="s3" hidden><div class="w"><h2>Чий е този мицел?</h2>
+<p>Отвън гъбите лъжат. Под микроскопа е по-честно. Имаш три проби: <b>мая</b> от кухнята, <b>бял мухъл</b> от забравен хляб и <b>гъба с шапка</b> от гората.</p>
+<svg class="m" id="mi" viewBox="0 0 360 230" role="img" aria-label="Изглед под микроскоп"></svg>
+<p id="t3" class="say" aria-live="polite"></p>
+<div class="r r3" id="p3"><button data-v="0">Маята</button><button data-v="1">Мухълът</button><button data-v="2">Гъбата с шапка</button></div>
+<button class="go" id="nx3" hidden>Следващата проба</button>
+<button class="go" id="n3" hidden>Трите групи</button></div></section>
+
+<section class="e" id="s4" hidden><div class="w"><h2>Три групи, добри и лоши във всяка</h2>
+<p><b>Мухълови гъби.</b> Мицел без напречни стени. Мухлясват хляб, плодове и сладка. Спорите узряват в малки топчета, спорангии, които почерняват, и се разнасят с въздуха.</p>
+<p><b>Торбести гъби.</b> Дрождите са от една клетка: надуват тестото и правят гроздето на вино. Плесените са с много клетки и напречни стени: развалят храна и книги, но от някои се получават антибиотици. Моравото рогче е паразит в класа на ръжта. Преди векове отровата му е попадала в хляба.</p>
+<p><b>Базидиеви гъби.</b> Напречни стени и по две ядра във всяка клетка. Тук са ръждите и главните, паразити по житните растения. Тук са и повечето гъби с шапка: и булката, и мухоморката.</p>
+<p>Групата не ти казва дали гъбата е добра. Булката и мухоморката са в една и съща.</p>
+<h3>Най-важното</h3><ul>
+<li>Мухъловите гъби имат мицел без напречни стени. Спорите им узряват в спорангии.</li>
+<li>Торбестите са едноклетъчни (дрожди) или многоклетъчни с напречни стени (плесени, мораво рогче).</li>
+<li>Базидиевите имат напречни стени и по две ядра в клетка. Сред тях има паразити (ръжди, главни) и повечето ядливи и отровни гъби.</li>
+<li>От някои плесени се получават антибиотици.</li>
+<li>Повечето ядливи гъби имат отровен двойник. Булката прилича на червената мухоморка.</li>
+<li>Отровните гъби не винаги миришат лошо, а червеите ги ядат.</li>
+<li>Гъба се разпознава по група белези. Без знания гъби не се берат.</li></ul>
+<button id="re" style="margin-top:12px">Отначало</button></div></section>
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,I='#26301F';
+const go=(s,b)=>{$(b).hidden=true;$(s).hidden=false;$(s).scrollIntoView({behavior:still?'auto':'smooth',block:'start'})};
+const tx=(x,y,t,s=15,c=I)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+s+'" font-weight="800" font-family="Nunito,system-ui,sans-serif" fill="'+c+'" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">'+t+'</text>';
+// ---- гъбата: k = b булка, m мухоморка, z зелена
+const C={b:{cap:'#E8582A',g:'#F6C945',s:'#F4CF62'},m:{cap:'#D62B1F',wet:'#E2512B',g:'#FFFDF6',s:'#FFFDF6'},z:{cap:'#A9B86A',g:'#FFFDF6',s:'#F4F3DF'}};
+function shroom(x,k,o){const c=C[k],cap=k==='m'&&o.wet?c.wet:c.cap;let h='<g transform="translate('+x+' 0)" stroke="'+I+'" stroke-width="2.5" stroke-linejoin="round">';
+ h+='<path d="M-13 100L-17 205Q0 214 17 205L13 100Z" fill="'+c.s+'"/>';
+ if(k==='m')h+='<path d="M-17 196Q-33 214 -24 232Q0 246 24 232Q33 214 17 196Q0 205 -17 196Z" fill="'+c.s+'"/><path d="M-25 212Q0 224 25 212M-26 222Q0 234 26 222" fill="none" stroke-width="1.8"/>';
+ else h+='<path d="M-30 190L-23 199L-13 193L0 201L13 193L23 199L30 190Q37 236 0 240Q-37 236 -30 190Z" fill="#FFFFFF"/>';
+ h+='<path d="M-14 128Q0 122 14 128L23 146Q0 156 -23 146Z" fill="'+(k==='b'?'#F9DE85':'#fff')+'"/>';
+ h+='<path d="M-70 98Q0 126 70 98Q50 82 0 82Q-50 82 -70 98Z" fill="'+(o.g?c.g:'#6B5B45')+'"/>';
+ if(o.g)for(let i=-5;i<6;i++)h+='<path d="M'+i*3+' 90L'+i*11.5+' '+(111-Math.abs(i)*1.7)+'" stroke-width="1.2"/>';
+ h+='<path d="M-70 98Q-68 34 0 32Q68 34 70 98Q0 74 -70 98Z" fill="'+cap+'"/>';
+ h+='<path d="M-46 62Q-34 46 -14 42" stroke="#fff" stroke-width="5" opacity=".45" fill="none" stroke-linecap="round"/>';
+ if(o.dots)h+=[[-44,72,6],[-22,56,7],[4,46,6],[28,57,7],[48,74,6],[-6,68,6],[20,76,5]].map(d=>'<ellipse cx="'+d[0]+'" cy="'+d[1]+'" rx="'+d[2]*1.2+'" ry="'+d[2]+'" fill="#fff" stroke-width="1.8"/>').join('');
+ return h+'</g>'}
+const grass=(x,y,n,H,c)=>{let h='<path d="M'+(x-48)+' '+y;for(let i=0;i<n;i++){const a=x-48+96*i/n,b=96/n;h+='L'+(a+b*(.3+.4*(i%3)/2))+' '+(y-H*(.75+.25*((i*7)%5)/4))+'L'+(a+b)+' '+y}return h+'Z" fill="'+c+'" stroke="#2F5D3A" stroke-width="1.5" stroke-linejoin="round"/>'};
+const leaves=x=>[[-30,214,'#C98A3C'],[4,222,'#A9652B'],[32,212,'#D9A24E'],[-8,206,'#B8772F'],[-44,228,'#A9652B'],[46,230,'#C98A3C'],[16,236,'#D9A24E'],[-22,236,'#C98A3C']].map((l,i)=>'<path transform="translate('+(x+l[0])+' '+l[1]+') rotate('+(i*47%70-35)+')" d="M-22 0Q0 -17 22 0Q0 17 -22 0ZM-22 0H22" fill="'+l[2]+'" stroke="#6B4319" stroke-width="1.5"/>').join('');
+let ord=Math.random()<.5?['b','m']:['m','b'],st={dots:1},phase=0,drops=0;
+function scene(){let h='<rect width="360" height="270" fill="'+(st.wet?'#B9C9C6':'#CFE6D2')+'"/>';
+ h+=[20,86,180,268,334].map((x,i)=>'<path d="M'+(x-9)+' 0L'+(x-13)+' 200H'+(x+13)+'L'+(x+9)+' 0Z" fill="'+(i%2?'#9DB09A':'#8AA08A')+'"/>').join('')+'<path d="M0 206Q90 192 180 204T360 200V270H0Z" fill="#7C9A55"/>';
+ ord.forEach((k,i)=>{const x=95+i*170;h+=shroom(x,k,{dots:k==='m'&&st.dots,g:st.g,wet:st.wet});if(!st.s)h+=grass(x,214,9,122,'#557F3A')+'<rect x="'+(x-36)+'" y="106" width="72" height="108" rx="6" fill="#557F3A"/>'+grass(x+4,216,10,104,'#6E9A4A')+grass(x-3,218,12,80,'#83AD5A');if(!st.b)h+=leaves(x)});
+ if(drops)h+='<g stroke="#4F86A8" stroke-width="2.5" stroke-linecap="round" class="drop">'+Array.from({length:44},(_,i)=>{const x=(i*83)%360,y=(i*57)%300-20;return'<path d="M'+x+' '+y+'l-4 15"/>'}).join('')+'</g>';
+ if(st.names)ord.forEach((k,i)=>h+=tx(95+i*170,22,k==='b'?'булка':'мухоморка',17,k==='b'?'#2F5D3A':'#A3170D'));
+ $('f').innerHTML=h}
+const pick=[...$('p1').children],lock=v=>pick.forEach(b=>b.disabled=v);
+$('p1').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v,k=ord[v];
+ if(phase===0){if(k==='b'){$('t1').innerHTML='<b>Булката е.</b> Лесно, нали? Белите точки издадоха другата.'}else if(k==='m'){$('t1').innerHTML='<b>Това е мухоморката.</b> Белите точки по шапката са нейни. Булката е другата.'}else $('t1').innerHTML='Предпазливо. Но тук точките помагат: гъбата с белите точки е мухоморката, другата е булката.';lock(true);b.className='y';$('rain').hidden=false}
+ else if(phase===1){$('t1').innerHTML=v===2?'<b>Най-умният отговор.</b> Точките ги няма, шапките са еднакви. Който не е сигурен, не бере. Сега събери още белези.':(k==='b'?'<b>Позна, но хвърли чоп.</b>':'<b>Това беше мухоморката.</b>')+' Дъждът отмива белите точки и шапките стават почти еднакви. По-добрият отговор беше „Никоя“. Сега събери още белези.';pick.forEach(q=>q.className='');b.className='y';lock(true);if(v!==2&&k==='m'||v!==2){ord=Math.random()<.5?['b','m']:['m','b'];scene()}phase=2;$('look').hidden=false}
+ else if(phase===3){if(v===2){$('t1').innerHTML='Сега вече имаш три белега. Жълто отдолу, жълто пънче и бяло калъфче: коя е такава?';return}
+  if(k==='b'){st.names=1;scene();$('t1').innerHTML='<b>Булката.</b> Този път не позна, а я разпозна: три белега сочат към една и съща гъба.';$('p1').hidden=true;$('look').hidden=true;$('r1').hidden=false}else $('t1').innerHTML='<b>Тази е бяла отдолу и пънчето ѝ е бяло.</b> Мухоморката е. Погледни пак двете.'}};
+$('rain').onclick=()=>{$('rain').hidden=true;drops=1;st.wet=1;$('t1').textContent='Вали цяла нощ…';scene();setTimeout(()=>{st.dots=0;scene()},still?0:900);setTimeout(()=>{drops=0;ord=Math.random()<.5?['b','m']:['m','b'];scene();phase=1;pick.forEach(q=>q.className='');lock(false);$('t1').innerHTML='Сутрин е. Пак си в гората, пак две гъби. <b>Коя е булката?</b>'},still?50:2300)};
+const LK={g:'Под едната шапка пластинките са златистожълти, под другата са бели.',s:'Едното пънче е жълто, другото е бяло. И двете имат пръстенче.',b:'Едната расте от бяло калъфче, като от счупено яйце. Другата е само задебелена долу.'};
+$('look').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=b.dataset.l;st[l]=1;b.className='y';scene();$('t1').innerHTML=LK[l]+(st.g&&st.s&&st.b?' <b>Е, коя е булката?</b>':'');if(st.g&&st.s&&st.b&&phase===2){phase=3;pick.forEach(q=>q.className='');lock(false)}};
+$('n1').onclick=()=>go('s2','n1');
+// ---- 2. проверките
+const seen={},CH=['Помириши… приятен мирис. <b>Минава проверката.</b>','Разрязваш я: вътре вече има червейче и му е добре. <b>Минава проверката.</b>','Лъжицата си е лъскава, както беше. <b>Минава проверката.</b>'];
+function green(){let h='<rect width="360" height="190" fill="#DDE9C6"/><path d="M0 160Q180 140 360 160V190H0Z" fill="#8FA765"/><g transform="translate(150 -14) scale(.8)">'+shroom(0,'z',{g:1})+'</g>';
+ if(seen[0])h+='<g class="in" fill="none" stroke="#7B4FA0" stroke-width="4" stroke-linecap="round"><path d="M60 60q10-12 0-24t0-24M80 66q10-12 0-24t0-24"/></g>';
+ if(seen[1])h+='<g class="in"><path d="M136 108q8-10 16 0t16 0" fill="none" stroke="'+I+'" stroke-width="11" stroke-linecap="round"/><path d="M136 108q8-10 16 0t16 0" fill="none" stroke="#F3D9A4" stroke-width="7" stroke-linecap="round"/><circle cx="168" cy="107" r="1.8"/></g>';
+ if(seen[2])h+='<g class="in" stroke="'+I+'" stroke-width="2.5"><path d="M292 88L286 172H298Z" fill="#D5DCE2"/><ellipse cx="292" cy="62" rx="20" ry="29" fill="#E6EBEF"/><path d="M282 52q3-9 10-11" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/></g>';
+ $('z').innerHTML=h}
+$('chk').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const c=+b.dataset.c;seen[c]=1;b.disabled=true;b.textContent+=' ✓ минава';green();$('t2').innerHTML=CH[c];if(seen[0]&&seen[1]&&seen[2]){$('t2').innerHTML+=' Три от три. <b>Ядем ли я?</b>';$('q2').hidden=false}};
+$('q2').onclick=e=>{const b=e.target.closest('button');if(!b)return;b.className='y';[...$('q2').children].forEach(q=>q.disabled=true);$('you2').textContent=b.dataset.v==='1'?'Повярва на проверките. Хората правят същото.':'Не я пипна. Добро решение.';$('r2').hidden=false};
+$('n2').onclick=()=>go('s3','n2');
+// ---- 3. микроскопът
+const lens=s=>'<rect width="360" height="230" fill="#131B21"/><clipPath id="lc"><circle cx="180" cy="115" r="106"/></clipPath><g clip-path="url(#lc)"><rect width="360" height="230" fill="#F4F0DC"/>'+s+'</g><circle cx="180" cy="115" r="106" fill="none" stroke="#5B6F7A" stroke-width="6"/>';
+const nu=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="#7B2D6B"/>';
+const tube=(d,c)=>'<path d="'+d+'" fill="none" stroke="'+I+'" stroke-width="33" stroke-linecap="round"/><path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="28" stroke-linecap="round"/>';
+const yeast=()=>[[130,90,24],[162,72,12],[210,70,22],[236,92,11],[178,130,26],[150,152,12],[236,142,24],[262,122,11],[120,150,18],[200,184,20],[226,190,10],[150,40,15]].map(c=>'<ellipse cx="'+c[0]+'" cy="'+c[1]+'" rx="'+c[2]+'" ry="'+c[2]*.9+'" fill="#E9C46A" stroke="'+I+'" stroke-width="2.5"/>'+(c[2]>14?nu(c[0],c[1]):'')).join('');
+const mold=()=>['33','28'].map((w,i)=>['M50 150Q140 90 200 130T330 100','M178 112Q186 70 160 10'].map(d=>'<path d="'+d+'" fill="none" stroke="'+(i?'#DCEBE6':I)+'" stroke-width="'+w+'" stroke-linecap="round"/>').join('')).join('')+[[96,124],[122,113],[150,110],[180,118],[206,132],[236,143],[262,138],[180,84],[172,50]].map(p=>nu(...p)).join('');
+const bas=()=>{let h=tube('M60 86L310 86','#F2C9B1')+tube('M50 152L310 152','#F2C9B1');[86,152].forEach((y,j)=>[100,160,220,280].forEach(x=>{const q=x+(j?-24:0);h+='<path d="M'+q+' '+(y-15)+'V'+(y+15)+'" stroke="'+I+'" stroke-width="4"/>'+nu(q+14,y-4)+nu(q+28,y+4)}));return h+nu(82,82)+nu(90,92)};
+const M=[[yeast,0,'Отделни кръгли клетки. От някои се подават малки пъпки.','<b>Маята.</b> Всяка гъбичка е една-единствена клетка. От нея израства пъпка и става нова. Дрождите са <b>торбести гъби</b>.'],[bas,2,'Тръбички, разделени със стени. Преброй ядрата във всяка клетка.','<b>Гъбата с шапка.</b> Напречни стени и точно по две ядра в клетка: <b>базидиева гъба</b>.'],[mold,1,'Дълги тръби. Търси стена, която ги прегражда.','<b>Мухълът.</b> Стени няма, ядрата плуват в една обща тръба: <b>мухълова гъба</b>.']],W3=['Маята е от отделни клетки, не от тръби.','При мухъла тръбата няма стени.','Гъбата с шапка е от тръбички със стени и по две ядра.'];
+let q=0;const b3=[...$('p3').children];
+function mic(){$('mi').innerHTML=lens(M[q][0]());$('t3').innerHTML='<b>Проба '+(q+1)+' от 3.</b> '+M[q][2]+' Чия е?'}
+$('p3').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v;if(v!==M[q][1]){$('t3').innerHTML=W3[v]+' Погледни пак.';return}
+ $('t3').innerHTML=M[q][3];b3.forEach(x=>x.disabled=true);b.className='y';$(q<2?'nx3':'n3').hidden=false};
+$('nx3').onclick=()=>{q++;$('nx3').hidden=true;b3.forEach(x=>{x.disabled=M.slice(0,q).some(m=>m[1]===+x.dataset.v);x.className=''});mic()};
+$('n3').onclick=()=>go('s4','n3');
+$('re').onclick=()=>{location.reload()};
+scene();green();mic();
+}
+</script></body></html>
