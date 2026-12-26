@@ -116,3 +116,26 @@
 | 7-math-klett-141-pregovor-triagalnitsi | 26.12.2026 |  |
 | 7-math-klett-142-pregovor-neravenstva | 26.12.2026 |  |
 | 7-math-klett-143-pregovor-usporednitsi | 26.12.2026 |  |
+| 7-bel-ezik-pregovor | 26.12.2026 |  |
+| 7-bel-ezik-mediyni-tekstove | 26.12.2026 |  |
+| 7-bel-ezik-hudozhestven-tekst | 26.12.2026 |  |
+| 7-bel-ezik-leksika | 26.12.2026 |  |
+| 7-bel-ezik-zvukovi-promeni | 26.12.2026 |  |
+| 7-bel-ezik-naklonenie | 26.12.2026 |  |
+| 7-bel-lit-vazrazhdane | 26.12.2026 |  |
+| 7-bel-lit-chintulov | 26.12.2026 |  |
+| 7-bel-lit-chintulov-pesni | 26.12.2026 |  |
+| 7-bel-lit-horey-yamb | 26.12.2026 |  |
+| 7-bel-lit-botev | 26.12.2026 |  |
+| 7-bel-lit-na-proshtavane | 26.12.2026 |  |
+| 7-bel-lit-izrazni-sredstva | 26.12.2026 |  |
+| 7-bel-lit-na-proshtavane-analiz | 26.12.2026 |  |
+| 7-bel-lit-vazov | 26.12.2026 |  |
+| 7-bel-lit-nemili-glava-1 | 26.12.2026 |  |
+| 7-bel-lit-nemili-glava-2 | 26.12.2026 |  |
+| 7-bel-lit-nemili-glava-3 | 26.12.2026 |  |
+| 7-bel-lit-nemili-glava-5 | 26.12.2026 |  |
+| 7-bel-lit-nemili-glava-10 | 26.12.2026 |  |
+| 7-bel-lit-edna-balgarka-chast-1 | 26.12.2026 |  |
+
+**Следващо (по реда на Ясен):** физика (включително „Пречупване на светлината“), химия, биология, география, история, английски. Математика и БЕЛ са пълни към 26.12.2026. Общи рисунки: `geo.py`, `quad.py` (геометрия), `lit.py` (сцени за литература).
