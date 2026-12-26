@@ -195,5 +195,38 @@
 | 7-biologia-rastitelni-tukani | 26.12.2026 |  |
 | 7-biologia-vegetativni-organi | 26.12.2026 |  |
 | 7-biologia-razmnozhitelni-organi | 26.12.2026 |  |
+| 7-biologia-golosemenni | 26.12.2026 |  |
+| 7-biologia-mnogoobrazie-golosemenni | 26.12.2026 |  |
+| 7-biologia-pokritosemenni | 26.12.2026 |  |
+| 7-biologia-mnogoobrazie-gabi | 26.12.2026 |  |
+| 7-biologia-znachenie-na-gabite | 26.12.2026 |  |
+| 7-biologia-zhivotni-obshta | 26.12.2026 |  |
+| 7-biologia-meshesti | 26.12.2026 |  |
+| 7-biologia-chervei-obshta | 26.12.2026 |  |
+| 7-biologia-mnogoobrazie-chervei | 26.12.2026 |  |
+| 7-biologia-chlenestonogi | 26.12.2026 |  |
+| 7-biologia-rakoobrazni-payakoobrazni | 26.12.2026 |  |
+| 7-biologia-nasekomi | 26.12.2026 |  |
+| 7-biologia-rolya-na-nasekomite | 26.12.2026 |  |
+| 7-biologia-mnogoobrazie-chlenestonogi | 26.12.2026 |  |
+| 7-biologia-mekoteli | 26.12.2026 |  |
+| 7-biologia-mnogoobrazie-mekoteli | 26.12.2026 |  |
+| 7-biologia-parazitni-bezgrabnachni | 26.12.2026 |  |
+| 7-biologia-hordovi | 26.12.2026 |  |
+| 7-biologia-ribi | 26.12.2026 |  |
+| 7-biologia-mnogoobrazie-ribi | 26.12.2026 |  |
+| 7-biologia-kostni-ribi-bg | 26.12.2026 |  |
+| 7-biologia-zemnovodni | 26.12.2026 |  |
+| 7-biologia-vlechugi | 26.12.2026 |  |
+| 7-biologia-mnogoobrazie-zemnovodni-vlechugi | 26.12.2026 |  |
+| 7-biologia-ptitsi | 26.12.2026 |  |
+| 7-biologia-mnogoobrazie-ptitsi | 26.12.2026 |  |
+| 7-biologia-bozainici | 26.12.2026 |  |
+| 7-biologia-mnogoobrazie-bozainici | 26.12.2026 |  |
+| 7-biologia-krugovrat-na-veshtestvata | 26.12.2026 |  |
+| 7-biologia-vzaimootnoshenia | 26.12.2026 |  |
+| 7-biologia-bioraznoobrazie-bg | 26.12.2026 |  |
+| 7-biologia-ustoychivo-razvitie-zdrave | 26.12.2026 |  |
+| 7-biologia-zashteni-obekti | 26.12.2026 |  |
 
-**Следващо (по реда на Ясен):** биология от `7-biologia-sporovi-mahove-paprati` нататък (34), география, история, английски. Математика, БЕЛ, физика (без лабораторните) и химия са пълни към 26.12.2026. Общи рисунки: `geo.py`, `quad.py` (геометрия), `lit.py` (литература), `phy.py`, `phy2.py` (физика), `chem.py`, `chem2.py` (химия), `bio.py` (биология).
+**Следващо (по реда на Ясен):** география, история, английски. Математика, БЕЛ, физика (без лабораторните), химия и биология са пълни към 26.12.2026. Общи рисунки: `geo.py`, `quad.py` (геометрия), `lit.py` (литература), `phy.py`, `phy2.py` (физика), `chem.py`, `chem2.py` (химия), `bio.py`–`bio4.py` (биология), `maps.py` (карти).

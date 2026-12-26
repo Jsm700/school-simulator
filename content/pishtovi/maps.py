@@ -1,7 +1,8 @@
 # Карти за пищовите: държавите от content/films/7-geografia-politicheska-karta/countries-50m.json
 from common import *
 films("7-geografia-politicheska-karta")
-import geo
+import importlib.util as _iu   # не „import geo“: в тази папка има друг geo.py (геометрията)
+_sp = _iu.spec_from_file_location("filmgeo", os.path.join(os.path.dirname(os.path.abspath(__file__)), "../films/7-geografia-politicheska-karta/geo.py")); geo = _iu.module_from_spec(_sp); _sp.loader.exec_module(geo)
 SEA = (.82, .91, .97); LANDG = (.91, .89, .84)
 class Map:
     def __init__(s, x, y, w, h, lon0, lat0, scale, clip=(-26, 48, 33, 73)):
