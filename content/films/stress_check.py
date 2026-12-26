@@ -1,6 +1,8 @@
 # от папката на филма: python3 ../stress_check.py [id...] : какво чува моделът (2 пъти) спрямо знака в lines.py; печата само разминаванията
 import sys,re;sys.path[:0]=['.']
 import os,base64,requests
+# СПРЯНО 26.12: всяко пускане прави по 2 платени заявки на реплика към „мислещ“ модел, а и бърка. Ударенията ги решава ухото на Ясен.
+if not os.environ.get('STRESS_OK'): sys.exit('stress_check е спрян (харчи кредит). Само ако Ясен изрично го поиска: STRESS_OK=1')
 def ask(f,q):
     b={"contents":[{"parts":[{"inline_data":{"mime_type":"audio/wav","data":base64.b64encode(open(f,'rb').read()).decode()}},{"text":q}]}]}
     return requests.post("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key="+os.environ["GEMINI_API_KEY"],json=b,timeout=200).json()["candidates"][0]["content"]["parts"][0]["text"].strip()
