@@ -183,5 +183,17 @@
 | 7-himia-periodichen-zakon | 26.12.2026 |  |
 | 7-himia-periodichna-sistema | 26.12.2026 |  |
 | 7-himia-zakonomernosti-ps | 26.12.2026 |  |
+| 7-biologia-organizmovo-raznoobrazie | 26.12.2026 |  |
+| 7-biologia-tsarstvo-moneri | 26.12.2026 |  |
+| 7-biologia-bakterii-parazitni-prokarioti | 26.12.2026 |  |
+| 7-biologia-tsarstvo-protisti | 26.12.2026 |  |
+| 7-biologia-ednokletachni-zhivotni | 26.12.2026 |  |
+| 7-biologia-parazitni-ednokletachni | 26.12.2026 |  |
+| 7-biologia-kolonialni-organizmi | 26.12.2026 |  |
+| 7-biologia-rastenia-obshta | 26.12.2026 |  |
+| 7-biologia-vodorasli | 26.12.2026 |  |
+| 7-biologia-rastitelni-tukani | 26.12.2026 |  |
+| 7-biologia-vegetativni-organi | 26.12.2026 |  |
+| 7-biologia-razmnozhitelni-organi | 26.12.2026 |  |
 
-**Следващо (по реда на Ясен):** биология, география, история, английски. Математика, БЕЛ, физика (без лабораторните) и химия са пълни към 26.12.2026. Общи рисунки: `geo.py`, `quad.py` (геометрия), `lit.py` (литература), `phy.py`, `phy2.py` (физика), `chem.py`, `chem2.py` (химия).
+**Следващо (по реда на Ясен):** биология от `7-biologia-sporovi-mahove-paprati` нататък (34), география, история, английски. Математика, БЕЛ, физика (без лабораторните) и химия са пълни към 26.12.2026. Общи рисунки: `geo.py`, `quad.py` (геометрия), `lit.py` (литература), `phy.py`, `phy2.py` (физика), `chem.py`, `chem2.py` (химия), `bio.py` (биология).
