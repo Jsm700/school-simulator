@@ -98,7 +98,7 @@ const leaves=x=>[[-30,214,'#C98A3C'],[4,222,'#A9652B'],[32,212,'#D9A24E'],[-8,20
 let ord=Math.random()<.5?['b','m']:['m','b'],st={dots:1},phase=0,drops=0;
 function scene(){let h='<rect width="360" height="270" fill="'+(st.wet?'#B9C9C6':'#CFE6D2')+'"/>';
  h+=[20,86,180,268,334].map((x,i)=>'<path d="M'+(x-9)+' 0L'+(x-13)+' 200H'+(x+13)+'L'+(x+9)+' 0Z" fill="'+(i%2?'#9DB09A':'#8AA08A')+'"/>').join('')+'<path d="M0 206Q90 192 180 204T360 200V270H0Z" fill="#7C9A55"/>';
- ord.forEach((k,i)=>{const x=95+i*170;h+=shroom(x,k,{dots:k==='m'&&st.dots,g:st.g,wet:st.wet});if(!st.s)h+=grass(x,214,9,122,'#557F3A')+'<rect x="'+(x-36)+'" y="106" width="72" height="108" rx="6" fill="#557F3A"/>'+grass(x+4,216,10,104,'#6E9A4A')+grass(x-3,218,12,80,'#83AD5A');if(!st.b)h+=leaves(x)});
+ ord.forEach((k,i)=>{const x=95+i*170;h+=shroom(x,k,{dots:k==='m'&&st.dots,g:st.g,wet:st.wet});if(!st.s)h+=grass(x,214,9,122,'#557F3A')+'<rect x="'+(x-36)+'" y="100" width="72" height="114" rx="24" fill="#557F3A"/>'+grass(x+4,216,10,104,'#6E9A4A')+grass(x-3,218,12,80,'#83AD5A');if(!st.b)h+=leaves(x)});
  if(drops)h+='<g stroke="#4F86A8" stroke-width="2.5" stroke-linecap="round" class="drop">'+Array.from({length:44},(_,i)=>{const x=(i*83)%360,y=(i*57)%300-20;return'<path d="M'+x+' '+y+'l-4 15"/>'}).join('')+'</g>';
  if(st.names)ord.forEach((k,i)=>h+=tx(95+i*170,22,k==='b'?'булка':'мухоморка',17,k==='b'?'#2F5D3A':'#A3170D'));
  $('f').innerHTML=h}
