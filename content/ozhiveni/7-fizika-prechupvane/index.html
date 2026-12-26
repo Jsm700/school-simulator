@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Пречупване на светлината</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Unbounded:wght@700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#E7F4F2;color:#12313A;font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:700 24px/1.2 Unbounded,Nunito,sans-serif;margin:0 0 12px;text-wrap:balance}h2{font-size:21px}
+p{margin:0 0 14px}.w{max-width:560px;margin:auto;padding:22px 16px}
+section.d{background:#0E2F3B;color:#E9F6F4}section.y{background:#FFF0CF}section.e{background:#fff}
+button{font:800 17px/1.3 Nunito,system-ui,sans-serif;cursor:pointer;color:#12313A;min-height:52px;border-radius:14px;border:2px solid #8FB9B8;background:#fff;padding:8px 18px}
+button:focus-visible,input:focus-visible,.gr:focus-visible{outline:3px solid #E4572E;outline-offset:2px}
+.go{background:#E4572E;border-color:#E4572E;color:#fff}button:disabled{opacity:.45;cursor:default}
+svg{display:block;width:100%;border-radius:18px;margin:0 0 12px;user-select:none;-webkit-user-select:none}
+svg text{font-family:Nunito,system-ui,sans-serif;font-weight:800}
+.gr{cursor:grab;touch-action:none;outline:0}
+#say{min-height:4.6em;margin-bottom:8px}
+.def{background:#12313A;color:#fff;border-radius:16px;padding:16px 18px;font-size:18px;font-weight:700}.d .def{background:#FFD166;color:#12313A}
+.vs{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 14px}.vs b{color:#B23A17}
+input[type=range]{width:100%;height:44px;accent-color:#FFD166;margin:0}label{font-weight:800;display:block}
+.rd{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px;font-size:15px}.rd div{border:2px solid #3C6673;border-radius:14px;padding:8px 12px}.rd strong{display:block;font-size:26px;line-height:1.2}
+.two{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:0 0 14px}.two button{padding:8px 6px}.two .on{border-color:#E4572E;box-shadow:inset 0 0 0 2px #E4572E}
+h3{font:700 16px Unbounded,Nunito,sans-serif;color:#B23A17;margin:28px 0 10px}ul{margin:0;padding-left:20px}li{margin-bottom:9px}
+.sm{font-size:15px;opacity:.85}
+</style></head><body>
+<div class="w"><h1>Телефонът не е там, където го виждаш</h1>
+<p>Изпуснал си телефона от кея. Виждаш го съвсем ясно на дъното. Имаш дълъг прав прът с кепче на края.</p>
+<p><b>Насочи пръта:</b> дърпай кръгчето във водата, после мушкай.</p>
+<svg id="g" viewBox="0 0 360 320" role="group" aria-label="Кей, вода и телефон на дъното"></svg>
+<p id="say" aria-live="polite">Прави се бързо, батерията е на 9 процента.</p>
+<button class="go" id="thr">Мушни</button> <button id="nx" hidden>Следващото</button></div>
+
+<section class="y" id="s2" hidden><div class="w"><h2>Кой те излъга?</h2>
+<p>Светлината. Тя тръгва от телефона нагоре през водата, но на повърхността <b>сменя посоката си</b> и чак тогава стига до окото ти. Окото не знае за това. То си мисли, че лъчът е дошъл по права линия, и „вижда“ телефона по-високо.</p>
+<svg id="why" viewBox="0 0 360 250" role="img" aria-label="Лъчът от телефона се пречупва на повърхността, окото вижда телефона по-високо"></svg>
+<p>Затова и моливът в чаша вода изглежда счупен. Всяка точка от потопената част се вижда малко по-високо от истинското си място, а сухата част си е където трябва.</p>
+<p class="def">Пречупване на светлината: промяната на посоката ѝ на границата между две прозрачни среди с различна оптична плътност.</p>
+<p>А защо изобщо завива? Защото във вода светлината е по-бавна. Бутай количка косо от асфалт към пясък: едното колело затъва първо, другото още бърза и количката сама се извърта.</p>
+<button class="go" id="n2">Дай ми лазера</button></div></section>
+
+<section class="d" id="s3" hidden><div class="w"><h2 id="lh">Лазер към водата</h2>
+<p id="lp">Въртиш лазера с плъзгача. Пунктирът е перпендикулярът, от него се мерят ъглите. Виж какво прави лъчът, като влезе във водата.</p>
+<svg id="z" viewBox="0 0 360 300" role="img" aria-label="Лазерен лъч на границата въздух и вода"></svg>
+<div class="rd"><div>Ъгъл на падане<strong id="a1">40°</strong></div><div><span id="l2">Ъгъл на пречупване</span><strong id="a2">29°</strong></div></div>
+<label for="s">Завърти лазера</label><input id="s" type="range" min="0" max="80" value="40">
+<div id="ra"><p>Във водата лъчът се приближава към перпендикуляра, защото водата е <b>оптически по-плътна</b>. Само на 0° влиза направо, без да завива.</p>
+<button class="go" id="dv">Гмурни лазера под водата</button></div>
+<div id="rb" hidden><p><b>Затвори светлината във водата.</b> Намери ъгъла, при който лъчът вече не може да излезе навън.</p></div>
+<div id="rc" hidden><p>Хвана го. Точно преди това пречупеният лъч се плъзгаше по самата повърхност. Този ъгъл се нарича <b>граничен</b> и за вода и въздух е около 49°. Минеш ли го, навън не излиза нищо.</p>
+<p class="def">Пълно вътрешно отражение: светлина, която идва от по-плътна среда под ъгъл, по-голям от граничния, се връща цялата обратно.</p>
+<p>Наопаки не става. От въздуха във водата лъчът винаги намира път.</p>
+<button class="go" id="n3">За какво ни е това?</button></div></div></section>
+
+<section class="y" id="s4" hidden><div class="w"><h2>Светлина в капан</h2>
+<p>Направи от стъкло нишка, тънка колкото косъм, и пусни светлина в единия край. Удря се в стената под голям ъгъл, връща се, пак се удря, пак се връща. Нишката завива, светлината завива с нея. Това е <b>оптично влакно</b>.</p>
+<svg id="f" viewBox="0 0 360 210" role="img" aria-label="Извито оптично влакно между два телефона"></svg>
+<button class="go" id="snd">Прати съобщение</button>
+<div id="rf" hidden><p style="margin-top:14px">Така пътува почти целият интернет между континентите, около 99 процента, по кабели на дъното на океана. Сателитите носят съвсем малка част.</p>
+<p>Същата нишка влиза и в болницата. С <b>ендоскоп</b>, тънък огъващ се оптичен кабел, лекарят гледа вътрешни органи, без да реже.</p>
+<button class="go" id="n4">Накрая, една риба</button></div></div></section>
+
+<section class="e" id="s5" hidden><div class="w"><h2>Рибата, която стреля</h2>
+<p>Рибата стрелец лови мухи, кацнали над водата. Плюе ги с вода и те падат. Докато се цели, очите ѝ са <b>под</b> водата, а мухата е <b>над</b> нея. Значи и нея я лъжат.</p>
+<svg id="r" viewBox="0 0 360 270" role="img" aria-label="Риба под водата и муха на клон над нея"></svg>
+<p><b>Ти си рибата.</b> Къде ще се целиш спрямо мухата, която виждаш?</p>
+<div class="two" id="q"><button data-v="0">По-високо</button><button data-v="1">Право в нея</button><button data-v="2">По-ниско</button></div>
+<div id="r5" hidden><div class="vs"><b>Ти</b><span id="you"></span><b>Вярното</b><span>По-ниско. Рибата вижда мухата по-високо, отколкото е. И улучва често, без някога да е чувала за перпендикуляр. Учените още изследват как точно го прави.</span></div>
+<p>Телефонът в началото беше същата история, само че ти гледаше отгоре.</p>
+<h3>Най-важното</h3><ul>
+<li>Светлината се пречупва на границата между две прозрачни среди, защото скоростта ѝ в тях е различна.</li>
+<li>Ъгълът на падане и ъгълът на пречупване се мерят от перпендикуляра.</li>
+<li>Към по-плътна среда (въздух → вода) лъчът се приближава към перпендикуляра. Към по-малко плътна (вода → въздух) се отдалечава от него.</li>
+<li>Лъч, който пада перпендикулярно, минава без да завива.</li>
+<li>Предмет във водата се вижда по-високо, отколкото е. Затова моливът изглежда счупен.</li>
+<li>Пълно вътрешно отражение има само от по-плътна към по-малко плътна среда, при ъгъл над граничния (за вода и въздух около 49°).</li>
+<li>На него работят оптичните кабели и ендоскопът.</li></ul>
+<button id="re" style="margin-top:12px">Отначало</button></div></div></section>
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,N=1.33,R=Math.PI/180;
+const T=(x,y,t,s=14,c='#12313A',a='middle')=>'<text x="'+x+'" y="'+y+'" font-size="'+s+'" fill="'+c+'" text-anchor="'+a+'">'+t+'</text>';
+const L=(a,b,c,d,s,w,x='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+s+'" stroke-width="'+w+'" stroke-linecap="round" '+x+'/>';
+const show=(s,b)=>{$(b).hidden=true;$(s).hidden=false;$(s).scrollIntoView({behavior:still?'auto':'smooth',block:'start'})};
+// ---------- 1. кеят. Вода от y=130, окото/ръката в E
+const W=130,E=[62,58];
+function surf(x,y){let lo=E[0],hi=x;for(let i=0;i<50;i++){const s=(lo+hi)/2,a=(s-E[0])/Math.hypot(s-E[0],W-E[1]),b=(x-s)/Math.hypot(x-s,y-W);a>N*b?hi=s:lo=s}return(lo+hi)/2}
+function img(x,y){const s=surf(x,y),th=Math.atan2(x-s,y-W),r=t=>{const X=x-(y-W)*Math.tan(t),o=Math.asin(Math.min(.999,N*Math.sin(t)));return[X,o]},[p,a]=r(th-.002),[q,b]=r(th+.002);const d=(p-q)/(Math.tan(b)-Math.tan(a));return[p+d*Math.tan(a),W+d]}
+const I={t:c=>'<g transform="translate('+c+') rotate(-18)"><rect x="-10" y="-16" width="20" height="32" rx="4" fill="#12313A"/><rect x="-7" y="-12" width="14" height="22" rx="1.5" fill="#7FE0D6"/><circle cy="13" r="1.6" fill="#fff"/></g>',
+k:c=>'<g transform="translate('+c+')" fill="none" stroke="#FFD166" stroke-width="4"><circle cx="-7" r="7"/><path d="M0 0H15M9 0v7M15 0v6" stroke-linecap="round"/></g>',
+o:c=>'<g transform="translate('+c+')" fill="#CFF3EE" stroke="#12313A" stroke-width="3"><circle cx="-9" r="8"/><circle cx="9" r="8"/><path d="M-1 0h2M-17-2l-5-5M17-2l5-5" fill="none"/></g>'};
+const LV=[['t',222,262,'Прави се бързо, батерията е на 9 процента.'],['k',292,232,'Докато се навеждаше, ти паднаха и ключовете. Сега знаеш какво да очакваш.'],['o',182,288,'Очилата на брат ти. Не питай как.']];
+let lv=0,aim=[180,215],st='aim',miss=0,rays=false;
+const pole=(p,c='#8A5A2B')=>{const d=Math.hypot(p[0]-E[0],p[1]-E[1]),u=[(p[0]-E[0])/d,(p[1]-E[1])/d];return L(E[0]-u[0]*40,E[1]-u[1]*40,p[0],p[1],c,5)+'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="none" stroke="'+c+'" stroke-width="4"/>'};
+const line=()=>{const dx=aim[0]-E[0],dy=aim[1]-E[1];return y=>E[0]+dx*(y-E[1])/dy};
+function draw(tip){const[k,x,y]=LV[lv],v=img(x,y),done=st!=='aim',s=surf(x,y);
+$('g').innerHTML='<defs><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#49AFAE"/><stop offset="1" stop-color="#186878"/></linearGradient></defs><rect width="360" height="320" fill="#FFE3B3"/><circle cx="300" cy="52" r="24" fill="#FFB35C"/><rect y="'+W+'" width="360" height="190" fill="url(#wa)"/><path d="M0 306Q90 292 180 304T360 298V320H0Z" fill="#D9B77A"/>'
++'<path d="M0 104H92V116H0Z" fill="#8A5A2B"/><path d="M20 116V300M76 116V300" stroke="#6E4520" stroke-width="8"/>'
++'<g stroke="#12313A" stroke-width="2.5" stroke-linejoin="round"><path d="M28 104V84Q28 70 42 70T56 84V104Z" fill="#E4572E"/><circle cx="44" cy="52" r="17" fill="#FFD9B8"/><path d="M27 50Q28 32 46 34Q60 36 60 46Q44 42 40 52Z" fill="#5A3A22"/></g><circle cx="54" cy="54" r="2.4" fill="#12313A"/>'
++L(0,W,360,W,'#E9FBF8',3)
++(rays?L(x,y,s,W,'#FFD166',3)+L(s,W,E[0],E[1],'#FFD166',3)+L(s,W,v[0],v[1],'#FFD166',2.5,'stroke-dasharray="3 7"'):'')
++'<g opacity="'+(done?.45:1)+'">'+I[k](v[0]+' '+v[1])+'</g>'+(done?I[k](x+' '+y)+T(x,y+(y>250?-24:34),'тук е',14,'#fff')+T(v[0]+(k==='o'?26:20),v[1]-4,'виждаш го тук',13,'#fff','start'):'')
++(tip?pole(tip):L(E[0],E[1],aim[0],aim[1],'#12313A',2,'stroke-dasharray="2 7"')+'<g class="gr" id="h" tabindex="0" role="slider" aria-label="Мерник, мести със стрелките" aria-valuenow="'+Math.round(aim[1])+'" transform="translate('+aim+')"><circle r="32" fill="#fff" opacity="0"/><circle r="16" fill="none" stroke="#fff" stroke-width="4"/><circle r="3" fill="#fff"/><path d="M0-22v8M0 22v-8M-22 0h8M22 0h-8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>')}
+const clamp=(x,y)=>[Math.max(100,Math.min(344,x)),Math.max(W+14,Math.min(296,y))];
+let dr=false;const pt=e=>{const r=$('g').getBoundingClientRect();return[(e.clientX-r.left)*360/r.width,(e.clientY-r.top)*320/r.height]};
+let off=[0,0];
+$('g').addEventListener('pointerdown',e=>{if(st!=='aim'||!e.target.closest('#h'))return;const p=pt(e);off=[aim[0]-p[0],aim[1]-p[1]];dr=true;$('g').setPointerCapture(e.pointerId);e.preventDefault()});
+$('g').addEventListener('pointermove',e=>{if(!dr)return;const p=pt(e);aim=clamp(p[0]+off[0],p[1]+off[1]);draw()});
+['pointerup','pointercancel'].forEach(t=>$('g').addEventListener(t,()=>dr=false));
+$('g').addEventListener('keydown',e=>{const q={ArrowUp:[0,-6],ArrowDown:[0,6],ArrowLeft:[-6,0],ArrowRight:[6,0]}[e.key];if(q&&st==='aim'){aim=clamp(aim[0]+q[0],aim[1]+q[1]);draw();$('h').focus();e.preventDefault()}});
+$('thr').onclick=()=>{if(st==='no'){st='aim';draw();$('thr').textContent='Мушни';$('say').textContent='Пробвай пак. Цели се там, където мислиш, че е наистина.';return}
+ if(st!=='aim')return;st='fly';$('thr').disabled=true;const[k,x,y]=LV[lv],f=line(),end=[f(y),y],dx=aim[0]-E[0],dy=aim[1]-E[1],dd=Math.hypot(dx,dy),dist=((x-E[0])*dy-(y-E[1])*dx)/dd,ok=Math.abs(dist)<15,t0=performance.now(),D=still?1:450;
+ const go=n=>{const q=Math.min(1,(n-t0)/D),p=[E[0]+(end[0]-E[0])*q,E[1]+(end[1]-E[1])*q];p[0]=Math.min(p[0],350);
+  if(q<1){st='aim';draw(p);st='fly';requestAnimationFrame(go);return}
+  $('thr').disabled=false;st=ok?'yes':'no';if(!ok)miss++;if(miss||ok)rays=lv>0||miss>0||ok;draw(ok?[x,y]:p);
+  if(ok){$('thr').hidden=true;$('nx').hidden=false;$('nx').className='go';$('nx').textContent=lv<2?'Следващото':'Защо става така?';$('say').textContent=['Извади го! Подсуши го и не казвай на никого.','Ключовете са тук. Вече се целиш под това, което виждаш.','Три от три. Брат ти няма да разбере.'][lv]}
+  else{$('thr').textContent='Още веднъж';$('say').textContent=dist>0?'Мина под него. Чак толкова не лъже водата.':miss===1?'Прътът мина през мястото, където го виждаше, а там има само вода. Истинският е по-ниско.':'Мина над него. Цели се още малко по-ниско от това, което виждаш.'}};requestAnimationFrame(go)};
+$('nx').onclick=()=>{if(lv<2){lv++;st='aim';rays=false;aim=[[0,0],[250,190],[150,220]][lv];$('nx').hidden=true;$('thr').hidden=false;$('thr').textContent='Мушни';$('say').textContent=LV[lv][3];draw()}else show('s2','nx')};
+draw();
+// ---------- 2. схемата
+{const x=250,y=218,w=110,e=[60,34];let lo=e[0],hi=x;for(let i=0;i<50;i++){const s=(lo+hi)/2;(s-e[0])/Math.hypot(s-e[0],w-e[1])>N*(x-s)/Math.hypot(x-s,y-w)?hi=s:lo=s}const s=(lo+hi)/2,k=(w-e[1])/(s-e[0]),vx=236,vy=w+(vx-s)*k;
+$('why').innerHTML='<rect width="360" height="250" fill="#FFFDF6"/><rect y="'+w+'" width="360" height="140" fill="#9ED8D6"/>'+L(s,40,s,200,'#12313A',2,'stroke-dasharray="4 7"')+L(s,w,vx,vy,'#B23A17',3,'stroke-dasharray="3 8"')+L(x,y,s,w,'#E4572E',5)+L(s,w,e[0],e[1],'#E4572E',5)
++'<path d="M36 26Q52 10 68 26Q52 42 36 26Z" fill="#fff" stroke="#12313A" stroke-width="2.5"/><circle cx="54" cy="27" r="6" fill="#12313A"/><g opacity=".45">'+I.t(vx+' '+vy)+'</g>'+I.t(x+' '+y)+T(vx+18,vy+2,'виждаш го тук',14,'#12313A','start')+T(x+18,y+8,'тук е',14,'#12313A','start')+T(s+8,54,'перпендикуляр',13,'#12313A','start')+T(16,w-8,'въздух',14,'#12313A','start')+T(16,w+22,'вода',14,'#12313A','start')}
+$('n2').onclick=()=>show('s3','n2');
+// ---------- 3. лазерът
+let under=false,got=false;
+function laser(){const a=+$('s').value,O=[180,150],r=a*R,sn=under?Math.sin(r)*N:Math.sin(r)/N,tir=sn>=1,b=tir?90:Math.asin(sn)/R,v=under?1:-1,P=(ang,sx,sy,l=128)=>[O[0]+sx*l*Math.sin(ang*R),O[1]+sy*l*Math.cos(ang*R)];
+const A=P(a,-1,v),B=P(b,1,-v),C=P(a,1,v),arc=(ang,sx,sy,c,rr)=>{if(ang<3)return'';const q=P(ang,sx,sy,rr),m=P(ang/2,sx,sy,rr+20);return'<path d="M180 '+(150+sy*rr)+'A'+rr+' '+rr+' 0 0 '+(sx*sy>0?0:1)+' '+q[0]+' '+q[1]+'" fill="none" stroke="'+c+'" stroke-width="4"/>'};
+$('z').innerHTML='<rect width="360" height="300" fill="#17414F"/><rect y="150" width="360" height="150" fill="#1F7F8F"/>'+T(12,24,'въздух',14,'#CFEDEA','start')+T(12,288,'вода',14,'#CFEDEA','start')+L(180,14,180,286,'#CFEDEA',2,'stroke-dasharray="4 7"')+L(0,150,360,150,'#CFEDEA',2)
++L(C[0],C[1],180,150,'#FF6B57',tir?6:2.5,tir?'':'opacity=".45"')+(tir?'':L(180,150,B[0],B[1],'#FF6B57',6))+L(A[0],A[1],180,150,'#FF6B57',6)+arc(a,-1,v,'#FFD166',40)+(tir?arc(a,1,v,'#FFD166',40):arc(b,1,-v,'#9BF0C0',50))
++'<g transform="translate('+A[0]+' '+A[1]+') rotate('+(v>0?a:180-a)+')"><rect x="-9" y="-6" width="18" height="40" rx="5" fill="#E9F6F4" stroke="#12313A" stroke-width="2"/></g>';
+$('a1').textContent=a+'°';$('l2').textContent=tir?'Навън':'Ъгъл на пречупване';$('a2').textContent=tir?'нищо':Math.round(b)+'°';
+if(under&&tir&&!got){got=true;$('rb').hidden=true;$('rc').hidden=false}}
+$('s').oninput=laser;laser();
+$('dv').onclick=()=>{under=true;$('ra').hidden=true;$('rb').hidden=false;$('s').value=15;$('lh').textContent='Лазер под водата';$('lp').textContent='Сега лъчът тръгва от водата към въздуха и се отдалечава от перпендикуляра. Бледият лъч е частта, която се отразява.';laser()};
+$('n3').onclick=()=>show('s4','n3');
+// ---------- 4. влакното
+{const c=t=>[52+256*t,105+27*Math.sin(t*Math.PI*2)],nn=t=>{const[a,b]=c(t-.001),[d,e]=c(t+.001),l=Math.hypot(d-a,e-b);return[-(e-b)/l,(d-a)/l]},off=(t,w)=>{const p=c(t),n=nn(t);return[p[0]+n[0]*w,p[1]+n[1]*w]};
+let U='',D='';for(let i=0;i<=60;i++){U+=(i?'L':'M')+off(i/60,15).map(v=>v.toFixed(1));D='L'+off(i/60,-15).map(v=>v.toFixed(1))+D}
+let z='M'+c(0);for(let i=1;i<7;i++)z+='L'+off(i/7-.02,i%2?13.5:-13.5).map(v=>v.toFixed(1));z+='L'+c(1);
+const ph=(x,t)=>'<rect x="'+(x-21)+'" y="58" width="42" height="94" rx="9" fill="#12313A" stroke="#E7F4F2" stroke-width="2"/><rect x="'+(x-16)+'" y="66" width="32" height="74" rx="3" fill="#E7F4F2"/>'+t;
+const base=(m,k)=>{$('f').innerHTML='<rect width="360" height="210" fill="#0E2F3B"/><path d="'+U+D+'Z" fill="#BFE9F2" opacity=".28" stroke="#BFE9F2" stroke-width="2"/>'+(k?'<path id="pu" d="'+z+'" pathLength="100" fill="none" stroke="#FF6B57" stroke-width="4" stroke-linejoin="round" stroke-dasharray="100" stroke-dashoffset="'+(m?0:100)+'"/>':'')+ph(28,T(28,108,'ало?',13))+ph(332,m?T(332,108,'ало!',13):'')};
+base(0,0);$('snd').onclick=()=>{$('snd').disabled=true;base(0,1);const p=$('pu'),t0=performance.now(),D=still?1:1800,go=n=>{const q=Math.min(1,(n-t0)/D);p.setAttribute('stroke-dashoffset',100-100*q);if(q<1)requestAnimationFrame(go);else{base(1,1);$('snd').hidden=true;$('rf').hidden=false}};requestAnimationFrame(go)}}
+$('n4').onclick=()=>show('s5','n4');
+// ---------- 5. рибата стрелец
+const fly=(x,y,o)=>'<g transform="translate('+x+' '+y+')" opacity="'+o+'"><ellipse cx="-6" cy="-7" rx="9" ry="5" fill="#DCEBF0" stroke="#12313A" stroke-width="1.5" transform="rotate(30)"/><ellipse rx="10" ry="6" fill="#12313A"/><circle cx="-10" r="4.5" fill="#B23A17"/></g>';
+function fish(v){const s=[149,170],e=[102,226],f=[236,118],im=[236,67];
+$('r').innerHTML='<rect width="360" height="270" fill="#DDF1F4"/><rect y="170" width="360" height="100" fill="#49AFAE"/><path d="M360 '+(f[1]+16)+'Q300 '+(f[1]+20)+' 212 '+(f[1]+10)+'" stroke="#6E4520" stroke-width="7" fill="none" stroke-linecap="round" opacity="'+(v?1:0)+'"/>'
++(v?L(f[0],f[1],s[0],s[1],'#E4572E',4)+L(s[0],s[1],e[0],e[1],'#E4572E',4)+L(s[0],s[1],im[0],im[1],'#E4572E',2.5,'stroke-dasharray="3 8"')+fly(f[0],f[1],1)+T(f[0]+20,f[1]+4,'тук е',14,'#12313A','start')+T(im[0]+20,im[1]+4,'вижда я тук',14,'#12313A','start'):'')
++fly(im[0],im[1],v?.45:1)
++'<g transform="translate(72 230)"><path d="M-40 0L-58-16V16Z" fill="#F2C14E" stroke="#12313A" stroke-width="2.5" stroke-linejoin="round"/><ellipse rx="42" ry="20" fill="#F2C14E" stroke="#12313A" stroke-width="2.5"/><path d="M-22-17v34M-4-20v40M12-19v38" stroke="#12313A" stroke-width="5"/><circle cx="29" cy="-4" r="6" fill="#fff" stroke="#12313A" stroke-width="2"/><circle cx="30" cy="-5" r="2.6" fill="#12313A"/></g>'}
+fish(0);
+$('q').onclick=e=>{const b=e.target.closest('button');if(!b||!$('r5').hidden)return;b.className='on';[...$('q').children].forEach(x=>x.disabled=true);fish(1);const v=+b.dataset.v;$('you').textContent=['Каза по-високо. Струята минава далеч над мухата.','Каза право в нея. Струята минава над мухата, както прътът над телефона.','Каза по-ниско. Точно така. Вечерята е твоя.'][v];$('r5').hidden=false};
+$('re').onclick=()=>location.reload();
+
+}
+</script></body></html>
