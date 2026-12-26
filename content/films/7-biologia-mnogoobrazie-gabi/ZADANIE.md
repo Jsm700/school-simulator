@@ -1,3 +1,5 @@
+**ГОТОВО (27.12): `videos/7-biologia-mnogoobrazie-gabi.mp4`, index закачен.**
+
 # Картина за „Многообразие на гъбите“ (след „Звук“)
 kvKey: `7-biologia-mnogoobrazie-gabi`, учебник Клет/Анубис стр. 63–64. Правила: `docs/HANDOFF.md`. Готовото се качва направо в Учко.
 - Глас: 19 реплики в R2 `films-audio/7-biologia-mnogoobrazie-gabi/audio/`. Текст и паузи: `lines.py` тук. Звукът не се пипа.

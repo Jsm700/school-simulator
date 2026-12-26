@@ -1,3 +1,5 @@
+**ГОТОВО (27.12): `videos/7-geografia-germania.mp4`, index закачен.**
+
 # Картина за „Германия“ (след „Многообразие на гъбите“)
 kvKey: `7-geografia-germania`, учебник Анубис стр. 60. Правила: `docs/HANDOFF.md`. Готовото се качва направо в Учко.
 - Глас: 17 реплики в R2 `films-audio/7-geografia-germania/audio/`. Текст и паузи: `lines.py` тук. Звукът не се пипа.
