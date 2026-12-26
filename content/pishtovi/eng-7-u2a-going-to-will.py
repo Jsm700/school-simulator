@@ -1,0 +1,14 @@
+# Пищов: going to / will — четири сцени: план, облаци, мнение, решение на секундата
+from eng import *
+def draw(cx):
+    y = ttl(cx, "going to или will?", "Планирано ли е, или го решаваш сега?"); h = 158
+    for i, (n, c, t, e, b) in enumerate((("GOING TO: план", BLUE, "решил съм отпреди", ("I*'m going to* make", "a playlist."), "Ще направя плейлист."), ("GOING TO: виждам го", BLUE, "има знак СЕГА", ("Look at those clouds!", "It*'s going to* rain."), "Гледай облаците! Ще вали."), ("WILL: мисля си", RED, "I think, probably", ("I think it*'ll be* cool.", "They *won't* come."), "Мисля, че ще е страхотно."), ("WILL: решавам сега", RED, "в този момент", ("I think I*'ll download*", "it."), "Мисля да го сваля."))):
+        x = (M, X2)[i % 2]; yy = y + (i // 2) * (h + 8); hd(cx, yy, h, n, c, .06, 11.8, x, W2); T(cx, t, x + 10, yy + 35, 9.8, MUTED); q = (x + W2 / 2, yy + 72)
+        if i == 0: cal(cx, q[0] - 50, q[1] - 26, 1.3, "PARTY", BLUE, (19,)); arrow(cx, q[0] + 6, q[1], q[0] + 32, q[1], BLUE, 2.4, None, 8); [(E(cx, q[0] + 46 + k * 16, q[1] + 10 - k * 4, 5, 4, INK), seg(cx, [(q[0] + 50 + k * 16, q[1] + 10 - k * 4), (q[0] + 50 + k * 16, q[1] - 12 - k * 4)], INK, 2)) for k in (0, 1)]
+        if i == 1: cloud(cx, q[0] - 32, q[1] - 6, 1.2, 0, (.46, .50, .60)); cloud(cx, q[0] + 14, q[1] - 2, 1.4, 0, (.40, .44, .54)); man(cx, q[0] + 62, q[1] + 26, 44, OK, None, -1)
+        if i == 2: dot(cx, *q, 27, INK); dot(cx, *q, 25.4, (.80, .72, .96)); [dot(cx, q[0] + a, q[1] + b, r, WHITE) for a, b, r in ((-9, -9, 5), (9, 4, 3), (-4, 9, 2.4))]; area(cx, [(q[0] - 20, q[1] + 32), (q[0] + 20, q[1] + 32), (q[0] + 14, q[1] + 22), (q[0] - 14, q[1] + 22)], GOLD, None, 0, 1.3); T(cx, "?", q[0], q[1] + 8, 22, VIOLET, "c")
+        if i == 3: rrect(cx, q[0] - 17, q[1] - 30, 34, 60, 6); fill(cx, INK, 1, INK, 1); area(cx, (q[0] - 14, q[1] - 24, 28, 44), SKY_, None, 0, .6); arrow(cx, q[0], q[1] - 18, q[0], q[1] + 8, RED, 4, None, 11); seg(cx, [(q[0] - 9, q[1] + 13), (q[0] + 9, q[1] + 13)], RED, 3.4); S(cx, [(q[0] + 48, q[1] - 26), (q[0] + 36, q[1] + 2), (q[0] + 47, q[1] + 1), (q[0] + 40, q[1] + 24), (q[0] + 60, q[1] - 7), (q[0] + 49, q[1] - 6), (q[0] + 58, q[1] - 26)], ENERGY, t=0, lw=1.2)
+        [R(cx, s, x + W2 / 2, yy + 118 + k * 14, 11, c, "c") for k, s in enumerate(e)]; T(cx, b, x + W2 / 2, yy + 149, 9.4, MUTED, "c")
+    y += 2 * h + 17; H = 54; hd(cx, y, H, None, INK, .03, lw=1.4); R(cx, "*am / is / are going to* + глагол", M + 12, y + 22, 11.6, BLUE); R(cx, "*will / won't* + глагол", M + 12, y + 42, 11.6, RED); T(cx, "will е еднакво за всички:", M + 212, y + 22, 9.6, MUTED); R(cx, "I / she / they *will*", M + 212, y + 42, 11.6, RED); y += H + 9
+    return flow(cx, y, (("drums", "барабани"), ("violin", "цигулка"), ("flute", "флейта"), ("trumpet", "тромпет"), ("cello", "виолончело"), ("clarinet", "кларинет"), ("gig", "концерт")), OK)
+run("eng-7-u2a-going-to-will", draw)

@@ -1,0 +1,13 @@
+# Пищов: България и Европа — картата на ЕС днес; двата пътя НАТО и ЕС като стъпала; какво каза ЕС
+from hist import *
+EU27 = ("Austria", "Belgium", "Bulgaria", "Croatia", "Cyprus", "Czechia", "Denmark", "Estonia", "Finland", "France", "Germany", "Greece", "Hungary", "Ireland", "Italy", "Latvia", "Lithuania", "Luxembourg", "Malta", "Netherlands", "Poland", "Portugal", "Romania", "Slovakia", "Slovenia", "Spain", "Sweden")
+def draw(cx):
+    y = title(cx, "ИСТОРИЯ", "България и обединена Европа", "Пътят от Изток на Запад: 16 години.", 19) + 4; H = 172; m = EMap(M, y, CW, H, 330, 13, 53, relief=False); m.paint(cx, .9, lambda n: (.98, .80, .22) if n == "Bulgaria" else (.36, .56, .88) if n in EU27 else (.88, .87, .82)); m.frame(cx); [seg(cx, [pol((M + 44, y + 44), a, 22), pol((M + 44, y + 44), a, 22.1)], GOLD, 5) for a in range(0, 360, 30)]; halo(cx, M + 44, y + 48, "ЕС", 13, BLUE); m.halo(cx, 31.5, 43.2, "от 1.01.2007", 11, (.56, .36, 0), "l"); y += H + 9
+    H = 208; box(cx, M, y, CW, H, INK, .02); g = y + 172; X = lambda t: M + 22 + (t - 1991) / 16.4 * (CW - 60); seg(cx, [(M + 12, g), (M + CW - 10, g)], INK, 2); [(seg(cx, [(X(t), g - 3), (X(t), g + 3)], INK, 1.4), T(cx, str(t), X(t), g + 15, 9.8, INK, "c")) for t in (1991, 1995, 1997, 2000, 2004, 2007)]
+    for c, h, P in ((BLUE, 0, ((1992, 1, "1992", "l"), (1995.96, 2, "1995: молба за ЕС", "l"), (2000, 3, "преговори", "l"), (2005.3, 4, "25.04.2005: договор", "r"), (2007, 5, "1.01.2007: В ЕС!", "r"))),):
+        Q = [(X(1991), g - 6)]
+        for t, k, s, al in P: Q += [(X(t), Q[-1][1]), (X(t), g - 6 - k * 26)]
+        Q += [(X(2007.3), Q[-1][1])]; seg(cx, Q, c, 4); [(dot(cx, X(t), g - 6 - k * 26, 4.6, WHITE), dot(cx, X(t), g - 6 - k * 26, 3.4, c), T(cx, s, X(t) - 7, g - 11 - k * 26, 10.4 if k < 5 else 12.6, c, "r")) for t, k, s, al in P]
+    [(seg(cx, [(X(t), g - 1), (X(t), g - 15)], RED, 3), dot(cx, X(t), g - 15, 4, RED)) for t in (1994, 1997.13, 2004.25)]; T(cx, "НАТО (червено): 1994 партньор, 17.02.1997 молба, 2.04.2004 ЧЛЕН", M + CW / 2, y + 201, 9.8, RED, "c"); T(cx, "ЕС (синьо)", M + 12, y + 22, 13, BLUE); T(cx, "1992: Съвет на Европа", M + 12, y + 40, 10.4, BLUE); y += H + 9
+    w = (CW - 9) / 2; H = 88; box(cx, M, y, w, H, BAD, .06, lw=1.7); T(cx, "Защо не стана бързо", M + 10, y + 19, 11.8, BAD); bl(cx, M + 10, y + 37, ("1991: без СИВ, без съюзници", "спорове заради Русия", "ЕС иска: нови закони и", "спиране на част от „Козлодуй“"), 9.6, 14.6, BAD); x = M + w + 9; box(cx, x, y, w, H, OK, .06, lw=1.7); T(cx, "Какво спечелихме", x + 10, y + 19, 11.8, OK); bl(cx, x + 10, y + 37, ("от 10.04.2001: без визи", "2018: председатели на Съвета", ("1.01.2026: еврото", BLUE), "стандартът още догонва"), 9.8, 14.6, OK); return y + H
+run("7-istoria-balgaria-i-evropa", draw)

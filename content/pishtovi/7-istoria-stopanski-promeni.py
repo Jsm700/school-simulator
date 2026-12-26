@@ -1,0 +1,20 @@
+# Пищов: Стопански промени — от нивата до фабриката; занаятите с вещи; панаирът и влакът
+from hist import *
+from bio import GR, GR2
+GRD = (.10, .36, .12)
+def draw(cx):
+    y = title(cx, "ИСТОРИЯ", "Стопански промени", "От чукчето в дюкяна до първата фабрика.") + 4; H = 126; box(cx, M, y, CW, H, GRD, .06, lw=1.8); T(cx, "ЗЕМЕДЕЛИЕТО: основният поминък", M + 10, y + 20, 12.8, GRD); g = y + 88
+    for k in range(5): X_ = M + 30 + k * 13; seg(cx, [(X_, g), (X_, g - 34)], (.72, .56, .12), 1.8); [E(cx, X_ + s * 3.4, g - 20 - j * 6, 2.4, 4.6, (.94, .76, .22), -s * 24, INK, .6) for j in range(3) for s in (-1, 1)]
+    X, Q = M + 164, g - 22; seg(cx, [(X, g), (X, Q)], GR, 2.6); [E(cx, *pol((X, Q), a, r), 9 - r * .1, 8 - r * .1, mix((.94, .42, .56), WHITE, r * .02), a, INK, 1) for r, n in ((11, 6), (4, 4)) for a in range(0, 360, 360 // n)]; leaf(cx, X, g - 6, 17, 30); leaf(cx, X, g - 8, 17, 150); house(cx, M + 262, g - 24, 40, 24, (.62, .40, .26)); house(cx, M + 310, g - 16, 22, 16, (.62, .40, .26)); [T(cx, s, M + a, y + 104, 11, INK, "c") for s, a in (("пшеница", 56), ("роза за масло", 164), ("чифлик", 298))]; [T(cx, s, M + a, y + 117, 9.6, MUTED, "c") for s, a in (("Добруджа", 56), ("подбалканските долини", 164), ("голямо стопанство", 298))]; y += H + 9
+    H = 132; box(cx, M, y, CW, H, ACCENT, .06, lw=1.8); T(cx, "ЗАНАЯТИТЕ: в градовете под Стара планина", M + 10, y + 20, 12.8, ACCENT); Q = y + 58
+    for i, (n, s) in enumerate((("абаджии", "дрехи от вълна"), ("гайтанджии", "шнурове"), ("кожари", "обуща, пояси"), ("железари", "ножове, подкови"))):
+        X = M + 48 + i * 93
+        if i == 0: S(cx, [(X - 10, Q - 20), (X + 10, Q - 20), (X + 24, Q - 6), (X + 17, Q + 2), (X + 12, Q - 4), (X + 13, Q + 20), (X - 13, Q + 20), (X - 12, Q - 4), (X - 17, Q + 2), (X - 24, Q - 6)], (.60, .40, .26), t=.3); seg(cx, [(X, Q - 18), (X, Q + 19)], ENERGY, 1.6)
+        if i == 1: [S(cx, [(X + 16 * math.cos(k * .5 + j) * (1 - j * .12), Q + 14 * math.sin(k * .5 + j) * (1 - j * .12)) for k in range(13)], None, False, c, 3.4) for j, c in enumerate((RED, INK, GOLD))]
+        if i == 2: S(cx, [(X - 14, Q - 18), (X, Q - 18), (X + 1, Q + 2), (X + 20, Q + 8), (X + 22, Q + 17), (X - 14, Q + 17)], (.58, .34, .18), t=.5); seg(cx, [(X - 14, Q + 17), (X + 22, Q + 17)], INK, 3)
+        if i == 3: cx.new_path(); cx.arc(X, Q - 2, 15, math.radians(110), math.radians(430)); cx.set_source_rgb(*INK); cx.set_line_width(9); cx.stroke(); cx.new_path(); cx.arc(X, Q - 2, 15, math.radians(110), math.radians(430)); cx.set_source_rgb(.60, .64, .72); cx.set_line_width(6.4); cx.stroke()
+        T(cx, n, X, y + 94, 11.4, ACCENT, "c"); T(cx, s, X, y + 107, 9.4, INK, "c")
+    T(cx, "ЕСНАФ = сдружение на майсторите. Поръчки: от османската армия.", M + CW / 2, y + 124, 10.2, BAD, "c"); y += H + 9; w = (CW - 9) / 2; H = 118; box(cx, M, y, w, H, RED, .06, lw=1.8); T(cx, "ФАБРИКАТА", M + 10, y + 20, 12.8, RED); factory(cx, M + 14, y + 80, .84, RED); T(cx, "1834", M + 78, y + 46, 18, RED); T(cx, "СЛИВЕН", M + 78, y + 62, 12); T(cx, "Добри Желязков", M + 78, y + 76, 10); T(cx, "до 1878 г. са само 11:", M + 10, y + 96, 10.4); T(cx, "без ЗАКОН кой ще рискува пари?", M + 10, y + 110, 10, BAD)
+    x = M + w + 9; box(cx, x, y, w, H, BLUE, .06, lw=1.8); T(cx, "ТЪРГОВИЯТА", x + 10, y + 20, 12.8, BLUE); loco(cx, x + 40, y + 78, .92); T(cx, "1866", x + 82, y + 46, 18, BLUE); T(cx, "Русе–Варна:", x + 82, y + 62, 11); T(cx, "първият влак", x + 82, y + 76, 10); T(cx, "панаир: УЗУНДЖОВО", x + 10, y + 96, 10.4); T(cx, "търговци: братя Георгиеви", x + 10, y + 110, 10); y += H + 9
+    H = 58; box(cx, M, y, CW, H, INK, .03, lw=1.4); W = ("дюкян", "манифактура", "фабрика"); [(chip(cx, M + 70 + i * 118, y + 22, s, (ACCENT, VIOLET, RED)[i], 12, "c"), i < 2 and arrow(cx, M + 116 + i * 116, y + 18, M + 140 + i * 116 - (8 if i == 0 else 0), y + 18, INK, 1.8, None, 7)) for i, s in enumerate(W)]; T(cx, "на ръка → разделен труд → машини", M + CW / 2, y + 47, 10.6, MUTED, "c"); return y + H
+run("7-istoria-stopanski-promeni", draw)

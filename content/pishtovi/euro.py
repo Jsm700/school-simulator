@@ -1,0 +1,19 @@
+# Карта на Европа за пищовите по география: рамка, зони, лесни надписи
+from maps2 import *
+from bio4 import leaf, tree, spruce, pine, mush, beast, bird, S, E, L_, fish, tick, person
+AFR = {"Morocco", "Algeria", "Tunisia", "Libya", "Egypt", "Syria", "Iraq", "Iran", "Jordan", "Israel", "Lebanon", "Kazakhstan", "Uzbekistan", "Turkmenistan", "Turkey", "Saudi Arabia", "Kuwait", "Palestine", "W. Sahara", "Mauritania", "Afghanistan", "Greenland", "Azerbaijan", "Armenia", "Georgia", "N. Cyprus", "Tajikistan", "Kyrgyzstan"}
+class EMap(RMap):
+    def __init__(s, x, y, w, h, sc=392, lon=19, lat=53.6, relief=True, **k): super().__init__(x, y, w, h, lon, lat, sc, (-26, 66, 33, 78)); s.EU = tuple(n for n in s.R if n not in AFR); s.rl = relief
+    def paint(s, cx, dim=.72, col=None): s.base(cx, None, relief=s.rl, col=col, lakes=False, lw=.5); s.clip(cx); [(s.path(cx, n), cx.set_fill_rule(1), fill(cx, (.93, .92, .88), dim, None), cx.set_fill_rule(0)) for n in s.R if n in AFR]; cx.restore()
+    def z(s, cx, pts, col, a=.5): s.zone(cx, pts, col, a, s.EU)
+def band(la, lb, l0=-26, l1=66, n=24): return [(lerp(l0, l1, i / n), la(lerp(l0, l1, i / n))) for i in range(n + 1)] + [(lerp(l1, l0, i / n), lb(lerp(l1, l0, i / n))) for i in range(n + 1)]
+def curve(*P): return lambda x: next((lerp(a[1], b[1], (x - a[0]) / (b[0] - a[0])) for a, b in zip(P, P[1:]) if a[0] <= x <= b[0]), P[-1][1] if x > P[-1][0] else P[0][1])
+def leg(cx, x, y, L, z=10, st=15):
+    for i, (c, s) in enumerate(L): area(cx, (x, y - 8 + i * st, 11, 10), c, None, 0, .8); T(cx, s, x + 16, y + i * st, z)
+def drop(cx, x, y, r, c=WAT): cx.new_path(); cx.move_to(x, y - r * 1.5); cx.curve_to(x + r * .4, y - r * .7, x + r, y - r * .3, x + r, y + r * .15); cx.arc(x, y + r * .15, r, 0, math.pi); cx.curve_to(x - r, y - r * .3, x - r * .4, y - r * .7, x, y - r * 1.5); cx.close_path(); fill(cx, c, 1, INK, 1.2)
+def house(cx, x, y, w, h, c=ACCENT): area(cx, (x, y, w, h), WHITE, None, 0, 1.3); area(cx, [(x - 3, y), (x + w / 2, y - h * .6), (x + w + 3, y)], c, None, 0, 1.3); area(cx, (x + w * .38, y + h * .45, w * .24, h * .55), c, None, .5, .8)
+def factory(cx, x, y, s=1, c=MUTED): area(cx, [(x, y), (x, y - 16 * s), (x + 10 * s, y - 22 * s), (x + 10 * s, y - 16 * s), (x + 20 * s, y - 22 * s), (x + 20 * s, y - 16 * s), (x + 30 * s, y - 22 * s), (x + 30 * s, y)], c, None, .3, 1.2); area(cx, (x + 31 * s, y - 36 * s, 6 * s, 36 * s), c, None, .1, 1.2); [dot(cx, x + (36 + k * 5) * s, y - (41 + k * 5) * s, (3 + k) * s, (.80, .82, .86)) for k in range(3)]
+def car(cx, x, y, s=1, c=BLUE): S(cx, [(x - 20 * s, y), (x - 20 * s, y - 7 * s), (x - 11 * s, y - 9 * s), (x - 6 * s, y - 16 * s), (x + 7 * s, y - 16 * s), (x + 12 * s, y - 9 * s), (x + 20 * s, y - 7 * s), (x + 20 * s, y)], c, t=.4, lw=1.3); area(cx, [(x - 7 * s, y - 9 * s), (x - 4 * s, y - 14 * s), (x + 5 * s, y - 14 * s), (x + 8 * s, y - 9 * s)], WHITE, None, 0, .8); [dot(cx, x + d * 11 * s, y, 4.4 * s, INK) or dot(cx, x + d * 11 * s, y, 2 * s, WHITE) for d in (-1, 1)]
+def ship(cx, x, y, s=1): area(cx, [(x - 24 * s, y - 8 * s), (x + 26 * s, y - 8 * s), (x + 18 * s, y + 3 * s), (x - 18 * s, y + 3 * s)], BAD, None, .1, 1.2); [area(cx, (x + (-16 + k * 9) * s, y - 15 * s, 8 * s, 7 * s), (ACCENT, BLUE, OK)[k], None, .2, .8) for k in range(3)]; area(cx, (x + 12 * s, y - 20 * s, 8 * s, 12 * s), WHITE, None, 0, 1); S(cx, [(x - 30 * s + k * 10 * s, y + 5 * s + 2 * (-1) ** k) for k in range(7)], None, False, BLUE, 1.5)
+def flag(cx, x, y, w, h, cols, vert=False): n = len(cols); [(cx.new_path(), cx.rectangle(*((x + i * w / n, y, w / n + .3, h) if vert else (x, y + i * h / n, w, h / n + .3))), fill(cx, c, 1, None)) for i, c in enumerate(cols)]; cx.new_path(); cx.rectangle(x, y, w, h); cx.set_source_rgb(*INK); cx.set_line_width(1); cx.stroke()
+def fact(cx, x, y, w, big, sm, c, h=44, z=17): box(cx, x, y, w, h, c, .07, 7, 1.3); T(cx, big, x + w / 2, y + h * .48, z, c, "c"); T(cx, sm, x + w / 2, y + h * .82, 9.4, INK, "c")

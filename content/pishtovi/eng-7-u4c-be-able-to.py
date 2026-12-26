@@ -1,0 +1,10 @@
+# Пищов: be able to — паяк на стълбицата на смелостта; влакче на времената; фразови глаголи
+from eng import *
+def draw(cx):
+    y = ttl(cx, "Will I be able to touch a spider?", "Когато can няма форма, идва be able to.", 18); H = 180; hd(cx, y, H, None, INK, .02); g = y + 158
+    for i, (n, e, t, c) in enumerate((("ПРЕДИ", "He *wasn't able to* look at a photo.", "Не можеше да погледне снимка.", BAD), ("ДОСЕГА", "She*'s never been able to* sleep in the dark.", "Никога не е могла да спи на тъмно.", ACCENT), ("СЕГА", "I *can* look at it.", "Мога да го гледам.", BLUE), ("ПОСЛЕ", "I*'ll be able to* touch it.", "Ще мога да го докосна.", OK))): x, yy = M + 12 + i * 22, y + 136 - i * 40; rrect(cx, x, yy, CW - 24 - i * 22 - (56 if i > 1 else 0), 35, 7); fill(cx, mix(c, WHITE, .86), 1, c, 1.5); T(cx, n, x + 9, yy + 21.6, 11, c); R(cx, e, x + 66, yy + 15, 11, c); T(cx, t, x + 66, yy + 28, 9.2, MUTED)
+    spider(cx, M + CW - 34, y + 54, 1.25); y += H + 9
+    H = 104; hd(cx, y, H, "can → be able to", RED); [(box(cx, M + 10 + i * 119, y + 30, 113, 66, c, .12, 7, 1.4), T(cx, a, M + 66 + i * 119, y + 46, 10, MUTED, "c"), T(cx, b, M + 66 + i * 119, y + 66, 13.4, c, "c"), T(cx, "able to + глагол", M + 66 + i * 119, y + 84, 10.4, INK, "c")) for i, (a, b, c) in enumerate((("минало", "was / were", BAD), ("досега", "have / has been", ACCENT), ("бъдеще", "will be", OK)))]; y += H + 9
+    H = 56; hd(cx, y, H, None, BAD); wrong(cx, M + 12, y + 23, "I will can swim.", 11.6); R(cx, "I *will be able to* swim.", M + 200, y + 23, 11.8, OK); T(cx, "Две „помощни“ думи една до друга не вървят: will + can е забранено.", M + 12, y + 45, 9.8, MUTED); y += H + 9
+    y = flow(cx, y, (("book in", "регистрирам се"), ("break in", "влизам с взлом"), ("fit in", "вписвам се"), ("give in", "отстъпвам"), ("hand in", "предавам"), ("move in", "нанасям се"), ("stay in", "не излизам")), VIOLET, t="Глагол + IN") + 8; return flow(cx, y, (("heights", "височини"), ("overcome", "преодолявам")), BLUE, t="Страх")
+run("eng-7-u4c-be-able-to", draw)

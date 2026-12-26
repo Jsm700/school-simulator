@@ -1,0 +1,13 @@
+# Пищов: Сравняване — стълбичка с три филма; as … as на везна; all / most / some / none в точки
+from eng import *
+def draw(cx):
+    y = ttl(cx, "They're the best films ever!", "По-смешен, най-смешен, също толкова."); H = 168; hd(cx, y, H, None, INK, .02); g = y + 132
+    for i, (a, b, h, c, t) in enumerate((("funny", "exciting", 40, BLUE, "смешен / вълнуващ"), ("funnier", "more exciting", 66, ACCENT, "по-"), ("the funniest", "the most exciting", 92, RED, "най-"))): x = M + 14 + i * 117; area(cx, (x, g - h, 113, h), c, None, .74, 1.4); T(cx, a, x + 56, g - h + 19, 14 if i < 2 else 13, c, "c"); T(cx, b, x + 56, g - h + 35, 12.4 if i < 2 else 11.6, c, "c"); smile(cx, x + 56, g - h - 15, 10 if i < 2 else 11, i if i < 2 else 1); T(cx, t, x + 56, g + 13, 10, MUTED, "c")
+    R(cx, "кратка дума: *-er, the -est*", M + 14, y + 160, 10.6, RED); R(cx, "дълга: *more, the most*", M + 196, y + 160, 10.6, RED); y += H + 9
+    H = 118; hd(cx, y, H, "Различни! (научи ги)", VIOLET, .06, x=M, w=W2); [(T(cx, a, M + 12, y + 50 + i * 26, 14, MUTED), T(cx, b, M + 62, y + 50 + i * 26, 14, ACCENT), T(cx, c, M + 116, y + 50 + i * 26, 13.4, RED)) for i, (a, b, c) in enumerate((("good", "better", "the best"), ("bad", "worse", "the worst")))]; R(cx, "*much* funnier = много по-смешен", M + 12, y + 104, 10, VIOLET)
+    hd(cx, y, H, "as … as: равни ли са?", OK, .06, x=X2, w=W2); [(area(cx, (X2 + 20 + k * 78, y + 34, 62, 13), c, None, 0, 1.2), T(cx, s, X2 + 51 + k * 78, y + 44, 9.6, WHITE, "c")) for k, (s, c) in enumerate((("film 1", BLUE), ("film 2", RED)))]; T(cx, "=", X2 + 89.5, y + 46, 15, INK, "c"); EB(cx, X2 + 10, y + 65, "It's *as good as* the first.", "Толкова добър, колкото първия.", OK, 11); EB(cx, X2 + 10, y + 94, "It is*n't as good as* the first.", "Не е толкова добър.", BAD, 11); y += H + 9
+    H = 98; hd(cx, y, H, None, BLUE)
+    for i, (n, k, b) in enumerate((("all", 6, "всички"), ("most", 5, "повечето"), ("some", 2, "някои"), ("none", 0, "никой"), ("both", 2, "и двата"))): x = M + 40 + i * 74; m_ = 2 if n == "both" else 6; [dot(cx, x + ((j % 3) - 1) * 14 if m_ == 6 else x + (j - .5) * 16, y + 19 + (j // 3) * 14 + (7 if m_ == 2 else 0), 5.6, INK) or dot(cx, x + ((j % 3) - 1) * 14 if m_ == 6 else x + (j - .5) * 16, y + 19 + (j // 3) * 14 + (7 if m_ == 2 else 0), 4.6, RED if j < k else WHITE) for j in range(m_)]; T(cx, n, x, y + 58, 14, BLUE, "c"); T(cx, b, x, y + 71, 9.8, MUTED, "c")
+    R(cx, "Most films  =  изобщо;   Most *of the* films in this series  =  точно тези", M + CW / 2, y + 90, 9.6, RED, "c"); y += H + 9
+    return flow(cx, y, (("awesome", "страхотен"), ("awful", "ужасен"), ("dull", "скучен"), ("confusing", "объркващ"), ("disappointing", "разочароващ"), ("scary", "страшен")), ACCENT)
+run("eng-7-u2c-comparison-opinion", draw)
