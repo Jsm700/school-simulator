@@ -15,11 +15,12 @@ while i<n:
         i=j
     else: i+=1
 norm=lambda s: re.sub(r'[^а-я ]','',s.lower().replace('ѝ','и').replace('ѐ','е').replace('̀','').replace('́','')).split()
+USE=[]
 def head(t0):
     seg=x[int(t0*SR):int(min(T,t0+3.2)*SR)]; bio=io.BytesIO(); o=wave.open(bio,'wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(SR); o.writeframes(seg.tobytes()); o.close()
-    body={"contents":[{"parts":[{"inline_data":{"mime_type":"audio/wav","data":base64.b64encode(bio.getvalue()).decode()}},{"text":"Транскрибирай дословно на български, числата с думи, без коментари."}]}]}
+    body={"contents":[{"parts":[{"inline_data":{"mime_type":"audio/wav","data":base64.b64encode(bio.getvalue()).decode()}},{"text":"Транскрибирай дословно на български, числата с думи, без коментари."}]}],"generationConfig":{"thinkingConfig":{"thinkingLevel":"low"}}}
     r=urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key="+os.environ["GEMINI_API_KEY"],json.dumps(body).encode(),{"Content-Type":"application/json"})
-    c=json.load(urllib.request.urlopen(r,timeout=120))["candidates"][0]
+    j=json.load(urllib.request.urlopen(r,timeout=120)); u=j.get("usageMetadata",{}); USE.append((u.get("promptTokenCount",0),u.get("candidatesTokenCount",0)+u.get("thoughtsTokenCount",0))); c=j["candidates"][0]
     return c.get("content",{}).get("parts",[{"text":""}])[0].get("text","")
 L=m.LINES; chars=[len(t) for _,t,_ in L]; rate=T/sum(chars); cuts=[0.0]; starts={L[0][0]:0.0}
 for k in range(1,len(L)):
@@ -35,3 +36,5 @@ for k in range(1,len(L)):
     cuts.append(pick[0]); starts[lid]=round(pick[0],2); print(lid,round(exp,1),'→',round(pick[0],2))
 json.dump(starts,open(os.path.join(D,"starts.json"),"w"))
 subprocess.run([sys.executable,os.path.join(os.path.dirname(os.path.abspath(__file__)),"cut_lines.py"),D,F,os.path.join(D,"starts.json")],stdout=subprocess.DEVNULL,check=True)
+
+print("заявки",len(USE),"токени вход/изход",sum(a for a,_ in USE),sum(b for _,b in USE))
