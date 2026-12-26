@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Независимостта на България</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Unbounded:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F2EA,#121826);--card:light-dark(#fff,#1C2436);--ink:light-dark(#1C2333,#EEF1F8);--mut:light-dark(#5B6372,#A9B2C6);--line:light-dark(#E0D7C5,#354059);--blue:light-dark(#2563C9,#7FAEFF);--ok:light-dark(#167A43,#74D79C);--no:light-dark(#B4461A,#FFA27A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:700 30px/1.12 Unbounded,Nunito,sans-serif;margin:0 0 14px;text-wrap:balance}h2{font-size:22px}h3{font:700 16px Unbounded,Nunito,sans-serif;color:var(--blue);margin:26px 0 10px}
+.w{max-width:700px;margin:auto;padding:0 18px}
+button{font:800 17px/1.3 Nunito,system-ui,sans-serif;cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #F5B700;outline-offset:2px}
+.sub{color:var(--mut);margin:0 0 6px;font-weight:700;font-size:15px}
+ul{padding-left:20px;margin:0}li{margin-bottom:10px}
+.term{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 8px}.term b{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style><style>
+.hero{display:block;width:100%;height:clamp(220px,42vw,360px)}
+.sc{padding:30px 0 8px}.sc p{margin:0 0 14px}
+.go{min-height:52px;border:0;border-radius:16px;background:#F5B700;color:#1C2333;padding:12px 22px}.go:disabled{opacity:.45;cursor:default}
+.nxt{margin:8px 0 24px;background:#2563C9;color:#fff}
+.def{background:#2563C9;color:#fff;border-radius:18px;padding:16px 18px;margin:18px 0!important;font-size:18px;font-weight:700}
+.inv{display:grid;gap:9px;margin:16px 0}
+.inv button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;min-height:58px;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:10px 14px}
+.inv small{display:block;font-weight:700;color:var(--mut);font-size:15px}
+.inv i{font-style:normal;flex:none;font-size:15px;border-radius:99px;padding:5px 11px;border:2px solid var(--line);color:var(--mut)}
+.inv button[aria-pressed=true]{border-color:var(--blue)}.inv button[aria-pressed=true] i{background:#2563C9;border-color:#2563C9;color:#fff}
+.inv button:disabled{cursor:default}
+.night{background:#101A33;color:#fff;border-radius:20px;padding:18px 16px;margin:16px 0}.night p{margin:0 0 12px}.night p:last-child{margin:0}
+.days{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:0 0 14px}.days span{height:16px;border-radius:5px;background:#2A3860}.days span.on{background:#7FAEFF}.days span.ev.on{background:#F5B700}
+.date{font:700 clamp(24px,7vw,34px)/1.1 Unbounded,Nunito,sans-serif;color:#F5B700;margin:0 0 4px!important}.cnt{font-weight:800;color:#A9B8DE;font-size:15px}
+#ev{min-height:7.6em}
+.two{display:grid;gap:9px;margin:14px 0}.two button{text-align:left;min-height:54px;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px}
+.two button.me{border-color:var(--blue)}.two button:disabled{cursor:default;opacity:1}
+.night .two button{background:#1C2949;border-color:#46588C;color:#fff}.night .two button.me{border-color:#F5B700}
+.tri{display:block;width:100%;max-width:460px;margin:0 auto}.tri text{font:800 15px Nunito,system-ui,sans-serif;fill:#fff;text-anchor:middle}.tri .n{font-size:17px;fill:#F5B700}
+.res{margin:16px 0;display:grid;gap:10px}.res>div{border-radius:16px;padding:13px 16px}.res b.l{display:block;font-size:14px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:4px}
+.you{border:2px dashed var(--mut)}.you b.l{color:var(--mut)}
+.real{background:#F5B700;color:#1C2333}.real b.l{color:#5A3B00}
+.night .you{border-color:#7F90C0}.night .you b.l{color:#B9C6EA}
+.inv .pp{flex:none;display:grid;gap:5px;justify-items:end}.inv .pp i.me{border-style:dashed;background:none!important;color:var(--mut)!important;border-color:var(--mut)!important}
+.inv .pp i.was{background:#F5B700!important;border-color:#F5B700!important;color:#1C2333!important}
+.inv.end button{border-color:var(--line)!important}.inv.end button.x{border-color:#F5B700!important}
+.role{border-left:5px solid #F5B700;padding:4px 0 4px 14px}
+@media(min-width:560px){.days{grid-template-columns:repeat(24,1fr)}#ev{min-height:5em}}
+</style></head><body>
+<svg class="hero" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Празнична маса нощем в Цариград. Един стол е празен, а писмото с поканата е останало настрани">
+<defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#141B3D"/><stop offset="1" stop-color="#4B3A6B"/></linearGradient><radialGradient id="g"><stop offset="0" stop-color="#FFD98A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient></defs>
+<rect width="800" height="360" fill="url(#s)"/><circle cx="640" cy="62" r="24" fill="#FFF1C9"/><circle cx="650" cy="56" r="21" fill="#1E2349"/>
+<g fill="#0D122B"><path d="M0 206h800v60H0z"/><path d="M250 206q0-70 80-70t80 70z"/><path d="M200 206q0-34 34-34t34 34zM392 206q0-34 34-34t34 34z"/><path d="M326 140h8v-22h-8zM168 206v-118l6-20 6 20v118zM478 206v-118l6-20 6 20v118z"/><path d="M590 206q0-30 32-30t32 30zM676 206v-74l5-16 5 16v74z"/></g>
+<ellipse cx="400" cy="250" rx="380" ry="110" fill="url(#g)"/>
+<g fill="#6B3F2A"><rect x="120" y="196" width="64" height="86" rx="12"/><rect x="236" y="196" width="64" height="86" rx="12"/><rect x="352" y="196" width="64" height="86" rx="12"/><rect x="584" y="196" width="64" height="86" rx="12"/></g><rect x="468" y="196" width="64" height="86" rx="12" fill="none" stroke="#F5B700" stroke-width="4" stroke-dasharray="9 7"/>
+<g fill="#1A1F38"><path d="M126 268q0-44 26-44t26 44zM242 268q0-44 26-44t26 44zM358 268q0-44 26-44t26 44zM590 268q0-44 26-44t26 44z"/></g><g fill="#E9BF9B"><circle cx="152" cy="208" r="17"/><circle cx="268" cy="208" r="17"/><circle cx="384" cy="208" r="17"/><circle cx="616" cy="208" r="17"/></g>
+<path d="M60 262h680l34 98H26z" fill="#F4EBDD"/><path d="M60 262h680l5 14H55z" fill="#D9CBB4"/>
+<g fill="#fff" stroke="#C9B997" stroke-width="3"><ellipse cx="150" cy="300" rx="36" ry="10"/><ellipse cx="267" cy="300" rx="36" ry="10"/><ellipse cx="385" cy="300" rx="36" ry="10"/><ellipse cx="620" cy="300" rx="36" ry="10"/></g>
+<g><path d="M205 298v-46h8v46zM321 298v-46h8v46zM556 298v-46h8v46z" fill="#C98F00"/><g fill="#FFC94D"><path d="M209 230q10 14 0 22q-10-8 0-22zM325 230q10 14 0 22q-10-8 0-22zM560 230q10 14 0 22q-10-8 0-22z"/></g></g>
+<g transform="rotate(-9 500 312)"><rect x="462" y="292" width="76" height="46" rx="4" fill="#FFF9EC" stroke="#B4461A" stroke-width="3"/><path d="M462 294l38 24 38-24" fill="none" stroke="#B4461A" stroke-width="3"/><circle cx="500" cy="319" r="8" fill="#B4461A"/></g>
+</svg>
+<div class="w" style="padding-bottom:60px">
+<div class="sc"><p class="sub">История, 7. клас · Независимостта</p><h1>Поканата, която не пристига</h1>
+<p>Цариград, 1908 г. Султанът има рожден ден. Външният министър Тевфик паша дава вечеря в дома си за посланиците на чуждите държави.</p>
+<p class="role"><b>Сега ти си Тевфик паша.</b> Действаш от името на султана и мислиш като него, не като българин. На тази маса сядат само посланици на <b>чужди</b> държави.</p>
+<p>Кого каниш? Натисни всеки, на когото пращаш покана.</p>
+<div class="inv" id="inv">
+<button aria-pressed="false"><span>Посланикът на Германия</span><i>без покана</i></button>
+<button aria-pressed="false"><span>Посланикът на Русия</span><i>без покана</i></button>
+<button aria-pressed="false"><span>Посланикът на Австро-Унгария</span><i>без покана</i></button>
+<button aria-pressed="false"><span>Иван Стефанов Гешов<small>представител на Княжество България</small></span><i>без покана</i></button></div>
+<button class="go" id="send">Изпрати поканите</button>
+<div id="a1" hidden aria-live="polite"><div class="res" id="s1"></div>
+<p>И това не е грешка на някой писар. После на Гешов му обясняват направо: за султана той не е чужд посланик, а чиновник от самостоятелна <b>област на империята</b>.</p>
+<p>Странното е, че на хартия са прави. България има свой княз, правителство, парламент и армия. Но в Берлинския договор от 1878 г. още пише, че е подчинена на султана.</p>
+<p class="def">Васална зависимост: една държава се управлява сама, но по договор е подчинена на друга.</p>
+<button class="go nxt">А какво става в София?</button></div></div>
+
+<div class="sc" hidden><h2>Князът влиза, залата свири</h2>
+<p>Да оставим за малко вечерята и да се върнем година и половина назад. София, 3 януари 1907 г. Открива се Народният театър. Княз Фердинанд пристига, а студентите го посрещат с освиркване. В отговор Университетът е затворен за известно време.</p>
+<p>Защо са толкова ядосани? Правителствата падат едно след друго. Всяка нова партия гони чиновниците и слага свои хора. А князът използва кавгите и сам решава кой да управлява.</p>
+<p class="def">Партизанщина: партията на власт раздава служби и облаги на своите хора.</p>
+<p>През януари 1908 г. министър-председател става Александър Малинов. Неговото правителство започва да готви Независимостта, но тихо. Трябва му подходящ момент.</p>
+<p>През юли моментът се задава. Офицери и политици, наречени младотурци, принуждават султана да върне конституцията и да ограничи властта си. Империята е заета със себе си. По същото време Австро-Унгария се готви да вземе Босна и Херцеговина. И тя ще наруши Берлинския договор.</p>
+<p>Всичко е готово. Липсва само повод: нещо, заради което България да се обиди пред цяла Европа.</p>
+<p class="role"><b>И сега се връщаме на масата от началото.</b> Рожденият ден на султана, вечерята на Тевфик паша, посланиците и Гешов, който остава без покана. Цариград мисли, че само пази реда на масата. А всъщност подарява на София точно повода, който ѝ трябва.</p>
+<button class="go nxt">Пусни часовника</button></div>
+
+<div class="sc" hidden><h2>23 дни</h2><p>Толкова минават от вечерята без Гешов до Независимостта.</p><p class="role"><b>Сменяш ролята: вече си Александър Малинов</b>, българският министър-председател. Върви напред ден по ден.</p>
+<div class="night"><div class="days" id="days" aria-hidden="true"></div><p class="date" id="dt"></p><p class="cnt" id="cn"></p><p id="ev" aria-live="polite"></p>
+<div id="ch" hidden><p><b>Какво правиш?</b></p><div class="two"><button>Приемам извинението. Гешов се връща в Цариград.</button><button>Не бързам да отговарям. Искам повече от място на маса.</button></div><div class="res" id="chs" aria-live="polite"></div></div>
+<button class="go" id="step">Напред</button></div>
+<div id="a3" hidden><p><b>Заради една вечеря ли България стана независима?</b></p>
+<div class="two" id="why"><button>Да. Без нея нямаше да има Независимост.</button><button>Не. Вечерята само е дала повод.</button></div>
+<div id="a3b" hidden><div class="res" id="whs" aria-live="polite"></div>
+<p class="def">Причината е защо нещо се случва. Поводът е защо се случва точно сега.</p>
+<p>Причината стои цели 30 години: държава, която се управлява сама, а на книга е подчинена. Поводът е един празен стол.</p>
+<button class="go nxt">В Търново по обед</button></div></div></div>
+
+<div class="sc" hidden><h2>Един лист хартия в старата столица</h2>
+<p>22 септември 1908 г. Влакът спира в Търново, столицата на някогашното Второ българско царство. Фердинанд върви пеша до църквата „Св. Четиридесет мъченици“. След молебена, по обед, той прочита манифеста. Следобед Малинов го чете отново, този път пред народа на Царевец.</p>
+<p>Тогава княжеството става царство, а князът приема титлата цар.</p>
+<p class="def">Независимост: държавата не е подчинена на никоя друга и сама води политиката си.<br><br>Манифест: тържествено писмено обръщение към народа.</p>
+<p>Само че да се обявиш за независим е половината работа. Другите държави трябва да го признаят. А султанът праща сметка.</p>
+<button class="go nxt">Колко?</button></div>
+
+<div class="sc" hidden><h2>650 милиона за един празен стол</h2>
+<p>Толкова златни франка иска Османската империя като компенсация, тоест обезщетение. След месеци пазарлък исканията падат на 125 милиона. България дава най-много 82. Никой не отстъпва и се говори за война.</p>
+<p>Има и трети играч. Империята още дължи пари на Русия от войната през 1877–1878 г.</p>
+<div class="night"><svg class="tri" viewBox="0 0 440 270" role="img" aria-label="Три държави: Русия горе, Османската империя вляво, България вдясно">
+<defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0l10 5-10 5z" fill="#F5B700"/></marker></defs>
+<g id="q1"><path d="M330 222H124" stroke="#FFA27A" stroke-width="4" stroke-dasharray="8 7"/><text x="222" y="208">иска 125, дават 82</text></g>
+<path d="M100 184L178 76" stroke="#8794B5" stroke-width="4"/><text x="82" y="126">стар дълг</text>
+<g id="q2" hidden><path d="M178 76L100 184" stroke="#F5B700" stroke-width="5" marker-end="url(#m)"/><text class="n" x="82" y="148">−125</text><path d="M344 184L266 76" stroke="#F5B700" stroke-width="5" marker-end="url(#m)"/><text class="n" x="350" y="126">82</text><text x="222" y="238">квит</text></g>
+<g fill="#2563C9"><rect x="160" y="22" width="124" height="50" rx="14"/><rect x="8" y="190" width="120" height="58" rx="14"/><rect x="312" y="194" width="120" height="50" rx="14"/></g>
+<text x="222" y="53">Русия</text><text x="68" y="214">Османска</text><text x="68" y="235">империя</text><text x="372" y="225">България</text></svg></div>
+<p><b>Как ще се размине войната?</b></p>
+<div class="two" id="pay"><button>България взема назаем и плаща всичките 125 милиона</button><button>Русия намалява стария дълг на империята, а България плаща на Русия</button><button>Султанът се отказва от парите</button></div>
+<div id="a5" hidden><div class="res" id="ps" aria-live="polite"></div>
+<p>Империята е доволна, защото вече не дължи тези 125 милиона. България ще изплаща на Русия 82 милиона, но за 75 години. Разликата от 43 милиона остава за сметка на Русия.</p>
+<p>На 6 април 1909 г. империята подписва и признава Независимостта. До края на месеца го правят и останалите Велики сили.</p>
+<p>Затова 22 септември е официален празник. А на масата на държавите България вече има свой стол.</p>
+<h3>Най-важното (за преговор)</h3><ul>
+<li>По Берлинския договор (1878 г.) Княжество България е васално на султана.</li>
+<li>В началото на XX в. правителствата се сменят често, има партизанщина, а Фердинанд засилва личната си власт.</li>
+<li>Правителството на Малинов готви Независимостта и използва Младотурската революция (юли 1908 г.) и плановете на Австро-Унгария за Босна и Херцеговина.</li>
+<li>Поводи: обидата към Гешов и железницата в Южна България, която държавата поема.</li>
+<li>22 септември 1908 г., Търново: Фердинанд прочита манифеста и България става независимо царство.</li>
+<li>Април 1909 г.: с помощта на Русия спорът за парите е решен и Независимостта е призната.</li></ul></div></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches,scs=[...document.querySelectorAll('.sc')];
+scs.forEach((s,i)=>{const n=s.querySelector('.nxt');if(n)n.onclick=()=>{n.hidden=true;const t=scs[i+1];t.hidden=false;t.scrollIntoView({behavior:still?'auto':'smooth',block:'start'})}});
+const pick=(box,f)=>{const all=[...box.querySelectorAll('button')];all.forEach((b,n)=>b.onclick=()=>{all.forEach(x=>x.disabled=true);b.classList.add('me');f(n)})};
+const res=(id,me,was)=>{$(id).innerHTML='<div class="you"><b class="l">Твоят избор</b>'+me+'</div><div class="real"><b class="l">Какво става наистина</b>'+was+'</div>'};
+// покани
+const iv=[...$('inv').children];iv.forEach(b=>b.onclick=()=>{const p=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',p);b.querySelector('i').textContent=p?'поканен':'без покана'});
+$('send').onclick=()=>{const p=iv.map(b=>b.getAttribute('aria-pressed')==='true');iv.forEach(b=>b.disabled=true);$('send').hidden=true;
+ $('inv').classList.add('end');iv.forEach((b,n)=>{const w=n<3;b.querySelector('i').outerHTML=p[n]===w?'<span class="pp"><i class="me">'+(w?'поканен':'без покана')+', и наистина ✓</i></span>':'<span class="pp"><i class="me">ти: '+(p[n]?'поканен':'без покана')+'</i><i class="was">наистина: '+(w?'поканен':'без покана')+'</i></span>';if(p[n]!==w)b.classList.add('x')});
+ const o=p[0]&&p[1]&&p[2];
+ res('s1',p[3]?'Ти покани Гешов. Но помисли от чие име го правиш. Щом султанът кани Гешов при чуждите посланици, значи признава, че България е <b>независима държава</b>. А той точно това не иска да признае.'
+  :!(p[0]||p[1]||p[2])?'Ти не покани никого. Султанът има празник, а ти ще вечеряш сам.'
+  :'Ти остави Гешов без покана. Влезе в ролята: за султана България <b>не е</b> чужда държава, а част от Османската империя.'+(o?'':' Само че забрави и някой истински посланик, а това вече е скандал с друга държава.'),
+  'Тевфик паша кани посланиците, а до Гешов <b>покана не е пратена</b>. Българинът остава без вечеря.');$('a1').hidden=false};
+// 23 дни
+const E={0:'Вечерята за рождения ден на султана. Посланиците сядат на масата, а твоят човек в Цариград, Гешов, го няма.',1:'Викаш Гешов обратно. Още същата вечер той е в София.',8:'Стачка спира железницата в Южна България. Линията не е наша. Пращаш български железничари да я пуснат и вече не я връщаш.',11:'Фердинанд е в Будапеща при император Франц Йосиф. Двамата тайно се уговарят: България ще обяви Независимост, Австро-Унгария ще вземе Босна.',14:'Телеграма от Цариград. Великият везир пише, че не са искали да обидят България и че такова нещо няма да се повтори.',17:'Правителството решава: обявяваме Независимостта веднага. Фердинанд обаче отлага.',21:'Фердинанд пристига в Русе и се среща с теб и министрите. Последни уговорки. После всички потеглят с влак към Търново.',23:'Денят дойде. Утре и Австро-Унгария ще обяви, че взема Босна и Херцеговина.'},K=Object.keys(E).map(Number);
+let d=0,done=false;for(let i=0;i<24;i++){const s=document.createElement('span');if(i in E)s.className='ev';$('days').append(s)}
+const show=()=>{[...$('days').children].forEach((s,i)=>s.classList.toggle('on',i<=d));$('dt').textContent=d<2?(30+d)+' август':(d-1)+' септември';$('cn').textContent=d?(d===1?'1 ден':d+' дни')+' след вечерята':'Вечерята (по стария календар)'};
+const land=()=>{$('ev').textContent=E[d];if(d===14&&!done){$('ch').hidden=false;$('step').hidden=true}else if(d===23){$('step').hidden=true;$('a3').hidden=false}else $('step').disabled=false};
+show();land();
+$('step').onclick=()=>{const to=K.find(k=>k>d);$('step').disabled=true;$('ch').hidden=true;$('ev').textContent='';if(still){d=to;show();land();return}const t=setInterval(()=>{d++;show();if(d===to){clearInterval(t);land()}},130)};
+pick($('ch'),n=>{done=true;res('chs',n?'Ти не прие веднага. Поиска повече от едно място на масата.':'Ти прие извинението. Гешов пак ще вечеря, но България си остава подчинена на султана, а удобният момент ще мине.','Малинов <b>не се задоволява</b> с извинението. Един стол може да се върне с телеграма, но подчинението в Берлинския договор остава.');$('step').hidden=false;$('step').disabled=false});
+pick($('why'),n=>{res('whs',n?'Ти каза: вечерята е само повод. <b>Позна.</b>':'Ти каза: да, заради вечерята. Така изглежда, ако гледаш само тези 23 дни.','Правителството на Малинов се готви <b>още преди вечерята</b>. Тя само ускорява нещата.');$('a3b').hidden=false});
+pick($('pay'),n=>{res('ps',['Ти плащаш всичките 125 милиона. Щеше да стане, но истинската България отказва да даде повече от 82.','Ти включи третия играч. <b>Позна.</b>','Ти чакаш султанът да се откаже. Даром не става, но някой може да му даде нещо друго вместо пари.'][n],'Русия <b>зачерква 125 милиона</b> от стария дълг на империята, а България плаща на Русия.');$('q1').remove();$('q2').removeAttribute('hidden');$('a5').hidden=false});
+}
+</script></body></html>
