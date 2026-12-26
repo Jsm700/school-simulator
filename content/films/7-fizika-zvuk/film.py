@@ -44,15 +44,24 @@ def tablem(cx): room(cx, 660); rect(cx, 590, 612, 420, 22, WOODC, 1, INK, 4, 8);
 def mythpic(cx, t, T, m):
     head(cx, "Мит или факт?"); cx.save(); clip(cx); w = lambda s, n=1: W_(T, m, s, n); tablem(cx); goblet(cx, GX_, GY_, GS); singer(cx, t, ap(t, w("певец") - .1)); k = ap(t, w("счупи") - .1); text(cx, "?", 1040, 400, 130 + 8 * math.sin(t * 2.2), VIOLET, k, "c"); k = ap(t, w("доко") - .3); tag(cx, "без да я докосва", 640, 178, k, INK, 32); sign(cx, 1050, 700, ap(t, w("мит")), "МИТ", BAD, .8); sign(cx, 1186, 700, ap(t, w("факт")), "ФАКТ", OK, .8); cx.restore()
 def scene_myth(cx, t, T): mythpic(cx, t, T, "m1")
+def swing(cx, t, t0, k):
+    """люлка в рамка: всеки тласък идва в най-лявата точка, точно навреме → замахът расте"""
+    if k <= 0: return
+    X, Y, L, P = 1084, 150, 236, 1.55; n = max(0, (t - t0) / P); i = int(n); A = [.16, .34, .50, .64, .74, .80][min(i, 5)]; A0 = [.10, .16, .34, .50, .64, .74][min(i, 5)]; u = n - i
+    th = -(A0 if u < .25 else A) * math.cos(TAU * u) if u < .75 else -A * math.cos(TAU * u)
+    cx.push_group(); panel(cx, 926, 124, 330, 372, 1); vgrad(cx, 124, 496, (.80, .91, .99), (.95, .98, 1), 926, 330); rect(cx, 926, 452, 330, 44, (.56, .74, .42), 1, INK, 3); line(cx, [(948, 452), (980, Y), (1188, Y), (1220, 452)], WOODC, 1, 11)
+    cx.save(); cx.translate(X, Y); cx.rotate(-th); line(cx, [(-24, 0), (-24, L)], INK, 1, 4); art.person(cx, 0, L + 2, .56, 1, art.BOY, "smile", look=(3, 0)); line(cx, [(24, 0), (24, L)], INK, 1, 4); rect(cx, -42, L, 84, 13, WOODC, 1, INK, 3, 4); cx.restore()
+    if u < .30: kk = min(1, (.30 - u) / .12); x0 = X - math.sin(A0) * L - 78; yy = Y + L * .72; arrow(cx, max(934, x0), yy, max(934, x0) + 56, yy, kk, BAD, 9)
+    cx.restore(); cx.pop_group_to_source(); cx.paint_with_alpha(k); tag(cx, "всеки път навреме", 1084, 530, k, BAD, 28)
 def scene_fact(cx, t, T):
-    w = lambda s, n=1: W_(T, "m2", s, n); f = w("факт", 2); br = w("пръсне") + .1
+    w = lambda s, n=1: W_(T, "m2", s, n); f = w("факт", 2); br = w("пръсва") + .1; sw = w("като люлка")
     if t < f - .05: mythpic(cx, t, T, "m2"); return
     head(cx, "Факт!"); cx.save(); clip(cx); tablem(cx); g0 = w("пее много") - .1; g = max(0, min(1, (t - g0) / (br - g0))); am = 30 * g**1.6; ph = math.sin(TAU * 2.6 * t); sing = ap(t, w("улучи") - .3) * (1 - ap(t, br + .2, .5))
     singer(cx, t, max(sing, .0)); sign(cx, 1186, 700, 1, "ФАКТ", OK, .8)
     if t < br: goblet(cx, GX_, GY_, GS, am * ph)
     else: shards(cx, GX_, GY_, t - br, GS)
     [glow(cx, GX_ - 150 + (j * 97) % 300, GY_ - 6, 26, WHITE, max(0, math.sin(t * 2.6 + j * 1.9))**3 * ap(t, br + .9)) for j in range(6)]; fl = max(0, 1 - (t - br) / .3) if t >= br else 0; fl and glow(cx, GX_, 400, 300, WHITE, fl)
-    k = ap(t, w("своя") - .2) * (1 - ap(t, br - .1, .3))      # отгоре: ръбът става овал ту на едната, ту на другата страна
+    ks = ap(t, sw - .2) * (1 - ap(t, w("накрая") - .2)); swing(cx, t, sw + .7, ks); k = ap(t, w("своя") - .2) * (1 - ap(t, br - .1, .3)) * (1 - ks)      # отгоре: ръбът става овал ту на едната, ту на другата страна
     if k > 0:
         cx.save(); cx.translate(1120, 260); cx.scale(back(k), back(k)); circ(cx, 0, 0, 104, WHITE, 1, INK, 4); d = max(am * 1.05, 2.5) * ph; cx.new_path(); cx.save(); cx.scale(62 + d, 62 - d); cx.arc(0, 0, 1, 0, TAU); cx.restore(); cx.set_source_rgba(.80, .92, .99, .9); cx.fill_preserve(); cx.set_source_rgb(*INK); cx.set_line_width(6); cx.stroke(); dash(cx, [pol(0, 0, i * TAU / 40, 62) for i in range(41)], MUTED, 1, 2.5, (6, 6)); cx.restore(); text(cx, "отгоре", 1120, 396, 26, MUTED, k, "c")
     tag(cx, "своя честота", 800, 178, ap(t, w("своя") - .1) * (1 - ap(t, w("улучи") - .3)), VIOLET, 34); tag(cx, "същата честота", 640, 178, ap(t, w("улучи") - .1) * (1 - ap(t, w("люлее") - .3)), SND, 34); tag(cx, "люлее се все повече", 640, 178, ap(t, w("люлее") - .1) * (1 - ap(t, br - .1, .3)), BAD, 34); tag(cx, "звукът пренася енергия", 700, 200, ap(t, w("пренася") - .2), OK, 42); cx.restore()
