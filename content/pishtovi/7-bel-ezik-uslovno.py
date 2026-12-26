@@ -1,0 +1,19 @@
+# Пищов: Условно наклонение — „ако“ отваря вратата; пъзелът бих + поискал; учтивото „Бихте ли“
+from common import *
+films("7-bel-uslovno"); import art
+def draw(cx):
+    y = title(cx, "БЕЛ, ЕЗИК", "Условно наклонение", "Действието е възможно, но само при някакво условие.") + 2; H = 142; box(cx, M, y, CW, H, INK, .02); cx.save(); cx.rectangle(M + 2, y + 2, CW - 4, H - 4); cx.clip(); film(cx, M + 54, y + 144, .44, lambda c: art.person(c, 0, 0, 1, 1, art.BOY, "think", legs=False, look=(4, -4))); cx.restore()
+    for a, b, r in ((104, 92, 4), (118, 82, 6.5)): dot(cx, M + a, y + b, r, INK); dot(cx, M + a, y + b, r - 1.1, WHITE)
+    cx.new_path(); rrect(cx, M + 130, y + 11, 230, 92, 40); fill(cx, WHITE, 1, INK, 1.4); film(cx, M + 176, y + 58, .5, lambda c: art.sun(c, 0, 0, 36, 1)); T(cx, "Бих отишъл", M + 208, y + 48, 17, OK); T(cx, "на плаж, ако", M + 208, y + 66, 13); T(cx, "беше топло.", M + 208, y + 82, 13, BLUE); T(cx, "условието: „ако…“ (може и да не е казано)", M + 128, y + 124, 10.2, MUTED); y += H + 8
+    h = 154; box(cx, M, y, CW, h, OK, .07, lw=1.6); T(cx, "Как се прави", M + 10, y + 18, 12, OK)
+    def pz(x, yy, w, c, s, t, knob):
+        hh = 38; cx.new_path(); cx.move_to(x, yy); cx.line_to(x + w, yy); knob and (cx.line_to(x + w, yy + 12), cx.arc(x + w + 5, yy + 19, 8, -2.2, 2.2), cx.line_to(x + w, yy + 26)); cx.line_to(x + w, yy + hh); cx.line_to(x, yy + hh); not knob and (cx.line_to(x, yy + 26), cx.arc_negative(x + 5, yy + 19, 8, 2.2, -2.2), cx.line_to(x, yy + 12)); cx.close_path(); fill(cx, mix(c, WHITE, .72), 1, INK, 1.5); T(cx, s, x + w / 2 + (0 if knob else 5), yy + 18, 13, INK, "c"); T(cx, t, x + w / 2 + (0 if knob else 5), yy + 31, 8.6, MUTED, "c")
+    pz(M + 14, y + 28, 112, OK, "бих, би…", "форма на „съм“", True); pz(M + 134, y + 28, 134, VIOLET, "поискал", "мин. св. деят. прич.", False); T(cx, "=", M + 278, y + 53, 18); T(cx, "бих", M + 296, y + 45, 13, OK); T(cx, "поискал", M + 296, y + 61, 13, VIOLET)
+    for r, (a, b) in enumerate((("аз", "бих"), ("ти", "би"), ("той, тя", "би"))): T(cx, a, M + 62, y + 88 + r * 17, 10.6, MUTED, "r"); T(cx, b, M + 72, y + 88 + r * 17, 13, OK); T(cx, "поискал" if r < 2 else "поискал(а)", M + 100, y + 88 + r * 17, 12)
+    for r, (a, b) in enumerate((("ние", "бихме"), ("вие", "бихте"), ("те", "биха"))): T(cx, a, M + 226, y + 88 + r * 17, 10.6, MUTED, "r"); T(cx, b, M + 236, y + 88 + r * 17, 13, OK); T(cx, "поискали", M + 288, y + 88 + r * 17, 12)
+    T(cx, "Познава се най-лесно по бих, би, бихме, бихте, биха.", M + CW / 2, y + h - 11, 10.4, INK, "c"); y += h + 8
+    h = 102; box(cx, M, y, CW, h, BLUE, .05, lw=1.4); T(cx, "И за учтивост", M + CW / 2, y + 17, 12, BLUE, "c"); cx.save(); cx.rectangle(M + 2, y + 2, CW - 4, h - 4); cx.clip(); film(cx, M + 40, y + 114, .34, lambda c: art.person(c, 0, 0, 1, 1, art.FRIEND, "frown", legs=False)); film(cx, M + CW - 40, y + 114, .34, lambda c: art.person(c, 0, 0, 1, 1, art.LADY, "smile", legs=False)); cx.restore()
+    for x, w, s, l, c in ((M + 78, 100, "Отместете се", "малко!", BAD), (M + 196, 104, "Бихте ли се", "отместили малко?", OK)): cx.new_path(); rrect(cx, x, y + 30, w, 40, 10); fill(cx, WHITE, 1, c, 1.6); T(cx, s, x + w / 2, y + 47, 11, INK, "c"); T(cx, l, x + w / 2, y + 61, 11, INK, "c")
+    T(cx, "заповед", M + 128, y + 88, 10.4, BAD, "c"); T(cx, "любезна молба", M + 248, y + 88, 10.4, OK, "c"); y += h + 8
+    w = (CW - 8) / 2; h = 58; box(cx, M, y, w, h, VIOLET, .05, lw=1.3); T(cx, "Без условие", M + 10, y + 16, 10.8, VIOLET); T(cx, "желание, готовност, възможност:", M + 10, y + 31, 9.2, MUTED); T(cx, "„Би било чудесно!“", M + 10, y + 49, 12); x = M + w + 8; box(cx, x, y, w, h, MUTED, .06, lw=1.3); T(cx, "Прости форми (редки)", x + 10, y + 16, 10.8); T(cx, "с -ва-, -ява-, -а-:", x + 10, y + 31, 9.2, MUTED); T(cx, "не стоявам, земвам те", x + 10, y + 49, 11.4); return y + h
+run("7-bel-ezik-uslovno", draw)
