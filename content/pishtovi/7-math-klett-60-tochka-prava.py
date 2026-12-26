@@ -1,0 +1,16 @@
+# Пищов: Точка, права и отсечка — една сцена с всички означения + линийка, по която AB = AC + CB
+from geo import *
+assert 8 + 4 == 12 and 8 == 2 * 4 and 8 - 6 == 2
+def draw(cx):
+    y = title(cx, "МАТЕМАТИКА", "Точка, права и отсечка", "Точките са с главни букви, правите с малки.") + 4; H = 186; box(cx, M, y, CW, H, INK, .02)
+    A, B = (M + 54, y + 96), (M + 176, y + 56); ln(cx, A, B, 34, BLUE, 2.2); C, D = (M + 88, y + 36), (M + 178, y + 138); ln(cx, C, D, 16, ACCENT, 2.2); P = cross(A, B, C, D); ln(cx, (A[0] + 8, A[1] + 52), (B[0] + 8, B[1] + 52), 34, BLUE, 2.2)
+    pt(cx, P, "P", 2, -10, 13, BAD); pt(cx, A, "A", -3, -9, 13); pt(cx, (M + 34, y + 40), "M", 0, -9, 13); T(cx, "a", B[0] + 42, B[1] - 12, 15, BLUE); T(cx, "b", B[0] + 50, B[1] + 40, 15, BLUE); T(cx, "c", D[0] + 18, D[1] + 8, 15, ACCENT); seg(cx, [(M + 246, y + 12), (M + 246, y + 160)], LINE, 1)
+    for i, (s, t, c) in enumerate((("A ∈ a", "A лежи на a", INK), ("M ∉ a", "M не лежи на a", INK), ("a ∥ b", "успоредни: без обща точка", BLUE), ("a ∩ c = P", "пресичат се в P", BAD))): T(cx, s, M + 256, y + 28 + i * 37, 14, c); T(cx, t, M + 256, y + 41 + i * 37, 8.6, MUTED)
+    T(cx, "Правата няма край, чертежът показва част от нея.", M + 12, y + H - 7, 8.8, MUTED); y += H + 10; w = (CW - 10) / 2; H = 84
+    box(cx, M, y, w, H, OK, .05, lw=1.4); T(cx, "През 2 точки: само една права", M + w / 2, y + 18, 10.4, OK, "c"); Q, R = (M + 40, y + 62), (M + w - 40, y + 40); ln(cx, Q, R, 24, OK, 2.4); cx.new_path(); cx.move_to(*Q); cx.curve_to(Q[0] + 30, y + 88, R[0] - 20, y + 78, *R); cx.set_source_rgb(*MUTED); cx.set_line_width(1); cx.set_dash([3, 3]); cx.stroke(); cx.set_dash([]); pt(cx, Q); pt(cx, R); T(cx, "не е права", M + w - 8, y + 77, 8.6, MUTED, "r")
+    x = M + w + 10; box(cx, x, y, w, H, VIOLET, .05, lw=1.4); T(cx, "Среда на отсечка", x + w / 2, y + 18, 10.4, VIOLET, "c"); Q, R = (x + 24, y + 48), (x + w - 24, y + 48); S = mid(Q, R); seg(cx, [Q, R], INK, 2.2); [tick(cx, *k, 2, VIOLET) for k in ((Q, S), (S, R))]; pt(cx, Q, "A"); pt(cx, R, "B"); pt(cx, S, "M", col=VIOLET); T(cx, "AM = MB", x + w / 2, y + 74, 13, INK, "c"); y += H + 10
+    H = 98; box(cx, M, y, CW, H, ENERGY, .1, lw=1.4); T(cx, "C е вътре в AB:   AB = AC + CB", M + 10, y + 19, 12.5); X = lambda v: M + 26 + v * 26.5; ry = y + 62; cx.new_path(); cx.rectangle(X(0) - 8, ry, X(12) - X(0) + 16, 26); fill(cx, mix(ENERGY, WHITE, .5), 1, INK, 1.2)
+    for k in range(121): seg(cx, [(X(k / 10), ry), (X(k / 10), ry + (9 if k % 10 == 0 else 6 if k % 5 == 0 else 3.5))], INK, .9 if k % 10 == 0 else .5)
+    [T(cx, str(k), X(k), ry + 20, 9, INK, "c") for k in range(13)]; q = ry - 6; seg(cx, [(X(0), q), (X(8), q)], BLUE, 3.4); seg(cx, [(X(8), q), (X(12), q)], ACCENT, 3.4, [6, 4]); [pt(cx, (X(k), q), s, 0, -8, 12.5) for k, s in ((0, "A"), (8, "C"), (12, "B"))]; T(cx, "8 cm", X(4), q - 6, 11, BLUE, "c"); T(cx, "4 cm", X(10), q - 6, 11, ACCENT, "c"); y += H + 10
+    H = 92; head_box(cx, y, H, "Решена задача", VIOLET); T(cx, "AB = 12 cm, а AC е два пъти по-дълга от CB. Колко е от C до средата M?", M + 10, y + 34, 9.9); T(cx, "CB = x, AC = 2x,  3x = 12,  x = 4", M + 12, y + 56, 13); T(cx, "AM = 6,  AC = 8,  MC = 8 − 6 = 2 cm", M + 12, y + 79, 14, OK); return y + H
+run("7-math-klett-60-tochka-prava", draw)

@@ -1,0 +1,13 @@
+# Пищов: Преговор „Успоредници“ — родословно дърво с добавено свойство на всяка стрелка + таблица на диагоналите
+from quad import *
+def draw(cx):
+    y = title(cx, "МАТЕМАТИКА · ПРЕГОВОР", "Видове успоредници", "Всеки надолу наследява всичко отгоре.") + 4; H = 262; box(cx, M, y, CW, H, INK, .02); m = M + CW / 2; P1 = para4(m - 58, y + 62, 88, 42, 58); quad(cx, P1, MUTED, .15, None); T(cx, "успоредник", m, y + 80, 12.5, INK, "c")
+    P2 = para4(M + 34, y + 164, 92, 50, 90); quad(cx, P2, BLUE, .2, None); [rght(cx, P2[i], P2[i - 1], P2[(i + 1) % 4], 7) for i in range(4)]; T(cx, "правоъгълник", M + 80, y + 182, 12.5, BLUE, "c"); O = (M + CW - 80, y + 136); R = [(O[0] - 48, O[1]), (O[0], O[1] + 28), (O[0] + 48, O[1]), (O[0], O[1] - 28)]; quad(cx, R, ACCENT, .2, None); [tick(cx, R[i], R[(i + 1) % 4]) for i in range(4)]; T(cx, "ромб", O[0], y + 182, 12.5, ACCENT, "c"); P3 = para4(m - 24, y + 234, 48, 48, 90); quad(cx, P3, BAD, .2, None); [rght(cx, P3[i], P3[i - 1], P3[(i + 1) % 4], 6) for i in range(4)]; [tick(cx, P3[i], P3[(i + 1) % 4]) for i in range(4)]; T(cx, "квадрат", m, y + 251, 12.5, BAD, "c")
+    for a, b, c in (((m - 56, y + 76), (M + 98, y + 106), BLUE), ((m + 56, y + 76), (M + CW - 104, y + 112), ACCENT), ((M + 108, y + 188), (m - 32, y + 212), ACCENT), ((M + CW - 92, y + 188), (m + 32, y + 212), BLUE)): arrow(cx, *a, *b, c, 2.4, None, 8)
+    T(cx, "+ прав ъгъл", M + 14, y + 84, 11, BLUE); T(cx, "+ равни страни", M + CW - 12, y + 84, 11, ACCENT, "r"); T(cx, "+ равни страни", M + 14, y + 220, 11, ACCENT); T(cx, "+ прав ъгъл", M + CW - 12, y + 220, 11, BLUE, "r"); y += H + 10
+    H = 138; box(cx, M, y, CW, H, VIOLET, .04, lw=1.4); T(cx, "Диагоналите", M + 10, y + 20, 12, VIOLET); X = (M + 200, M + 252, M + 300, M + 346); [T(cx, s, X[i], y + 20, 9, c, "c") for i, (s, c) in enumerate((("успор.", INK), ("правоъг.", BLUE), ("ромб", ACCENT), ("квадрат", BAD)))]
+    for r, (n, v) in enumerate((("разполовяват се", "1111"), ("равни са", "0101"), ("перпендикулярни са", "0011"), ("делят ъглите наполовина", "0011"))):
+        q = y + 45 + r * 25; seg(cx, [(M + 8, q - 15), (M + CW - 8, q - 15)], LINE, .9); T(cx, n, M + 12, q, 11)
+        for i, k in enumerate(v): seg(cx, [(X[i] - 6, q - 4), (X[i] - 1.5, q + 1), (X[i] + 7, q - 9)], OK, 2.8) if k == "1" else seg(cx, [(X[i] - 4, q - 4), (X[i] + 4, q - 4)], MUTED, 1.4)
+    y += H + 10; H = 68; head_box(cx, y, H, "Решена задача", OK); T(cx, "Успоредник, AC = BD и AC ⊥ BD. Какъв е?", M + 10, y + 38, 11.4); T(cx, "равни: правоъгълник;  перпендикулярни: ромб", M + 12, y + 56, 9.6, MUTED); T(cx, "и двете: квадрат", M + CW - 12, y + 56, 12, OK, "r"); return y + H
+run("7-math-klett-143-pregovor-usporednitsi", draw)

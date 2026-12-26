@@ -1,0 +1,12 @@
+# Пищов: Квадрат — стои в сечението на правоъгълници и ромбове; таблица на диагоналите
+from quad import *
+assert 6 * 6 / 2 == 18
+def draw(cx):
+    y = title(cx, "МАТЕМАТИКА", "Квадрат", "И правоъгълник, и ромб едновременно.") + 4; H = 188; box(cx, M, y, CW, H, INK, .02); T(cx, "успоредници", M + CW / 2, y + 19, 11.5, INK, "c"); box(cx, M + 10, y + 26, CW - 20, 152, INK, .03, 16, 1.4); c1, c2 = (M + 146, y + 102), (M + CW - 146, y + 102); r = (122, 66)
+    def el(c, col, up): cx.save(); cx.translate(*c); cx.scale(r[0], r[1]); cx.new_path(); cx.arc(0, 0, 1, 0, TAU); cx.restore(); cx.set_source_rgba(*col, .13); cx.fill_preserve(); cx.set_source_rgb(*col); cx.set_line_width(2); cx.stroke()
+    el(c1, BLUE, 1); el(c2, ACCENT, 0); T(cx, "правоъгълници", M + 72, y + 84, 9.6, BLUE, "c"); area(cx, (M + 42, y + 94, 56, 30), BLUE, None, .7); T(cx, "ромбове", M + CW - 76, y + 72, 11, ACCENT, "c"); O = (M + CW - 68, y + 106); poly(cx, [(O[0] - 34, O[1]), (O[0], O[1] + 21), (O[0] + 34, O[1]), (O[0], O[1] - 21)], ACCENT, .3, 1.4); T(cx, "квадрати", M + CW / 2, y + 72, 12.5, BAD, "c"); area(cx, (M + CW / 2 - 22, y + 82, 44, 44), BAD, None, .6, 2); y += H + 10
+    H = 156; box(cx, M, y, CW, H, VIOLET, .04, lw=1.4); P = para4(M + 28, y + 132, 104, 104, 90); [ang(cx, P[i], P[i - 1], P[(i + 2) % 4], 22, OK, "45°" if i == 0 else "", 9.5, bg=.3, k=1.55) for i in range(4)]; quad(cx, P, VIOLET, .06, lw=2.4); O = diags(cx, P, BAD, BAD, 2.6); rght(cx, O, P[2], P[3], 10); [tick(cx, O, p, 2) for p in P]; x = M + 172
+    for i, (s, n, c) in enumerate((("равни", "от правоъгълника", BLUE), ("перпендикулярни", "от ромба", ACCENT), ("делят ъглите: по 45°", "от ромба", ACCENT), ("разполовяват се", "от успоредника", MUTED))): T(cx, s, x + 14, y + 50 + i * 27, 12, INK); T(cx, n, x + 14, y + 61 + i * 27, 8.8, c); dot(cx, x + 4, y + 46 + i * 27, 3.4, c)
+    T(cx, "Диагоналите са:", x, y + 24, 12.5, VIOLET); y += H + 10; w = (CW - 10) / 2; H = 60; box(cx, M, y, w, H, OK, .05, lw=1.4); T(cx, "S = a²", M + w / 2, y + 27, 17, INK, "c"); ml(cx, "S = {d²|2}", M + w / 2, y + 50, 13, INK, "c"); x = M + w + 10; box(cx, x, y, w, H, OK, .05, lw=1.4); T(cx, "Диагонал 6 cm. Лице?", x + 10, y + 21, 11); T(cx, "S = 6 · 6 : 2 = 18 cm²", x + 10, y + 46, 13, OK); y += H + 10
+    return warn(cx, y, "Всеки квадрат е ромб, но не всеки ромб е квадрат. Само равни диагонали или само перпендикулярни не стигат.")
+run("7-math-klett-128-kvadrat", draw)

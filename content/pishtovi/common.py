@@ -10,7 +10,15 @@ def film_of(d):
     """film.py от дадена папка (в почти всички папки модулът се казва еднакво)"""
     import importlib
     p = os.path.join(FILMS, d); [sys.modules.pop(m, None) for m in ("film", "lines", "myth")]; sys.path.insert(0, p); m = importlib.import_module("film"); sys.path.append(p); return m
-def T(cx, s, x, y, size=9.5, col=INK, align="l"): return text(cx, s, x, y, size, col, 1, align)
+import engine as _E
+def _runs(s):
+    """на парчета: само знаците, които Nunito няма (∥ ∢ ⊥ △ …), са с другия шрифт"""
+    import itertools; ok = _E._nunito_chars(); return ["".join(g) for _, g in itertools.groupby(s, lambda c: ord(c) in ok or c == " ")]
+def text_w(cx, s, size, bold=True): return sum(_E.text_w(cx, r, size, bold) for r in _runs(s))
+def T(cx, s, x, y, size=9.5, col=INK, align="l"):
+    w = text_w(cx, s, size); x -= w / 2 if align == "c" else w if align == "r" else 0
+    for r in _runs(s): x += text(cx, r, x, y, size, col, 1, "l")
+    return w
 def para(cx, s, x, y, w, size=9.5, col=INK, lead=1.27, align="l"):
     """текст с пренасяне; връща y след последния ред"""
     for l in wrap(cx, s, w, size): T(cx, l, x + (w / 2 if align == "c" else 0), y, size, col, align); y += size * lead
@@ -74,6 +82,25 @@ def axis(cx, x0, x1, y, lo, hi, marks=(), step=1, size=9):
     while v <= hi: seg(cx, [(X(v), y - 3), (X(v), y + 3)], INK, 1); v += step
     for v, s, c in marks: dot(cx, X(v), y, 4.4, INK); dot(cx, X(v), y, 3.4, c); T(cx, s, X(v), y + 15, size + 1, c, "c")
     return X
+def hop(cx, x0, x1, y, h, col=INK, lw=1.5, s=6, dash=None):
+    """дъга от (x0, y) до (x1, y), височина h (минус = надолу), стрелка в края"""
+    cx.new_path(); cx.move_to(x0, y); cx.curve_to(lerp(x0, x1, .2), y - h * 1.33, lerp(x0, x1, .8), y - h * 1.33, x1, y); cx.set_source_rgb(*col); cx.set_line_width(lw); cx.set_dash(dash or []); cx.stroke(); cx.set_dash([]); head(cx, x1, y, math.atan2(h * 1.33, .2 * (x1 - x0)), col, s)
+def same(f, g, n=1):
+    """двата израза дават едно и също при много стойности (n = брой букви)"""
+    import itertools; from fractions import Fraction as F
+    for v in itertools.product([F(-7, 3), F(-2), F(1, 2), F(3), F(5, 4)], repeat=n): assert f(*v) == g(*v), v
+def tile(cx, s, x, y, w, h, col, size=13, bg=.16, out=None):
+    """плочка с надпис в средата"""
+    box(cx, x, y, w, h, col, bg, 5, 1.2); ml(cx, s, x + w / 2, y + h / 2 + size * .36, size, out or INK, "c")
+def area(cx, pts, c, hat=None, k=.78, lw=1.4, step=7):
+    """фигура (точки или (x, y, w, h)) с цвят; hat=True/False са щрихи нагоре/надолу"""
+    if not isinstance(pts[0], (tuple, list)): x, y, w, h = pts; pts = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+    xs, ys = [p[0] for p in pts], [p[1] for p in pts]; path = lambda: (cx.new_path(), [cx.line_to(*p) for p in pts], cx.close_path())
+    cx.save(); path(); cx.clip_preserve(); cx.set_source_rgb(*mix(c, WHITE, k)); cx.fill(); hat is not None and hatch(cx, min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys), mix(c, WHITE, .45), step, .9, hat); cx.restore(); path(); cx.set_source_rgb(*INK); cx.set_line_width(lw); cx.set_line_join(1); cx.stroke()
+def lab(cx, s, x, y, z=15, col=INK):
+    """надпис с бяла подложка, центриран в (x, y)"""
+    w = ml_w(cx, s, z) + 8; box(cx, x - w / 2, y - z * .72, w, z * 1.35, WHITE, .95, 3, .1); ml(cx, s, x, y + z * .34, z, col, "c")
+def head_box(cx, y, h, t, c, bg=.04, x=None, w=None, z=12): x = M if x is None else x; box(cx, x, y, w or CW, h, c, bg, lw=1.4); T(cx, t, x + 10, y + 18, z, c)
 def run(key, draw):
     out = os.path.join(HERE, "out"); os.makedirs(out, exist_ok=True); p = os.path.join(out, key)
     def page(cx):

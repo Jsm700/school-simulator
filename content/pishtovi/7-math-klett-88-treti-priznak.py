@@ -1,0 +1,15 @@
+# Пищов: III признак — рамка от три летви е твърда, от четири се клати; хвърчилото с общата страна
+from geo import *
+def bar(cx, A, B, c, w=8): a = dirn(A, B); q = [pol(A, a + 90, w / 2), pol(B, a + 90, w / 2), pol(B, a - 90, w / 2), pol(A, a - 90, w / 2)]; area(cx, q, c, None, .4, 1.2)
+def frame(cx, P, cs):
+    for i in range(len(P)): bar(cx, P[i], P[(i + 1) % len(P)], cs[i])
+    [(dot(cx, *p, 5, INK), dot(cx, *p, 3, WHITE)) for p in P]
+def draw(cx):
+    y = title(cx, "МАТЕМАТИКА", "Трети признак за еднаквост", "Трите страни стигат. Ъгли не се мерят.") + 4; w = (CW - 10) / 2; H = 150; box(cx, M, y, w, H, OK, .05, lw=1.6); T(cx, "Три летви: твърдо", M + w / 2, y + 20, 12.5, OK, "c"); a, b = (M + 30, y + 112), (M + 150, y + 112); c = (M + 70, y + 40); frame(cx, (a, b, c), (BLUE, ACCENT, OK)); T(cx, "страните решават ъглите", M + w / 2, y + 140, 10.4, INK, "c")
+    x = M + w + 10; box(cx, x, y, w, H, BAD, .05, lw=1.6, dash=[6, 4]); T(cx, "Четири летви: клати се", x + w / 2, y + 20, 12.5, BAD, "c"); s = 24; frame(cx, ((x + 30, y + 112), (x + 118, y + 112), (x + 118 + s, y + 48), (x + 30 + s, y + 48)), (BLUE, ACCENT, BLUE, ACCENT)); seg(cx, [(x + 30, y + 112), (x + 30, y + 44), (x + 118, y + 44), (x + 118, y + 112)], MUTED, 1.2, [3, 3]); arrow(cx, x + 128, y + 34, x + 152, y + 34, BAD, 2); T(cx, "същите страни, други ъгли", x + w / 2, y + 140, 10.4, INK, "c"); y += H + 10
+    H = 196; head_box(cx, y, H, "Решена задача: хвърчилото", VIOLET); T(cx, "AB = AD и CB = CD. Докажи ∢B = ∢D.", M + 10, y + 36, 11.4); A, C = (M + 20, y + 112), (M + 168, y + 112); B, D = (M + 66, y + 164), (M + 66, y + 60); area(cx, (A, C, D), VIOLET, True, .85); area(cx, (A, B, C), VIOLET, None, .85); seg(cx, [A, C], BAD, 3.2); [ang(cx, V, A, C, 13, OK, bg=.5) for V in (B, D)]; tick(cx, A, D); tick(cx, A, B); tick(cx, D, C, 2); tick(cx, B, C, 2); [T(cx, s, p[0] + dx, p[1] + dy, 13, INK, "c") for s, p, dx, dy in (("A", A, -9, 5), ("C", C, 10, 5), ("B", B, 0, 17), ("D", D, 0, -5))]
+    for i, (s, z, c) in enumerate((("В △ABC и △ADC:", 11.5, MUTED), ("AB = AD (дадено)", 12, INK), ("CB = CD (дадено)", 12, INK), ("AC е обща страна", 12.5, BAD), ("△ABC ≅ △ADC (III признак)", 11.6, VIOLET), ("∢B = ∢D", 15, OK))): T(cx, s, M + 196, y + 64 + i * 23, z, c)
+    y += H + 10; H = 124; box(cx, M, y, CW, H, BAD, .06, lw=1.4); T(cx, "Внимавай!", M + 10, y + 19, 11.5, BAD); T(cx, "Три равни ъгъла не стигат.", M + 84, y + 19, 12); a = (M + 30, y + 106)
+    for k, x0 in ((50, M + 36), (92, M + 116)): a = (x0, y + 104); b = (x0 + k * 1.15, a[1]); hh = k * 1.15 / (1 / math.tan(math.radians(65)) + 1 / math.tan(math.radians(50))); cc = (a[0] + hh / math.tan(math.radians(65)), a[1] - hh * .98); poly(cx, (a, b, cc), BLUE, .12); [ang(cx, *q, 11, col, n=n) for *q, col, n in ((a, b, cc, ACCENT, 1), (b, a, cc, OK, 2), (cc, a, b, VIOLET, 3))]
+    T(cx, "Една и съща форма,", M + 238, y + 62, 11.4); T(cx, "различна големина:", M + 238, y + 78, 11.4); T(cx, "не са еднакви.", M + 238, y + 96, 12.5, BAD); return y + H
+run("7-math-klett-88-treti-priznak", draw)

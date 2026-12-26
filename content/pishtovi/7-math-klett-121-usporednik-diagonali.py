@@ -1,0 +1,13 @@
+# Пищов: Диагонали на успоредник — „пеперуда“ от еднакви триъгълници; разполовяват се
+from quad import *
+assert 10 - 7 == 3 and 12 / 2 == 6
+def draw(cx):
+    y = title(cx, "МАТЕМАТИКА", "Успоредник: диагонали", "Пресичат се точно по средата. И двата.") + 4; H = 164; box(cx, M, y, CW, H, INK, .02); P = para4(M + 26, y + 136, 148, 112, 62); A, B, C, D = P; O = mid(A, C); area(cx, (A, B, O), BLUE, True, .82, 1); area(cx, (C, D, O), BLUE, True, .82, 1); quad(cx, P, INK, .02, lw=2.2); diags(cx, P, BAD, VIOLET, 3.4); [tick(cx, *k) for k in ((A, O, 1), (O, C, 1), (B, O, 2), (O, D, 2))]; pt(cx, O, "O", 14, -4, 13, INK, 4); x = M + CW - 12
+    T(cx, "AO = OC", x, y + 48, 18, BAD, "r"); T(cx, "BO = OD", x, y + 76, 18, VIOLET, "r"); T(cx, "двата крила на", x, y + 104, 10.4, INK, "r"); T(cx, "пеперудата са еднакви", x, y + 118, 10.4, BLUE, "r"); T(cx, "AC ≠ BD обикновено", x, y + 152, 9.6, MUTED, "r"); y += H + 10
+    H = 62; box(cx, M, y, CW, H, OK, .05, lw=1.5); T(cx, "И обратно", M + 10, y + 19, 12, OK); T(cx, "Диагоналите се разполовяват?  Значи е успоредник.", M + 12, y + 40, 12.2); T(cx, "Трябва и двата да са разделени наполовина.", M + 12, y + 55, 10, MUTED); y += H + 10
+    H = 114; head_box(cx, y, H, "Задача 1: AB = 10, AD = 7", BLUE); T(cx, "С колко се различават периметрите на △ABO и △ADO?", M + 10, y + 37, 10.6); T(cx, "△ABO:", M + 12, y + 60, 12.5, BLUE); T(cx, "△ADO:", M + 12, y + 80, 12.5, ACCENT); x = M + 74
+    for i, r in enumerate((("AB", "+ AO", "+ BO"), ("AD", "+ AO", "+ DO"))): [(T(cx, s, x + k * 46, y + 60 + i * 20, 13, INK if k == 0 else MUTED), k and seg(cx, [(x + k * 46 + 10, y + 56 + i * 20), (x + k * 46 + 34, y + 56 + i * 20)], MUTED, 1.2)) for k, s in enumerate(r)]
+    T(cx, "AO е обща,", M + CW - 12, y + 60, 10.4, MUTED, "r"); T(cx, "BO = DO", M + CW - 12, y + 76, 10.4, MUTED, "r"); T(cx, "разликата е AB − AD = 10 − 7 = 3 cm", M + 12, y + 103, 13.5, OK); y += H + 10
+    H = 118; head_box(cx, y, H, "Задача 2: BD = 12, ∢ABD = 30°", VIOLET); B, A = (M + 146, y + 96), (M + 56, y + 96); D = pol(B, 150, 128); Hh = (D[0], y + 96); C = (D[0] + 90, D[1]); poly(cx, (A, B, C, D), VIOLET, .07, 1.7); seg(cx, [B, D], VIOLET, 3); seg(cx, [Hh, A], INK, 1.2, [3, 3]); seg(cx, [D, Hh], BAD, 3); rght(cx, Hh, A, D, 8); ang(cx, B, D, A, 34, ACCENT, "30°", 10.5, k=1.4); [T(cx, s, p[0] + dx, p[1] + dy, 12, INK, "c") for s, p, dx, dy in (("A", A, 2, 14), ("B", B, 5, 14), ("C", C, 10, 3), ("D", D, -8, -1), ("H", Hh, -4, 14))]
+    [T(cx, s, M + 206, y + 44 + i * 22, z, c) for i, (s, z, c) in enumerate((("△DHB е правоъгълен,", 11, INK), ("DH е срещу 30°:", 11, INK), ("DH = 12 : 2 = 6", 14.5, OK)))]; return y + H
+run("7-math-klett-121-usporednik-diagonali", draw)

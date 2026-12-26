@@ -1,0 +1,17 @@
+# Пищов: Свойства на успоредните — железопътна линия с 8 ъгъла само от две числа; признак ⇄ свойство; „чупената“ между две успоредни
+from geo import *
+assert 65 + 115 == 180 and 40 + 35 == 75
+def draw(cx):
+    y = title(cx, "МАТЕМАТИКА", "Свойства на успоредните прави", "Знаеш един ъгъл, знаеш всичките осем.") + 4; H = 182; box(cx, M, y, CW, H, INK, .02); t = 65; P = (M + 142, y + 62); Q = (P[0] - 66 / math.tan(math.radians(t)), P[1] + 66)
+    for V, s in ((P, "a"), (Q, "b")): seg(cx, [(M + 14, V[1]), (M + 232, V[1])], INK, 2.2); T(cx, s, M + 224, V[1] - 6, 14)
+    seg(cx, [pol(P, t, 46), pol(Q, t + 180, 48)], INK, 2.2); T(cx, "c", pol(P, t, 46)[0] + 9, y + 26, 14)
+    for V in (P, Q):
+        l, r, u, d = (V[0] - 9, V[1]), (V[0] + 9, V[1]), pol(V, t, 9), pol(V, t + 180, 9); [ang(cx, V, *k, 17, OK, "65°", 11.5) for k in ((r, u), (l, d))]; [ang(cx, V, *k, 14, ACCENT, "115°", 11.5, 2) for k in ((u, l), (d, r))]
+    x = M + 244; T(cx, "щом a ∥ b:", x, y + 32, 12.5); [(T(cx, a, x, y + 60 + i * 38, 12, c), T(cx, b, x, y + 76 + i * 38, 13.5, INK)) for i, (a, b, c) in enumerate((("Z: кръстните", "са равни", BLUE), ("F: съответните", "са равни", OK), ("П: прилежащите", "имат сбор 180°", ACCENT)))]; T(cx, "една дъга: 65°", M + 14, y + H - 8, 9.6, OK); T(cx, "две дъги: 115°", M + 104, y + H - 8, 9.6, ACCENT); y += H + 9
+    H = 84; box(cx, M, y, CW, H, VIOLET, .04, lw=1.4); tile(cx, "a ∥ b", M + 12, y + 26, 84, 34, BLUE, 17); tile(cx, "ъглите са равни", M + CW - 142, y + 26, 130, 34, OK, 13.5); arrow(cx, M + 104, y + 34, M + CW - 150, y + 34, INK, 2.2, None, 8); arrow(cx, M + CW - 150, y + 54, M + 104, y + 54, VIOLET, 2.2, [6, 4], 8); T(cx, "свойство: какво следва", M + 165, y + 25, 10.4, INK, "c"); T(cx, "признак: как познавам", M + 165, y + 71, 10.4, VIOLET, "c"); y += H + 9
+    H = 135; head_box(cx, y, H, "Решена задача: чупената между две успоредни", OK, z=11.5); A, B = (M + 38, y + 42), (M + 38, y + 118); r = 76 / (math.tan(math.radians(40)) + math.tan(math.radians(35))); X = (A[0] + r, A[1] + r * math.tan(math.radians(40)))
+    seg(cx, [(M + 12, A[1]), (M + 176, A[1])], INK, 2); seg(cx, [(M + 12, B[1]), (M + 176, B[1])], INK, 2); seg(cx, [(X[0] - 74, X[1]), (X[0] + 60, X[1])], BLUE, 1.8, [5, 4]); ang(cx, A, (A[0] + 9, A[1]), X, 24, ACCENT, "40°", 11, k=1.55); ang(cx, B, (B[0] + 9, B[1]), X, 24, OK, "35°", 11, 2, k=1.55); ang(cx, X, A, (X[0] - 9, X[1]), 22, ACCENT); ang(cx, X, B, (X[0] - 9, X[1]), 19, OK, n=2); seg(cx, [A, X, B], INK, 2.2); T(cx, "x", X[0] + 11, X[1] - 6, 15, BAD); T(cx, "a", M + 170, A[1] - 5, 12); T(cx, "b", M + 170, B[1] - 5, 12); T(cx, "c", X[0] + 54, X[1] - 5, 12, BLUE)
+    for i, (s, z, c) in enumerate((("През върха: c ∥ a ∥ b.", 11, BLUE), ("Горе Z: 40°, долу Z: 35°.", 11, INK), ("x = 40° + 35° = 75°", 14, OK))): T(cx, s, M + 204, y + 52 + i * 26, z, c)
+    y += H + 9; w = (CW - 9) / 2; H = 62; box(cx, M, y, w, H, BLUE, .05, lw=1.4); xx = M + 14; [seg(cx, [(xx, y + q), (xx + 62, y + q)], INK, 2) for q in (18, 44)]; seg(cx, [(xx + 30, y + 7), (xx + 30, y + 55)], BLUE, 2); [rght(cx, (xx + 30, y + q), (xx + 60, y + q), (xx + 30, y), 7, BLUE, 1.4) for q in (18, 44)]; T(cx, "a ∥ b, c ⊥ a", xx + 72, y + 27, 11.5); T(cx, "c ⊥ b", xx + 72, y + 46, 13.5, BLUE)
+    x = M + w + 9; box(cx, x, y, w, H, BAD, .07, lw=1.4); T(cx, "Внимавай!", x + 10, y + 16, 11, BAD); T(cx, "Свойствата важат само", x + 10, y + 33, 10.4); T(cx, "ако правите са успоредни.", x + 10, y + 48, 10.4); return y + H
+run("7-math-klett-67-svoistva", draw)

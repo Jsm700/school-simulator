@@ -1,0 +1,11 @@
+# Пищов: Преговор „Геометрични фигури“ — един чертеж, в който всички ъгли се намират от два
+from geo import *
+assert 180 - 70 - 50 == 60 and 70 + 50 == 120
+def draw(cx):
+    y = title(cx, "МАТЕМАТИКА · ПРЕГОВОР", "Ъгли: всичко от един чертеж", "Дадени са само 70° и 50°, a ∥ b. Останалите се намират.") + 4; H = 226; box(cx, M, y, CW, H, INK, .02); A, B = (M + 112, y + 176), (M + 258, y + 176); h = 146 / (1 / math.tan(math.radians(70)) + 1 / math.tan(math.radians(50))); C = (A[0] + h / math.tan(math.radians(70)), A[1] - h); assert C[1] > y + 30
+    L = lambda V, s=9: (V[0] - s, V[1]); R = lambda V, s=9: (V[0] + s, V[1]); ang(cx, A, B, C, 26, BLUE, "70°", 12, bg=.4); ang(cx, B, A, C, 28, ACCENT, "50°", 12, 2, bg=.4); ang(cx, C, A, B, 24, OK, "3", 13, 3); ang(cx, C, L(C), A, 26, BLUE, "1", 13); ang(cx, C, B, R(C), 28, ACCENT, "2", 13, 2); ang(cx, B, C, R(B), 20, BAD, "4", 13); ang(cx, A, L(A), pol(A, 250, 9), 22, BLUE, "5", 13); ang(cx, A, L(A), C, 17, VIOLET, "6", 13, 2)
+    [seg(cx, [(M + 12, V[1]), (M + CW - 12, V[1])], INK, 2) for V in (A, C)]; seg(cx, [pol(A, 250, 42), C], INK, 2); seg(cx, [C, B], INK, 2); T(cx, "a", M + CW - 18, C[1] - 7, 13); T(cx, "b", M + CW - 18, A[1] - 7, 13); [pt(cx, V, s, dx, dy, 13) for V, s, dx, dy in ((A, "A", 11, 14), (B, "B", 0, 16), (C, "C", 0, -9))]; y += H + 10
+    H = 200; box(cx, M, y, CW, H, VIOLET, .04, lw=1.4); T(cx, "Как се намира всеки", M + 10, y + 19, 12, VIOLET)
+    for i, (n, v, w, c) in enumerate((("1", "70°", "кръстен на 70° (Z), защото a ∥ b", BLUE), ("2", "50°", "кръстен на 50° (Z)", ACCENT), ("3", "180° − 70° − 50° = 60°", "сбор на ъглите в триъгълник", OK), ("4", "70° + 60° = 130°", "външен: сбор на двата далечни", BAD), ("5", "70°", "противоположен на 70°", BLUE), ("6", "180° − 70° = 110°", "съседен на 70°", VIOLET))): q = y + 44 + i * 27; dot(cx, M + 20, q - 4.5, 9.5, INK); dot(cx, M + 20, q - 4.5, 8.2, c); T(cx, n, M + 20, q, 12.5, WHITE, "c"); T(cx, v, M + 38, q, 12.6, INK); T(cx, w, M + CW - 12, q, 9.8, MUTED, "r")
+    y += H + 10; H = 42; box(cx, M, y, CW, H, OK, .05, lw=1.4); T(cx, "проверка при C:  70° + 60° + 50° = 180°, изправен ъгъл", M + CW / 2, y + 26, 12, OK, "c"); return y + H
+run("7-math-klett-139-pregovor-figuri", draw)

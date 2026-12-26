@@ -1,0 +1,15 @@
+# Пищов: Три в едно — в разностранния трите отсечки са отделни, в равнобедрения се сливат
+from geo import *
+assert 180 - 2 * 25 - 65 == 65 and (180 - 50) / 2 == 65
+def draw(cx):
+    y = title(cx, "МАТЕМАТИКА", "Три в едно", "Височина, ъглополовяща и медиана в равнобедрен триъгълник.") + 4; w = (CW - 10) / 2; H = 218
+    x = M; box(cx, x, y, w, H, MUTED, .05, lw=1.4); T(cx, "Разностранен: три отделни", x + w / 2, y + 19, 11.4, INK, "c"); A, B, C = (x + 12, y + 150), (x + w - 12, y + 150), (x + 38, y + 40); poly(cx, (A, B, C), INK, .02, 2); F = foot(C, A, B); k = dist(C, A) / (dist(C, A) + dist(C, B)); Lb = mid(A, B, k); Mm = mid(A, B); seg(cx, [C, F], BLUE, 2.8); seg(cx, [C, Lb], ACCENT, 2.8, [7, 4]); seg(cx, [C, Mm], OK, 2.8, [2, 4]); rght(cx, F, A, C, 7)
+    [T(cx, s, p[0], y + 165, 12.5, c, "c") for s, p, c in (("h", F, BLUE), ("l", Lb, ACCENT), ("m", Mm, OK))]; [(seg(cx, [(x + 14, y + 180 + i * 13), (x + 40, y + 180 + i * 13)], c, 2.6, d), T(cx, s, x + 48, y + 184 + i * 13, 10, c)) for i, (s, c, d) in enumerate((("височина", BLUE, None), ("ъглополовяща", ACCENT, [7, 4]), ("медиана", OK, [2, 4])))]
+    x = M + w + 10; box(cx, x, y, w, H, VIOLET, .06, lw=1.8); T(cx, "Равнобедрен: една", x + w / 2, y + 19, 12, VIOLET, "c"); A, B, C = (x + 34, y + 150), (x + w - 34, y + 150), (x + w / 2, y + 40); F = mid(A, B); poly(cx, (A, B, C), VIOLET, .08, 2); ang(cx, C, A, F, 22, ACCENT); ang(cx, C, F, B, 22, ACCENT); seg(cx, [C, F], VIOLET, 4.2); rght(cx, F, B, C, 10, INK, 1.6); tick(cx, A, F, 1); tick(cx, F, B, 1); tick(cx, A, C, 2); tick(cx, B, C, 2); T(cx, "h = l = m", x + w / 2, y + 176, 17, VIOLET, "c"); T(cx, "и лежи на симетралата", x + w / 2, y + 194, 10.4, INK, "c"); T(cx, "на основата", x + w / 2, y + 207, 10.4, INK, "c"); y += H + 10
+    H = 92; box(cx, M, y, CW, H, OK, .05, lw=1.4); T(cx, "И обратно: две съвпадат през един връх", M + 10, y + 19, 12, OK)
+    for i, s in enumerate(("h = m", "m = l", "l = h")): tile(cx, s, M + 14 + i * 74, y + 32, 64, 28, (BLUE, OK, ACCENT)[i], 14, .14)
+    arrow(cx, M + 240, y + 46, M + 262, y + 46, OK, 2.2, None, 8); T(cx, "равнобедрен", M + CW - 10, y + 51, 14, OK, "r"); T(cx, "Само едно от трите не стига: височина има всеки триъгълник.", M + CW / 2, y + 80, 10.4, BAD, "c"); y += H + 10
+    H = 160; head_box(cx, y, H, "Решена задача", BLUE); T(cx, "AC = BC, CM е медиана, ∢ACM = 25°. Намери ъглите.", M + 10, y + 37, 11); C = (M + 78, y + 50); hh = 92; dx = hh * math.tan(math.radians(25)); A, B, F = (C[0] - dx, C[1] + hh), (C[0] + dx, C[1] + hh), (C[0], C[1] + hh); poly(cx, (A, B, C), BLUE, .08); ang(cx, C, A, F, 28, ACCENT, "25°", 9.5, k=1.38); seg(cx, [C, F], VIOLET, 2.8); tick(cx, A, F); tick(cx, F, B); tick(cx, A, C, 2); tick(cx, B, C, 2); [T(cx, s, p[0] + ex, p[1] + ey, 12, INK, "c") for s, p, ex, ey in (("A", A, -9, 3), ("B", B, 9, 3), ("M", F, 0, 14), ("C", C, 10, 2))]
+    for i, (s, z, c) in enumerate((("CM е и ъглополовяща:", 11.4, INK), ("∢C = 2 · 25° = 50°", 13, ACCENT), ("CM е и височина:", 11.4, INK), ("∢A = 90° − 25° = 65°", 13, OK), ("∢B = 65°", 13, OK))): T(cx, s, M + 172, y + 62 + i * 21, z, c)
+    y += H + 8; return y - 8
+run("7-math-klett-99-tri-v-edno", draw)
