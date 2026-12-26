@@ -222,9 +222,9 @@ def scene_twins(cx, t, T):
     k = ap(t, c1, .5)
     if k <= 0: return
     cx.save(); cx.push_group(); cx.rectangle(0, 106, W, 614); cx.clip(); bg(cx, (.66, .84, .94), (.90, .95, .88), 580); F.far_trees(cx, 580, 1, (.52, .70, .54)); ground(cx, 576); S = 1.75; ell(cx, 300, 626, 118, 76, (.78, .66, .52)); F.grass_line(cx, 576, 1, 160, 440); cx.save(); cx.translate(300, 576); cx.scale(S, S); muhomorka(cx, 1); cx.restore()
-    one = ap(t, u("един")); m = u("няколко"); BL = (("шапка", 520, 196, 420, 262), ("пластинки", 556, 300, 436, 374), ("пръстенче", 600, 412, 352, 468), ("основа", 530, 640, 374, 640))
-    for i, (s, x, y, a, b) in enumerate(BL): e = one if i == 0 else ap(t, m - .1 + .3 * (i - 1)); lab(cx, s, x, y, e, a, b, INK, 30); tick(cx, x + text_w(cx, s, 30) / 2 + 48, y - 10, 15, ap(t, m + .25 + .3 * i), OK, 8)
-    text(cx, "?", 652, 214, 60, BAD, ap(t, u("не стига")) * (1 - ap(t, m, .3)), "c")
+    one = ap(t, u("един")); m = u("няколко"); BL = (("шапка: бяла", 580, 208, 420, 262), ("пластинки: бели", 610, 306, 436, 374), ("пръстенче", 600, 412, 352, 468), ("основа: с калъфче", 580, 640, 374, 640))
+    for i, (s, x, y, a, b) in enumerate(BL): e = one if i == 0 else ap(t, m - .1 + .3 * (i - 1)); lab(cx, s, x, y, e, a, b, INK, 30)
+    tag(cx, "бяла мухоморка: смъртоносна", 300, 152, ap(t, c1 + .3), BAD, 30); text(cx, "?", 752, 226, 60, BAD, ap(t, u("не стига")) * (1 - ap(t, m, .3)), "c")
     kp = ap(t, u("с човек") - .2, .6)
     if kp > 0: cx.save(); cx.translate(0, 26 * (1 - kp)); art.person(cx, 1130, 508, 1.02, kp, dict(hair=(.80, .80, .80), shirt=(.30, .48, .34), pants=(.35, .33, .30), kind="grandpa"), "smile", arms={"l": dict(hand=(-70, -96))}); cx.restore()
     kb = ap(t, u("бере") - .2); 
