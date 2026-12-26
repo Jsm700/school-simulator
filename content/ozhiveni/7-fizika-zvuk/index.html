@@ -49,7 +49,7 @@ ul{padding-left:20px;margin:0}li{margin-bottom:10px}
 <div class="opts" data-ok="2"><button>Няколко секунди</button><button>Няколко минути</button><button>Няколко часа</button></div>
 <div class="after" hidden><p class="say"></p><p class="big">почти 4 часа</p>
 <ul class="calc"><li>Звукът във въздуха минава около 340 метра в секунда.</li><li>4800 km = 4 800 000 m</li><li>4 800 000 : 340 ≈ 14 100 секунди</li><li>14 100 : 3600 ≈ 3,9 часа</li></ul>
-<p>Когато Уолис чува гърмежа, той вече е на почти 4 часа. Чул е миналото.</p><button class="go nxt">Но какво точно е пътувало?</button></div></div>
+<p>Звукът е пътувал почти 4 часа. Когато Уолис чува гърмежа, взривът отдавна е станал.</p><button class="go nxt">Но какво точно е пътувало?</button></div></div>
 
 <div class="sc" hidden><h2>Кой измина 4800 километра?</h2><p>Нещо е тръгнало от вулкана и е стигнало до острова. <b>Какво?</b></p>
 <div class="opts" data-ok="1"><button>Въздухът от вулкана: издухан е чак дотам</button><button>Само трептенето: въздухът си е останал на място</button><button>Прахът от взрива</button></div>
@@ -58,7 +58,7 @@ ul{padding-left:20px;margin:0}li{margin-bottom:10px}
 <p>Като „вълната“ на стадион: тя обикаля трибуните, а всеки зрител само става и сяда.</p>
 <p class="def">Звукът е трептене, което се предава от частица на частица. Звуковата вълна пренася енергия, но не и вещество.</p><button class="go nxt">А ако няма частици?</button></div></div>
 
-<div class="sc" hidden><h2>Взривът, който никой не чува</h2><p>Филм. Космически кораб се взривява в открития космос и киното се разтърсва. Ти си в съседния кораб. <b>Какво ще чуеш наистина?</b></p>
+<div class="sc" hidden><h2>Взривът, който никой не чува</h2><p>Във филмите, когато космически кораб се взриви, се чува силен гръм. Но дали е така и в действителност? Представи си, че си в съседния кораб. <b>Какво ще чуеш?</b></p>
 <div class="opts" data-ok="2"><button>Същия взрив, само че по-тихо</button><button>Взрива, но със закъснение</button><button>Нищо</button></div>
 <div class="after" hidden><p class="say"></p><p>Провери сам. Будилникът звъни под стъклен похлупак. Пусни го и започни да изтегляш въздуха.</p>
 <div class="lab"><svg viewBox="0 0 320 190" role="img" aria-label="Будилник под стъклен похлупак"><g id="dots" fill="#7FAEFF"></g><g id="bell"><path d="M132 158l-9 12M188 158l9 12" stroke="#F5B700" stroke-width="7" stroke-linecap="round"/><circle cx="135" cy="80" r="14" fill="#C98F00"/><circle cx="185" cy="80" r="14" fill="#C98F00"/><circle cx="160" cy="123" r="42" fill="#F5B700"/><circle cx="160" cy="123" r="32" fill="#fff"/><path d="M160 102v21l15 9" fill="none" stroke="#1C2333" stroke-width="5" stroke-linecap="round"/></g><path d="M80 172V95a80 80 0 0 1 160 0v77" fill="none" stroke="#CFE0FF" stroke-width="4"/><path d="M96 98q4-38 32-54" fill="none" stroke="#fff" stroke-width="4" opacity=".5" stroke-linecap="round"/><rect x="58" y="172" width="204" height="10" rx="5" fill="#8794B5"/></svg>
@@ -80,7 +80,7 @@ const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:
 const say=[
 ['Секунди стигат за буря наблизо. Тук разстоянието е 4800 километра.','За 5 минути звукът минава около 100 километра. Остават му още 4700.','Позна. Ето сметката:'],
 ['Ако въздухът беше стигнал дотам, щеше да е ураган, а не звук.','Точно така. Виж как става:','Прахът лети много по-бавно и не гърми. Виж какво се движи наистина:'],
-['Така е в киното. В космоса обаче няма въздух, който да донесе звука.','Закъснение има, когато звукът пътува. Тук няма по какво да пътува.','Да. Филмите лъжат, защото тихият взрив е скучен за киното.']];
+['Това не е вярно. В космоса няма въздух, който да донесе звука до теб.','Закъснение има, когато звукът пътува. Тук няма по какво да пътува.','Точно така. В космоса няма въздух и звукът няма как да стигне до теб. Гърмът във филмите е измислен, за да е по-интересно.']];
 const scs=[...document.querySelectorAll('.sc')];
 scs.forEach((s,i)=>{const o=s.querySelector('.opts');if(o)o.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const all=[...o.children],n=all.indexOf(b),ok=+o.dataset.ok;
  all.forEach(x=>x.disabled=true);all[ok].classList.add('good');all[ok].append(' ✓');if(n!==ok)b.classList.add('bad');
