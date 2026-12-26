@@ -1,0 +1,14 @@
+# Пищов: Алкална група — стълбица Li→Cs: пламък, топене, активност; петте реакции общо
+from chem2 import *
+for q in ("4Li + O₂ → 2Li₂O", "2Na + O₂ → Na₂O₂"): ok(q)
+def draw(cx):
+    y = title(cx, "ХИМИЯ", "Алкална група", "Братята на натрия: колкото по-надолу, толкова по-буйни.") + 4; H = 232; box(cx, M, y, CW, H, INK, .02); [T(cx, s, X, y + 18, 10, MUTED, "c") for s, X in (("пламък", M + 150), ("топи се при", M + 216), ("с вода", M + 292))]
+    for i, (s, n, A, c, fl, t) in enumerate((("Li", "литий", "7", (.86, .10, .28), "червен", 180), ("Na", "натрий", "23", (.98, .74, .06), "жълт", 98), ("K", "калий", "39", (.62, .36, .84), "виолетов", 63), ("Rb", "рубидий", "85", (.74, .20, .52), "", 39), ("Cs", "цезий", "133", (.36, .44, .90), "", 28))):
+        q = y + 26 + i * 40; box(cx, M + 10, q, 100, 35, VIOLET, .07 + i * .03, 6, 1.2); T(cx, s, M + 18, q + 25, 21, VIOLET); T(cx, n, M + 104, q + 16, 10.6, INK, "r"); T(cx, "Ar = " + A, M + 104, q + 29, 9, MUTED, "r"); flame(cx, M + 150, q + 27, 26, c); T(cx, fl, M + 150, q + 36, 8.8, c if i != 1 else (.70, .50, 0), "c"); area(cx, (M + 186, q + 9, 50 * t / 180, 14), BAD, None, .35, 1); T(cx, f"{t} °C", M + 190 + 50 * t / 180, q + 20.5, 10.6)
+        r = random.Random(i + 3); k = i + 1; [dot(cx, M + 292 + r.uniform(-7, 7) * k**.8, q + 17 + r.uniform(-5, 5), 1.2 + r.random() * 1.8, mix(BLUE, WHITE, .4)) for _ in range(6 * k)]; el(cx, M + 292, q + 18, s, 8 + i * .7)
+    arrow(cx, M + CW - 34, y + 34, M + CW - 34, y + 220, BAD, 4, None, 12); cx.save(); cx.translate(M + CW - 14, y + 126); cx.rotate(-math.pi / 2); T(cx, "активността расте", 0, 0, 11.4, BAD, "c"); cx.restore(); y += H + 8; H = 50; box(cx, M, y, CW, H, OK, .05, lw=1.5); T(cx, "Метали: меки, леки, сребристи (цезият е златист), провеждат ток.", M + 10, y + 19, 10.4); T(cx, "На въздуха потъмняват, затова се пазят в петрол или ампули.", M + 10, y + 37, 10.4, OK); y += H + 8
+    H = 126; box(cx, M, y, CW, H, ACCENT, .05, lw=1.6); T(cx, "Една схема за всички (M = Li, Na, K…)", M + 10, y + 19, 12, ACCENT)
+    for i, (n, e) in enumerate((("с хлор", "2M + Cl₂ → 2MCl"), ("със сяра", "2M + S → M₂S"), ("с вода", "2M + 2H₂O → 2MOH + H₂"), ("със солна киселина", "2M + 2HCl → 2MCl + H₂"))): ok(e.replace("M", "Na")); q = y + 40 + i * 19; T(cx, n, M + 12, q, 10.8, MUTED); eq_(cx, e, M + 128, q, 13)
+    T(cx, "с кислород: Li дава оксид Li₂O; Na, K, Rb, Cs дават пероксид M₂O₂", M + 12, y + 117, 9.4, BLUE); y += H + 8; H = 48; box(cx, M, y, CW, H, BLUE, .06, lw=1.5); T(cx, "M − e⁻ → M⁺", M + 14, y + 31, 17, BLUE); T(cx, "отдават 1 електрон, винаги I валентност", M + 150, y + 20, 10.4); T(cx, "францият Fr е радиоактивен, почти го няма", M + 150, y + 37, 9.8, MUTED); return y + H
+def eq_(cx, s, x, y, z): a, b = s.split(" → "); w = T(cx, a, x, y, z); arrow(cx, x + w + 5, y - 4.5, x + w + 22, y - 4.5, INK, 1.5, None, 6); T(cx, b, x + w + 28, y, z)
+run("7-himia-alkalna-grupa", draw)

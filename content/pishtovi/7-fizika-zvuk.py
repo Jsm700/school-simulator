@@ -1,0 +1,16 @@
+# Пищов: Звук — камертон, сгъстяване и разреждане по истинска вълна; скорости в мащаб; ехо
+from phy2 import *
+assert 340 * 2 / 2 == 340 and round(5800 / 340) == 17
+def draw(cx):
+    y = title(cx, "ФИЗИКА", "Звук", "Нещо трепти, а въздухът го предава нататък.") + 4; H = 144; box(cx, M, y, CW, H, BLUE, .04, lw=1.3); X, Y = M + 34, y + 122; [seg(cx, [(X, Y), (X, Y - 34)] , c, l) for c, l in ((INK, 8), (MUTED, 5))]
+    for c, l in ((INK, 8), (mix(MUTED, WHITE, .4), 5)): [(cx.new_path(), cx.move_to(X, Y - 34), cx.curve_to(X + s * 14, Y - 34, X + s * 14, Y - 44, X + s * 14, Y - 56), cx.line_to(X + s * 14, Y - 96), cx.set_source_rgb(*c), cx.set_line_width(l), cx.set_line_cap(1), cx.stroke()) for s in (-1, 1)]
+    r = random.Random(4); lam = 82; x0 = M + 64; hy = (None, 1e9); hl = None
+    for row in range(9):
+        for k in range(31): q = x0 + k * 9.4 + (4.7 if row % 2 else 0) + r.uniform(-1.6, 1.6); yy = y + 26 + row * 10.4 + r.uniform(-1.6, 1.6); d = 9.5 * math.sin(TAU * (q - x0) / lam); dot(cx, q + d, yy, 2.2, BLUE if not (row == 4 and k == 16) else ENERGY); (row == 4 and k == 16) and (dot(cx, q + d, yy, 4.8, INK), dot(cx, q + d, yy, 3.7, ENERGY))
+    for j, (s, c, f) in enumerate((("сгъстяване", BAD, 1.5), ("разреждане", BLUE, 2.0))): q = x0 + lam * f; T(cx, s, q, y + 15 if j == 0 else y + 15, 10, c, "c") if False else None; seg(cx, [(q, y + 121), (q, y + 126)], c, 2); T(cx, s, q + (-14 if j == 0 else 24), y + 137, 10.4, c, "c")
+    T(cx, "жълтата частица само се люлее на място", M + CW - 10, y + 17, 9.6, (.62, .44, 0), "r"); y += H + 9; H = 48; box(cx, M, y, CW, H, OK, .06, lw=1.5); T(cx, "Източник на звук = тяло, което трепти.", M + 12, y + 20, 12, OK); T(cx, "Вълната пренася енергия, но не и вещество.", M + 12, y + 38, 11.2); y += H + 9; H = 112; box(cx, M, y, CW, H, INK, .02); T(cx, "Колко минава за 1 секунда", M + 10, y + 19, 12)
+    for i, (n, v, c) in enumerate((("въздух", 340, BLUE), ("вода", 1480, (.10, .44, .72)), ("стомана", 5800, MUTED))): q = y + 32 + i * 24; T(cx, n, M + 58, q + 12, 11, INK, "r"); area(cx, (M + 66, q, v * 230 / 5800, 15), c, None, .3, 1.1); T(cx, f"≈ {v} m/s", M + 72 + v * 230 / 5800, q + 12, 11, c if i < 2 else INK)
+    T(cx, "вакуум: няма какво да трепти, няма звук", M + 66, y + 107, 9.8, BAD); y += H + 9; H = 127; box(cx, M, y, CW, H, ACCENT, .05, lw=1.5); T(cx, "Ехо: решена задача", M + 10, y + 19, 12, ACCENT); g = y + 74; dot(cx, M + 26, g - 30, 7, (.98, .84, .70)); seg(cx, [(M + 26, g - 23), (M + 26, g - 8)], INK, 2.4); [seg(cx, [(M + 26, g - 8), (M + 26 + s * 6, g + 3)], INK, 2.4) for s in (-1, 1)]; area(cx, [(M + 178, g + 4), (M + 180, g - 24), (M + 194, g - 44), (M + 214, g - 44), (M + 214, g + 4)], MUTED, None, .4, 1.4); arrow(cx, M + 42, g - 28, M + 174, g - 28, ACCENT, 2.2, None, 7); arrow(cx, M + 174, g - 14, M + 42, g - 14, BLUE, 2.2, [5, 3], 7); T(cx, "отива", M + 108, g - 33, 9.6, ACCENT, "c"); T(cx, "връща се", M + 108, g - 2, 9.6, BLUE, "c")
+    [T(cx, s, M + 226, y + 42 + i * 18, 11.2, INK) for i, s in enumerate(("Ехото идва след 2 s.", "v = 340 m/s"))]; T(cx, "340 · 2 = 680 m отиване И връщане", M + 12, y + 99, 11.8); T(cx, "до скалата: 680 : 2 = 340 m", M + 12, y + 118, 14, OK); y += H + 9
+    return note(cx, y, "Мек плат поглъща звука: няма ехо.")
+run("7-fizika-zvuk", draw)

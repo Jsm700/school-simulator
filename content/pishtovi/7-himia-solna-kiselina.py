@@ -1,0 +1,14 @@
+# Пищов: Солна киселина — епруветка с метал и мехурчета, CuO, неутрализация, бяла утайка
+from chem2 import *
+def draw(cx):
+    y = title(cx, "ХИМИЯ", "Солна киселина", "Разтвор на HCl във вода. Има я и в стомаха ти.") + 4; H = 74; box(cx, M, y, CW, H, BAD, .06, lw=1.7); T(cx, "HCl → H⁺ + Cl⁻", M + 14, y + 32, 18, BAD); T(cx, "H⁺ прави киселината киселина: лакмусът е червен", M + 14, y + 56, 10.6); T(cx, "концентрирана:", M + CW - 12, y + 20, 10.4, MUTED, "r"); T(cx, "37% HCl, дими, разяжда", M + CW - 12, y + 35, 11, BAD, "r"); y += H + 9; H = 258; box(cx, M, y, CW, H, INK, .02); T(cx, "Четири опита", M + 10, y + 19, 12.4)
+    for i, (n, e, d, c, k) in enumerate((("с активен метал", "Mg + 2HCl → MgCl₂ + H₂", "сол + водород (мехурчета)", (.86, .92, .98), 0), ("с метален оксид", "CuO + 2HCl → CuCl₂ + H₂O", "сол + вода, разтворът става синьо-зелен", (.24, .66, .66), 1), ("с основа: неутрализация", "NaOH + HCl → NaCl + H₂O", "сол + вода, индикаторът се обезцветява", (.86, .92, .98), 2), ("със сребърен нитрат", "HCl + AgNO₃ → AgCl + HNO₃", "бяла утайка: доказва Cl⁻", (.90, .93, .97), 3))):
+        q = y + 28 + i * 57; X = M + 30; tube(cx, X, q, 22, 48, .68, c, .1)
+        if k == 0: area(cx, (X - 6, q + 36, 12, 5), MUTED, None, .3, 1); [dot(cx, X + a, q + b, 2, WHITE) or (cx.new_path(), cx.arc(X + a, q + b, 2, 0, TAU), cx.set_source_rgb(*INK), cx.set_line_width(.7), cx.stroke()) for a, b in ((-4, 30), (3, 25), (-2, 19), (5, 33), (1, 12))]
+        if k == 1: [dot(cx, X + a, q + b, 1.8, INK) for a, b in ((-4, 43), (0, 44), (4, 42), (2, 39))]
+        if k == 2: dot(cx, X, q + 6, 2.6, (.82, .10, .44))
+        if k == 3: cx.new_path(); cx.arc_negative(X, q + 37, 9.6, math.pi, 0); cx.line_to(X + 9.6, q + 30); cx.line_to(X - 9.6, q + 30); cx.close_path(); fill(cx, WHITE, 1, MUTED, .9)
+        ex = M + 58; T(cx, n, ex, q + 11, 11, (BLUE, OK, VIOLET, ACCENT)[i]); eq(cx, e, ex, q + 29, 15); T(cx, d, ex, q + 43, 10, MUTED)
+    y += H + 9; w = (CW - 9) / 2; H = 84; box(cx, M, y, w, H, OK, .05, lw=1.5); T(cx, "Солите ѝ: хлориди", M + 10, y + 19, 12, OK); T(cx, "NaCl   MgCl₂", M + 12, y + 42, 14); T(cx, "ZnCl₂   CuCl₂", M + 12, y + 61, 14); T(cx, "със Zn става както с Mg", M + 12, y + 77, 9.6, MUTED); x = M + w + 9; box(cx, x, y, w, H, BLUE, .05, lw=1.5); T(cx, "В стомаха", x + 10, y + 19, 12, BLUE); cx.new_path(); cx.move_to(x + 28, y + 28); cx.curve_to(x + 34, y + 44, x + 18, y + 50, x + 20, y + 62); cx.curve_to(x + 26, y + 82, x + 62, y + 80, x + 66, y + 62); cx.curve_to(x + 66, y + 54, x + 54, y + 60, x + 50, y + 54); cx.curve_to(x + 58, y + 42, x + 46, y + 34, x + 36, y + 28); cx.close_path(); fill(cx, (.94, .62, .58), 1, INK, 1.6); [T(cx, s, x + 78, y + 42 + i * 14, 10.4) for i, s in enumerate(("убива микроби,", "помага при", "храносмилането"))]; y += H + 9
+    return warn(cx, y, "Първо водата, после киселината: наливай КИСЕЛИНАТА във водата, бавно. Очила и ръкавици.")
+run("7-himia-solna-kiselina", draw)

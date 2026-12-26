@@ -1,0 +1,15 @@
+# Пищов: Джаул – Ленц — реотан; токът два пъти по-силен, топлината четири пъти: квадратчета; бушон
+from phy2 import *
+assert 9 * 100 * 120 == 108000
+def flame(cx, x, y, h): cx.new_path(); cx.move_to(x, y - h); cx.curve_to(x + h * .42, y - h * .45, x + h * .36, y, x, y); cx.curve_to(x - h * .36, y, x - h * .42, y - h * .45, x, y - h); fill(cx, ENERGY, 1, ACCENT, 1.4)
+def draw(cx):
+    y = title(cx, "ФИЗИКА", "Електрична енергия. Джаул – Ленц", "Токът винаги топли проводника, през който тече.") + 4; H = 62; box(cx, M, y, CW, H, BAD, .07, lw=1.8); T(cx, "Q = I² · R · t", M + 16, y + 42, 27, BAD); [T(cx, s, M + 222, y + 17 + i * 13.5, 10, INK) for i, s in enumerate(("Q: топлина, в джаули (J)", "I: ток, в ампери (A)", "R: съпротивление (Ω)", ))]; T(cx, "t: време, в СЕКУНДИ", M + 222, y + 57, 10, BAD); y += H + 9
+    H = 152; box(cx, M, y, CW, H, INK, .02); T(cx, "Токът става 2 пъти по-силен? Топлината става 4 пъти повече.", M + CW / 2, y + 19, 11.4, INK, "c")
+    for i, (n, c, k) in enumerate((("1 A", BLUE, 1), ("2 A", ACCENT, 2), ("3 A", BAD, 3))):
+        x = M + 30 + i * 122; s = 27; [flame(cx, x + a * s + 14, y + 114 - b * s, 24) for a in range(k) for b in range(k)]; cx.new_path(); cx.rectangle(x - 2, y + 116 - k * s, k * s + 4, k * s); cx.set_source_rgb(*c); cx.set_line_width(1.3); cx.set_dash([4, 3]); cx.stroke(); cx.set_dash([]); T(cx, n, x + k * s / 2, y + 131, 13, c, "c"); T(cx, f"{k * k} пъти" if k > 1 else "1 път", x + k * s / 2, y + 145, 10.4, MUTED, "c")
+    y += H + 9; H = 96; head_box(cx, y, H, "Решена задача: R = 100 Ω, I = 3 A, t = 2 min", VIOLET); T(cx, "t = 2 · 60 = 120 s", M + 12, y + 42, 13); T(cx, "първо в секунди!", M + CW - 12, y + 42, 10.4, BAD, "r"); T(cx, "Q = 3² · 100 · 120 = 9 · 100 · 120", M + 12, y + 63, 13); T(cx, "= 108 000 J = 108 kJ", M + 12, y + 86, 15.5, OK); y += H + 9; w = (CW - 9) / 2; H = 116
+    box(cx, M, y, w, H, OK, .05, lw=1.5); T(cx, "Бушонът пази", M + 10, y + 19, 12, OK)
+    for i, br in enumerate((0, 1)): x = M + 16 + i * 86; cx.new_path(); rrect(cx, x, y + 34, 70, 26, 6); fill(cx, (.90, .95, 1), 1, INK, 1.4); [area(cx, (x + a, y + 34, 11, 26), MUTED, None, .3, 1.2) for a in (0, 59)]; seg(cx, [(x + 11, y + 47), (x + 28, y + 45), (x + 42, y + 49), (x + 59, y + 47)], INK, 1.8) if not br else (seg(cx, [(x + 11, y + 47), (x + 26, y + 44)], INK, 1.8), seg(cx, [(x + 44, y + 50), (x + 59, y + 47)], INK, 1.8), bolt(cx, x + 35, y + 47, .9)); T(cx, ("цял", "стопен")[i], x + 35, y + 73, 10, (OK, BAD)[i], "c")
+    T(cx, "при твърде силен ток жичката", M + 10, y + 91, 9.8); T(cx, "се топи и веригата прекъсва", M + 10, y + 105, 9.8); x = M + w + 9; box(cx, x, y, w, H, BLUE, .05, lw=1.5); T(cx, "Енергията става на:", x + 10, y + 19, 12, BLUE); [(dot(cx, x + 17, y + 37 + i * 17, 3, BLUE), T(cx, a, x + 26, y + 41 + i * 17, 10.8), T(cx, b, x + w - 10, y + 41 + i * 17, 9.8, MUTED, "r")) for i, (a, b) in enumerate((("топлина", "котлон"), ("светлина", "лампа"), ("движение", "двигател")))]; T(cx, "1 g вода с 1 °C: 4,2 J", x + 10, y + 97, 11, OK); y += H + 9
+    return note(cx, y, "1 kJ = 1000 J,   1 MJ = 1 000 000 J")
+run("7-fizika-energia-dzhaul-lenz", draw)
