@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="bg" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Спектър на светлината</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Unbounded:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F6F2EA,#121826);--card:light-dark(#fff,#1C2436);--ink:light-dark(#1C2333,#EEF1F8);--mut:light-dark(#5B6372,#A9B2C6);--line:light-dark(#E0D7C5,#354059);--blue:light-dark(#2563C9,#7FAEFF);--ok:light-dark(#167A43,#74D79C);--no:light-dark(#B4461A,#FFA27A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:700 30px/1.12 Unbounded,Nunito,sans-serif;margin:0 0 14px;text-wrap:balance}h2{font-size:22px}h3{font:700 16px Unbounded,Nunito,sans-serif;color:var(--blue);margin:26px 0 10px}
+.w{max-width:700px;margin:auto;padding:0 18px}
+button{font:800 17px/1.3 Nunito,system-ui,sans-serif;cursor:pointer;color:inherit}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #F5B700;outline-offset:2px}
+.sub{color:var(--mut);margin:0 0 6px;font-weight:700;font-size:15px}
+ul{padding-left:20px;margin:0}li{margin-bottom:10px}
+.term{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 8px}.term b{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+
+<style>
+#B svg.hero{display:block;width:100%;height:clamp(230px,44vw,380px)}
+.sc{padding:30px 0 8px}.sc p{margin:0 0 14px}
+.opts{display:grid;gap:9px;margin:18px 0}.opts button{text-align:left;min-height:54px;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px}
+.opts button.good{border-color:var(--ok);color:var(--ok)}.opts button.bad{border-color:var(--no);color:var(--no)}.opts button:disabled{cursor:default;opacity:1}
+.big{font:700 clamp(34px,10vw,54px)/1.05 Unbounded,Nunito,sans-serif;color:var(--blue);margin:6px 0 12px!important}
+.calc{margin:0 0 16px;padding:0;list-style:none}.calc li{padding:9px 0;border-bottom:1px solid var(--line);margin:0}
+.def{background:#2563C9;color:#fff;border-radius:18px;padding:16px 18px;margin:18px 0!important;font-size:18px;font-weight:700}
+.lab{background:#101A33;color:#fff;border-radius:20px;padding:16px;margin:16px 0}.lab canvas,.lab svg{display:block;width:100%}.lab p{margin:10px 0 0;font-size:16px}
+.go{min-height:52px;border:0;border-radius:16px;background:#F5B700;color:#1C2333;padding:12px 22px}.lab input{width:100%;height:44px;accent-color:#F5B700;margin:0}.lab label{font-weight:800;display:block;margin-top:12px}
+.lab [aria-live]{min-height:1.5em}
+.ch{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 12px}.ch li{margin:0;border:2px solid #3A4870;border-radius:99px;padding:4px 12px;font-weight:800;font-size:15px}.ch li.on{border-color:#F5B700;color:#F5B700}.ch li.ok{border-color:#74D79C;color:#74D79C}
+#r{accent-color:#FF4B3E}#g{accent-color:#35D05A}#b{accent-color:#5B8CFF}
+.lab svg+.go,.lab canvas+.go{margin-top:12px}
+.nxt{margin:8px 0 24px;background:#2563C9;color:#fff}
+</style>
+<section id="B">
+<svg class="hero" viewBox="0 0 800 380" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Тъмна сцена и три прожектора: червен, зелен и син">
+<rect width="800" height="380" fill="#0D1226"/><rect y="300" width="800" height="80" fill="#1A2142"/>
+<path d="M250 40L110 322H250z" fill="#F0352B" opacity=".5"/><ellipse cx="180" cy="322" rx="78" ry="20" fill="#FF3B30"/><path d="M400 30L330 336H470z" fill="#2FB457" opacity=".5"/><ellipse cx="400" cy="336" rx="78" ry="20" fill="#35D05A"/><path d="M550 40L550 322H690z" fill="#2F6BEA" opacity=".55"/><ellipse cx="620" cy="322" rx="78" ry="20" fill="#3D7BFF"/><g fill="#2A3358"><rect x="180" y="8" width="440" height="10" rx="5"/><path d="M226 14h48l-8 32h-32zM376 4h48l-8 28h-32zM526 14h48l-8 32h-32z"/></g></svg>
+<div class="w" id="flow" style="padding-bottom:60px">
+<div class="sc"><p class="sub">Физика, 7. клас · Спектър на светлината</p><h1>Концерт с три прожектора</h1>
+<p>Представи си, че си осветител на училищния концерт. Остават пет минути, а в склада има само три прожектора: червен, зелен и син. Певицата е с бяла рокля и всяка песен иска различен цвят.</p>
+<p><b>Плъзгай трите прожектора, докато роклята стане такава, каквато трябва.</b> Започни с жълто.</p>
+<div class="lab"><ul class="ch" id="ch"></ul>
+<svg viewBox="0 0 320 210" role="img" aria-label="Певица с бяла рокля под трите прожектора"><rect width="320" height="210" rx="12" fill="#070B1A"/><g style="isolation:isolate"><path id="br" d="M50 14L112 196H208z" fill="#FF0000" style="mix-blend-mode:screen"/><path id="bg" d="M160 8L112 196H208z" fill="#00FF00" style="mix-blend-mode:screen"/><path id="bb" d="M270 14L112 196H208z" fill="#0000FF" style="mix-blend-mode:screen"/></g>
+<g fill="#4A5788"><path d="M36 6h28l-5 16H41zM146 0h28l-5 16h-18zM256 6h28l-5 16h-18z"/></g><ellipse id="fl" cx="160" cy="196" rx="70" ry="11"/>
+<g stroke="#070B1A" stroke-width="2"><path d="M147 70q-2-24 13-24t13 24q3 14-3 16h-20q-6-2-3-16z" fill="#2B1B17"/><circle cx="160" cy="66" r="10" class="lit"/><path class="lit" d="M148 84h24l3 24q18 44 28 84h-86q10-40 28-84z"/></g><path d="M148 88q-20 10-10 24l14-26" class="lit" stroke="#070B1A" stroke-width="2"/><path d="M150 84l8-6" stroke="#8794B5" stroke-width="5" stroke-linecap="round"/></svg>
+<p id="now" aria-live="polite"></p>
+<label for="r">Червен: <span id="rv">0</span> %</label><input id="r" type="range" min="0" max="100" step="5" value="0"><label for="g">Зелен: <span id="gv">0</span> %</label><input id="g" type="range" min="0" max="100" step="5" value="0"><label for="b">Син: <span id="bv">0</span> %</label><input id="b" type="range" min="0" max="100" step="5" value="0"></div>
+<div class="after" id="aA" hidden><p class="def">Червен, зелен и син са основните цветове на светлината. Като смесваме тяхната светлина, получаваме останалите цветове. Равни количества от трите дават бяло.</p>
+<p>С водните бои не става така: червено и зелено дават нещо кафяво. Там смесваш боя, а тук светлина.</p><button class="go nxt">И къде е ползата от това?</button></div></div>
+
+<div class="sc" hidden><h2>В телефона ти няма жълто</h2><p>Този лимон е жълт. Но в екрана, на който го гледаш, няма жълта светлина. <b>Приближи и виж от какво е направен.</b></p>
+<div class="lab"><canvas id="cv" height="230" role="img" aria-label="Лимон върху бял фон под лупа"></canvas><label for="zm">Лупа</label><input id="zm" type="range" min="0" max="100" value="0"><p id="zt" aria-live="polite">Плъзни надясно.</p></div>
+<div class="after" id="aB" hidden><p>Екранът прави същото като теб на концерта, само че с милиони мънички прожектори. Където е лимонът, светят червените и зелените. Където е бяло, светят и трите. Точиците са толкова малки, че окото ги слива.</p>
+<p>Окото слива цветовете и когато се сменят много бързо. Ако оцветиш картонен диск в червено, зелено и синьо и го завъртиш силно, ще изглежда почти бял.</p><button class="go nxt">А може ли обратното?</button></div></div>
+
+<div class="sc" hidden><h2>Нютон и бялата светлина</h2><p>Ти направи бяло от цветове. Преди повече от 350 години английският физик Исак Нютон тръгва в обратната посока: пуска тънък сноп бяла слънчева светлина през стъклена призма.</p>
+<div class="lab"><svg viewBox="0 0 320 210" role="img" aria-label="Бял лъч минава през стъклена призма"><rect x="304" y="50" width="10" height="150" fill="#E8ECF5"/>
+<path d="M0 118L74 98" stroke="#fff" stroke-width="7" class="ray" opacity="0"/>
+<g class="spec" opacity="0"><path d="M74 95L116 92V95L74 97z" fill="#F0352B"/><path d="M74 97L116 95V98L74 99z" fill="#F7DC1E"/><path d="M74 99L116 98V101L74 101z" fill="#2FB457"/><path d="M74 100L117 101V104L74 102z" fill="#7A3FC0"/></g>
+<g id="open" opacity="0"><path d="M116 92.0L304 84V99L116 94.0z" fill="#F0352B"/><path d="M116 94.0L304 99V114L116 96.0z" fill="#F98A1D"/><path d="M116 96.0L304 114V129L116 98.0z" fill="#F7DC1E"/><path d="M116 98.0L304 129V144L116 100.0z" fill="#2FB457"/><path d="M116 100.0L304 144V159L116 102.0z" fill="#2F7BEA"/><path d="M116 102.0L304 159V174L116 104.0z" fill="#7A3FC0"/></g>
+<g id="shut" opacity="0"><path d="M116 92.0L214 90V99L116 94.0z" fill="#F0352B"/><path d="M116 94.0L214 99V108L116 96.0z" fill="#F98A1D"/><path d="M116 96.0L214 108V117L116 98.0z" fill="#F7DC1E"/><path d="M116 98.0L214 117V126L116 100.0z" fill="#2FB457"/><path d="M116 100.0L214 126V135L116 102.0z" fill="#2F7BEA"/><path d="M116 102.0L214 135V144L116 104.0z" fill="#7A3FC0"/><path d="M214 90L304 116v5L214 99z" fill="#F0352B"/><path d="M214 99L304 116v5L214 108z" fill="#F98A1D"/><path d="M214 108L304 116v5L214 117z" fill="#F7DC1E"/><path d="M214 117L304 116v5L214 126z" fill="#2FB457"/><path d="M214 126L304 116v5L214 135z" fill="#2F7BEA"/><path d="M214 135L304 116v5L214 144z" fill="#7A3FC0"/><ellipse cx="214" cy="117" rx="9" ry="40" fill="#BFD6FF" fill-opacity=".45" stroke="#E4EEFF" stroke-width="2"/><rect x="302" y="112" width="13" height="13" rx="3" fill="#fff" stroke="#F5B700" stroke-width="2"/></g>
+<path d="M95 40L142 132H48z" fill="#BFD6FF" fill-opacity=".22" stroke="#E4EEFF" stroke-width="3" stroke-linejoin="round"/></svg><button class="go" id="pr">Пусни светлината</button><p id="prt" aria-live="polite">Призмата е от съвсем прозрачно стъкло.</p></div>
+<div id="q" hidden><p><b>Откъде се взеха цветовете?</b></p><div class="opts" data-ok="1"><button>Стъклото оцвети светлината</button><button>Били са вътре в бялата светлина</button></div>
+<div class="after" hidden><p class="say"></p></div></div>
+<div class="after" id="aC" hidden><p>Събрани отново, цветовете пак дават бяло. Значи призмата не добавя нищо, тя само разделя.</p>
+<p class="def">Бялата светлина е смес от лъчи с различен цвят. Те образуват спектъра ѝ: червен, оранжев, жълт, зелен, син и виолетов.</p>
+<p>Защо се разделят? В стъклото скоростта на светлината зависи от цвета ѝ, затова всеки цвят се пречупва различно: <b>виолетовият най-силно, червеният най-слабо</b>.</p><button class="go nxt">Последно: хвани дъга</button></div></div>
+
+<div class="sc" hidden><h2>Хвани дъгата</h2><p>Капката дъжд работи като малка призма. Светлината се пречупва на влизане, отразява се от задната ѝ страна и пак се пречупва на излизане. Така излиза разделена на цветове.</p>
+<p>Вали и Слънцето грее. <b>Направи дъгата възможно най-висока.</b></p>
+<div class="lab"><svg viewBox="0 0 320 200" role="img" aria-label="Какво виждаш пред себе си"><defs><clipPath id="cp"><rect width="320" height="172" rx="12"/></clipPath></defs><g clip-path="url(#cp)"><rect id="sk" width="320" height="200" fill="#5F7FA8"/><g id="bow" fill="none" stroke-width="2.6"></g><circle id="sun" cx="160" r="15" fill="#FFD94A"/><g id="rain" stroke="#D6E4F7" stroke-width="1.5" opacity=".55"></g></g><path d="M0 172q80-10 160 0t160 0v28H0z" fill="#2F6B45"/></svg>
+<button class="go" id="tn">Обърни се</button><label for="sh">Височина на Слънцето: <span id="shv">55</span>°</label><input id="sh" type="range" min="0" max="70" value="55"><p id="bt" aria-live="polite"></p></div>
+<div id="fin" hidden><p class="def">Дъга се вижда, когато дъждът е пред теб, а Слънцето е ниско зад гърба ти. Червеното е най-отгоре, виолетовото най-отдолу.</p>
+<p>Затова я търси сутрин или късно следобед. Ако Слънцето е по-високо от около 42°, цялата дъга остава под хоризонта и от земята няма да я видиш.</p>
+<h3>Най-важното (чак сега, за преговор)</h3><ul><li>Бялата светлина е смес от лъчи с различен цвят.</li><li>Спектърът е червен, оранжев, жълт, зелен, син и виолетов.</li><li>Призмата и капката разделят светлината, защото всеки цвят се пречупва различно: виолетовият най-силно, червеният най-слабо.</li><li>Основните цветове на светлината са червен, зелен и син.</li><li>червен + зелен = жълт; червен + син = магента (пурпурночервен); син + зелен = циан (синьо-зелен); трите заедно = бял</li></ul></div></div>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.documentElement.style.scrollPaddingTop='12px';
+const scs=[...document.querySelectorAll('.sc')];
+scs.forEach((s,i)=>{const n=s.querySelector('.nxt');if(n)n.onclick=()=>{n.hidden=true;scs[i+1].hidden=false;if(i===0)lemon();scs[i+1].scrollIntoView({behavior:still?'auto':'smooth',block:'start'})}});
+// концертът
+const T=[['жълто',v=>v[0]>=85&&v[1]>=80&&v[2]<=20,'Жълто! Червена и зелена светлина заедно дават жълто. Сега песен за морето: направи циан, тоест синьо-зелено.'],
+['циан',v=>v[0]<=20&&v[1]>=80&&v[2]>=80,'Циан! Зелена и синя светлина. Следва песен за розите: направи магента, тоест пурпурночервено.'],
+['магента',v=>v[0]>=80&&v[1]<=20&&v[2]>=80,'Магента! Червена и синя светлина. Сега нещо по-трудно за залеза: оранжево. Силата на прожекторите не е еднаква.'],
+['оранжево',v=>v[0]>=85&&v[1]>=35&&v[1]<=65&&v[2]<=20,'Оранжево! Много червена и по-малко зелена светлина. За финала роклята трябва да е бяла.'],
+['бяло',v=>Math.min(...v)>=85,'Бяло! От три цветни прожектора. Концертът е спасен.']];
+let k=0;const chips=()=>{$('ch').innerHTML=T.map((t,i)=>'<li class="'+(i<k?'ok':i===k?'on':'')+'">'+t[0]+(i<k?' ✓':'')+'</li>').join('')};
+const name=v=>{const m=Math.max(...v);if(m<15)return 'Тъмно е. Включи някой прожектор.';const n=v.map(x=>x/m),h=n.map(x=>x>.72),z=n.map(x=>x<.3),s=h.map(x=>+x).join('');
+ if(s==='111')return m>80?'Роклята е бяла.':'Роклята е сива: бяло, но слабо осветено.';if(s==='110'&&z[2])return 'Роклята е жълта.';if(s==='011'&&z[0])return 'Роклята е циан.';if(s==='101'&&z[1])return 'Роклята е магента.';
+ if(s==='100'&&z[2]&&!z[1])return 'Роклята е оранжева.';if(s==='100'&&z[1]&&z[2])return 'Роклята е червена.';if(s==='010'&&z[0]&&z[2])return 'Роклята е зелена.';if(s==='001'&&z[0]&&z[1])return 'Роклята е синя.';return 'Междинен цвят. Още малко.'};
+const mix=()=>{const v=['r','g','b'].map(i=>+$(i).value),q=v.map(x=>Math.round(x*2.55));['r','g','b'].forEach((i,j)=>{$(i+'v').textContent=v[j];$('b'+i).setAttribute('opacity',v[j]/100*.55)});
+ const c='rgb('+q+')';document.querySelectorAll('.lit').forEach(e=>e.setAttribute('fill',c));$('fl').setAttribute('fill','rgb('+q.map(x=>x*.7|0)+')');
+ if(k<T.length&&T[k][1](v)){$('now').textContent=T[k][2];k++;chips();if(k===T.length)$('aA').hidden=false}else if(k<T.length)$('now').textContent=name(v)+' Търсиш: '+T[k][0]+'.';else $('now').textContent=name(v)};
+['r','g','b'].forEach(i=>$(i).oninput=mix);chips();mix();
+// лимонът
+function lemon(){const c=$('cv'),x=c.getContext('2d'),N=150;
+ const col=(a,b)=>{const X=(a-75)/50,Y=(b-75)/33,co=.94,si=.34,U=X*co+Y*si,V=-X*si+Y*co,e=U*U+V*V,tip=Math.abs(U)>.9&&Math.abs(U)<1.16&&Math.abs(V)<.26*(1.2-Math.abs(U))/.2;
+  if(e<1||tip){const l=Math.max(0,1-((U+.3)**2+(V+.45)**2)*1.1),s=V>.45?(V-.45)*.45:0;return[255*(1-s*.45),(206+30*l)*(1-s*.6),l>.75?70:0]}return[255,255,255]};
+ const img=document.createElement('canvas');img.width=img.height=N;const ix=img.getContext('2d'),d=ix.createImageData(N,N);for(let b=0;b<N;b++)for(let a=0;a<N;a++){const q=col(a,b),o=(b*N+a)*4;d.data[o]=q[0];d.data[o+1]=q[1];d.data[o+2]=q[2];d.data[o+3]=255}ix.putImageData(d,0,0);
+ const draw=()=>{const t=+$('zm').value/100,r=Math.min(3,devicePixelRatio||1),w=c.clientWidth||300,h=230;c.width=Math.round(w*r);c.height=h*r;c.style.height=h+'px';x.setTransform(r,0,0,r,0,0);
+  const p=1.5*Math.pow(26,t),cx=75+t*17,cy=75-t*31;x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingEnabled=p<4;x.drawImage(img,w/2-cx*p,h/2-cy*p,N*p,N*p);
+  const m=Math.min(1,Math.max(0,(p-6)/8));if(m){x.globalAlpha=m;x.fillStyle='#000';x.fillRect(0,0,w,h);const i0=Math.floor(cx-w/2/p),i1=Math.ceil(cx+w/2/p),j0=Math.floor(cy-h/2/p),j1=Math.ceil(cy+h/2/p);
+   for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const q=i<0||j<0||i>=N||j>=N?[255,255,255]:col(i,j),X=w/2+(i-cx)*p,Y=h/2+(j-cy)*p,s=p/3;for(let n=0;n<3;n++){const a=[0,0,0];a[n]=Math.max(26,q[n]|0);x.fillStyle='rgb('+a+')';x.fillRect(X+n*s+s*.1,Y+p*.06,s*.8,p*.88)}}x.globalAlpha=1}
+  $('zt').textContent=t<.3?'Плъзни надясно.':t<.8?'Още малко…':'Ето ги: само червени, зелени и сини точици. Върху лимона сините почти не светят.';if(t>=.8)$('aB').hidden=false};
+ $('zm').oninput=draw;addEventListener('resize',draw);draw()}
+// призмата
+let ps=0;const vis=(e,o)=>{e.style.transition=still?'none':'opacity .7s';e.style.opacity=o};
+$('pr').onclick=()=>{if(ps===0){ps=1;vis(document.querySelector('.ray'),1);vis(document.querySelector('.spec'),1);vis($('open'),1);$('pr').hidden=true;$('prt').textContent='Влиза бяло, излиза цветна ивица: червено, оранжево, жълто, зелено, синьо и виолетово.';$('q').hidden=false}
+ else{const s=ps===2;ps=s?3:2;vis($('open'),s?0:1);vis($('shut'),s?1:0);$('pr').textContent=s?'Махни лещата':'Събери цветовете с леща';$('prt').textContent=s?'Лещата събра цветовете в една точка. Точката е бяла.':'Без лещата цветовете пак се разделят.';if(s)$('aC').hidden=false}};
+$('q').querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=[...b.parentNode.children];a.forEach(y=>y.disabled=true);a[1].classList.add('good');a[1].append(' ✓');if(b!==a[1])b.classList.add('bad');
+ const f=$('q').querySelector('.after');f.querySelector('.say').textContent=(b===a[1]?'Точно така.':'Не е вярно, стъклото е съвсем прозрачно. Цветовете са били вътре в бялата светлина.')+' Ако е така, трябва да можем да ги съберем обратно. Върни се при призмата и провери.';f.hidden=false;ps=2;$('pr').hidden=false;$('pr').textContent='Събери цветовете с леща';$('pr').scrollIntoView({behavior:still?'auto':'smooth',block:'center'})};
+// дъгата
+const C=['#F0352B', '#F98A1D', '#F7DC1E', '#2FB457', '#2F7BEA', '#7A3FC0'];let R='';for(let i=0;i<46;i++){const a=(i*71)%330,b=(i*47)%170;R+='<path d="M'+a+' '+b+'l-3 11"/>'}$('rain').innerHTML=R;$('bow').innerHTML=C.map((c,i)=>'<circle cx="160" r="'+(143-i*2.6)+'" stroke="'+c+'"/>').join('');
+let back=false;const sky=()=>{const h=+$('sh').value;$('shv').textContent=h;$('bow').style.display=back?'':'none';$('sun').style.display=back?'none':'';$('sun').setAttribute('cy',172-h*2.4);[...$('bow').children].forEach(c=>c.setAttribute('cy',172+h*3.4));$('sk').setAttribute('fill',back?'#5F7FA8':'#8FB8E6');
+ $('bt').textContent=!back?'Гледаш към Слънцето. Тук дъга няма. Не гледай право в него и в действителност: опасно е за очите.':h>=42?'Слънцето е зад теб, но е твърде високо. Дъгата е под хоризонта.':h>8?'Ето я! Слънцето е зад теб. Може ли да стане още по-висока?':'Най-високата дъга, която можеш да видиш от земята: почти половин кръг.';if(back&&h<=8)$('fin').hidden=false};
+$('tn').onclick=()=>{back=!back;sky()};$('sh').oninput=sky;sky();
+}
+</script></body></html>
