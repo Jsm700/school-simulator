@@ -1,0 +1,16 @@
+# Пищов: „По жицата“ — срещата край шосето: овчар, баща, каруца с болното момиче; веригата, по която идва надеждата
+from bel2 import *
+def cap(cx, x, y, s): film(cx, x, y, s, lambda c: (c.new_path(), c.move_to(-42, -184), c.line_to(-30, -232), c.line_to(30, -232), c.line_to(42, -184), c.close_path(), c.set_source_rgb(.20, .15, .12), c.fill()))
+def draw(cx):
+    y = title(cx, "БЕЛ, ЛИТЕРАТУРА", "„По жицата“ на Йордан Йовков", "Срещата край пътя.") + 3; H = 216
+    with pic(cx, y, H, (.70, .84, .95), (.97, .93, .80)):
+        cx.new_path(); cx.rectangle(0, 112, CW, H); fill(cx, (.80, .80, .50), 1, INK, 1); poly(cx, [(0, 182), (CW, 160), (CW, 196), (0, 216)], (.86, .78, .62), 1.1); [seg(cx, [(a, 40), (a, 160)], WOOD, 4) or seg(cx, [(a - 10, 46), (a + 10, 46)], WOOD, 3) for a in (16, 356)]; cx.new_path(); cx.move_to(16, 46); cx.curve_to(120, 74, 250, 74, 356, 46); cx.set_source_rgb(*INK); cx.set_line_width(1.5); cx.stroke(); [sheep(cx, a, b, .9) for a, b in ((60, 130), (100, 122), (32, 142))]
+        person(cx, 138, 160, .37, SHEP, "neutral", look=(4, 0), arms={"l": dict(hand=(-62, -50))}); cap(cx, 138, 160, .37); seg(cx, [(114, 92), (112, 196)], WOOD, 3); person(cx, 206, 160, .39, GUN, "think", look=(0, 3), tilt=6); cartw(cx, 306, 184, 1.35); person(cx, 288, 148, .25, GIRL, "neutral", legs=False); person(cx, 330, 148, .27, dict(MOM, shirt=(.36, .34, .40), pants=(.36, .34, .40)), "frown", legs=False); rect(cx, 256, 150, 100, 4, WOOD, 1)
+        tag(cx, "Петър Моканина", 118, 208, 10.4); tag(cx, "Гунчо", 206, 208, 10.4, RD); tag(cx, "Нонка и майка ѝ", 308, 208, 10.4); tag(cx, "„Имам. Една момичка имам болна.“", 214, 26, 11.2, RD)
+    y += H + 8; y = cards(cx, y, [("Петър Моканина", BLUE, ["овчар, брани го от кучетата", "сяда до него и слуша"]), ("Гунчо", RD, ["„човек планина“, но сломен", "червен елек, кръпки, боси крака: беден"])], z=10.2) + 8
+    H = 118; box(cx, M, y, CW, H, VIOLET, .05, lw=1.5); T(cx, "Как болестта и надеждата идват до тях", M + 10, y + 18, 12, VIOLET); X = [M + 48, M + 141, M + 234, M + 327]; Y = y + 50
+    cx.new_path(); cx.move_to(X[0] - 26, Y + 8); [cx.curve_to(X[0] - 26 + k * 13 + 4, Y + (14 if k % 2 else -12), X[0] - 26 + k * 13 + 9, Y + (14 if k % 2 else -12), X[0] - 26 + (k + 1) * 13, Y) for k in range(4)]; cx.set_source_rgb(*INK); cx.set_line_width(7); cx.stroke_preserve(); cx.set_source_rgb(.36, .54, .30); cx.set_line_width(4.6); cx.stroke(); dot(cx, X[0] + 27, Y, 5, INK); dot(cx, X[0] + 27, Y, 4, (.36, .54, .30))
+    person(cx, X[1], Y + 26, .23, dict(GIRL, shirt=(.80, .76, .80)), "neutral", legs=False); person(cx, X[2], Y + 26, .23, dict(MOM, shirt=(.40, .44, .56)), "open", legs=False); flybird(cx, X[3] - 2, Y, 1.1); [arrow(cx, a + 34, Y, b - 34, Y, INK, 1.7, None, 6) for a, b in zip(X, X[1:])]
+    [T(cx, a, x, y + 92, 10.2, INK, "c") or 0 for x, a in zip(X, ("змия насън", "Нонка линее", "кумицата", "бяла"))]; [T(cx, a, x, y + 105, 9.6, GRAY, "c") for x, a in zip(X, ("на жътвата", "без лек", "носи вест", "лястовичка"))]; y += H + 8
+    return card(cx, M, y, CW, "", OK, [("„който я види, от каквато и болест да е болен, оздравява“", OK, 10.8), "Гунчо се срамува, че вярва, но вече е тръгнал на път."], 10.4, al="c")
+run("7-bel-lit-po-zhitsata", draw)

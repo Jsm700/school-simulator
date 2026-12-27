@@ -310,5 +310,45 @@
 | eng-7-u9a-if-unless-when | 27.12.2026 |  |
 | eng-7-u9b-linkers-of-contrast | 27.12.2026 |  |
 | eng-7-u9c-adjectives-prepositions | 27.12.2026 |  |
+| 7-bel-lit-edna-balgarka-chasti-2-3 | 27.12.2026 |  |
+| 7-bel-lit-edna-balgarka-chasti-4-5 | 27.12.2026 |  |
+| 7-bel-lit-edna-balgarka-chast-6 | 27.12.2026 |  |
+| 7-bel-lit-edna-balgarka-analiz | 27.12.2026 |  |
+| 7-bel-lit-opalchentsite-uvod | 27.12.2026 |  |
+| 7-bel-lit-opalchentsite-bitkata | 27.12.2026 |  |
+| 7-bel-lit-opalchentsite-sredstva | 27.12.2026 |  |
+| 7-bel-lit-balgarskiyat-ezik | 27.12.2026 |  |
+| 7-bel-lit-balgarskiyat-ezik-otgovor | 27.12.2026 |  |
+| 7-bel-lit-aleko | 27.12.2026 |  |
+| 7-bel-lit-do-chikago-i-nazad | 27.12.2026 |  |
+| 7-bel-lit-bay-ganyo-patuva | 27.12.2026 |  |
+| 7-bel-lit-bay-ganyo-analiz | 27.12.2026 |  |
+| 7-bel-lit-nerazdelni | 27.12.2026 |  |
+| 7-bel-lit-nerazdelni-analiz | 27.12.2026 |  |
+| 7-bel-lit-zatochenitsi | 27.12.2026 |  |
+| 7-bel-lit-po-zhatva | 27.12.2026 |  |
+| 7-bel-lit-po-zhatva-analiz | 27.12.2026 |  |
+| 7-bel-lit-po-zhitsata | 27.12.2026 |  |
+| 7-bel-lit-po-zhitsata-nadezhda | 27.12.2026 |  |
+| 7-bel-lit-po-zhitsata-analiz | 27.12.2026 |  |
+| 7-bel-lit-opisanie-sachinenie | 27.12.2026 |  |
+| 7-bel-lit-olv-strandzhata | 27.12.2026 |  |
+| 7-bel-ezik-glagolni-vremena | 27.12.2026 |  |
+| 7-bel-ezik-vremena-i-nakloneniya | 27.12.2026 |  |
+| 7-bel-ezik-transformirasht-prerazkaz | 27.12.2026 |  |
+| 7-bel-ezik-sastavno-skazuemo | 27.12.2026 |  |
+| 7-bel-ezik-obosobeno-opredelenie | 27.12.2026 |  |
+| 7-bel-ezik-obosobeno-obstoyatelstvo | 27.12.2026 |  |
+| 7-bel-ezik-slozhno-sastavno | 27.12.2026 |  |
+| 7-bel-ezik-slozhno-sastavno-punktuatsiya | 27.12.2026 |  |
+| 7-bel-ezik-slozhno-smeseno | 27.12.2026 |  |
+| 7-bel-ezik-chuzhda-rech | 27.12.2026 |  |
+| 7-bel-ezik-tsitirane | 27.12.2026 |  |
+| 7-bel-ezik-diskusiya | 27.12.2026 |  |
+| 7-bel-ezik-redaktirane | 27.12.2026 |  |
+| 7-bel-ezik-nravstven-vapros | 27.12.2026 |  |
+| 7-bel-ezik-mostove-ili-ogradi | 27.12.2026 |  |
+| 7-bel-ezik-anotatsiya | 27.12.2026 |  |
+| 7-bel-ezik-godishen-pregovor | 27.12.2026 |  |
 
-**Следващо:** 7 клас е пълен към 27.12.2026: математика, БЕЛ, физика, химия, биология, география, история, английски. Без пищов са само четирите лабораторни по физика (`-lab-`), чакат дума от Ясен. Общи рисунки: `geo.py`, `quad.py` (геометрия), `lit.py` (литература), `phy.py`, `phy2.py` (физика), `chem.py`, `chem2.py` (химия), `bio.py`–`bio4.py` (биология), `maps.py`, `maps2.py`, `euro.py`, `bgeo.py`, `zoni.py` (карти; данни в `karti/`, Natural Earth), `hist.py` (история: хора, сгради, ленти, исторически граници), `eng.py` (английски: цветен текст, кубчета, думи с превод).
+**Следващо:** 7 клас е пълен към 27.12.2026: математика, БЕЛ, физика, химия, биология, география, история, английски. Без пищов са само четирите лабораторни по физика (`-lab-`), чакат дума от Ясен. Общи рисунки: `geo.py`, `quad.py` (геометрия), `lit.py` (литература), `phy.py`, `phy2.py` (физика), `chem.py`, `chem2.py` (химия), `bio.py`–`bio4.py` (биология), `maps.py`, `maps2.py`, `euro.py`, `bgeo.py`, `zoni.py` (карти; данни в `karti/`, Natural Earth), `hist.py` (история: хора, сгради, ленти, исторически граници), `bel2.py` (БЕЛ: картина с местни координати, карти с пренасяне, балончета, дървета, птици), `eng.py` (английски: цветен текст, кубчета, думи с превод).

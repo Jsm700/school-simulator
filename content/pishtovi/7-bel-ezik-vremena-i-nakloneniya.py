@@ -1,0 +1,16 @@
+# Пищов: Кое време за кой текст — повествованието е филмова лента, описанието е картина в рамка
+from bel2 import *
+def cat(cx, x, y, s=1, d=1, c=(.92, .62, .28)):
+    q = lambda a, b: (x + d * a * s, y - b * s); cx.new_path(); cx.save(); cx.translate(*q(0, 12)); cx.scale(1.7, 1); cx.arc(0, 0, 9 * s, 0, TAU); cx.restore(); fill(cx, c, 1, INK, 1.2); cx.new_path(); cx.move_to(*q(-14, 14)); cx.curve_to(*q(-28, 16), *q(-26, 32), *q(-20, 34)); cx.set_source_rgb(*INK); cx.set_line_width(5.4 * s); cx.set_line_cap(1); cx.stroke_preserve(); cx.set_source_rgb(*c); cx.set_line_width(3.4 * s); cx.stroke(); [seg(cx, [q(a, 6), q(a, 0)], INK, 3 * s) for a in (-9, -4, 6, 11)]; poly(cx, [q(9, 28), q(11, 37), q(16, 31)], c, 1); poly(cx, [q(18, 31), q(24, 36), q(24, 27)], c, 1); disc(cx, *q(17, 23), 8.4 * s, c, 1.2); [dot(cx, *q(a, 25), 1.2 * s) for a in (14, 20)]; seg(cx, [q(15, 20), q(17, 19), q(19, 20)], INK, 1)
+def draw(cx):
+    y = title(cx, "БЕЛ, ЕЗИК", "Кое време за кой текст?", "Повествованието движи, описанието рисува.") + 3; H = 142; box(cx, M, y, CW, H, INK, .92, 8, 1.4); [rect(cx, M + 8 + k * 18.4, q, 10, 7, WHITE, 0, 1.5) for k in range(20) for q in (y + 5, y + H - 12)]; w = 116
+    for i, (t, u) in enumerate((("промъкна се", "в кухнята"), ("скочи", "на масата"), ("събори", "млякото"))):
+        x = M + 9 + i * 121; rect(cx, x, y + 17, w, 108, (1, .97, .88), 1); rect(cx, x + 48, y + 66, 60, 6, WOOD, 1); [seg(cx, [(x + a, y + 72), (x + a, y + 94)], WOOD, 3) for a in (54, 102)]; seg(cx, [(x, y + 94), (x + w, y + 94)], INK, 1)
+        if i < 2: rect(cx, x + 90, y + 48, 10, 18, WHITE, 1.2, 2)
+        else: cx.save(); cx.translate(x + 96, y + 60); cx.rotate(1.3); rect(cx, -5, -9, 10, 18, WHITE, 1.2, 2); cx.restore(); disc(cx, x + 104, y + 92, 6, WHITE, 1)
+        cat(cx, *((x + 26, y + 94), (x + 62, y + 66), (x + 70, y + 66))[i], .85); T(cx, t, x + w / 2, y + 109, 11.6, RD, "c"); T(cx, u, x + w / 2, y + 121, 9.4, INK, "c")
+    y += H + 6; T(cx, "ПОВЕСТВОВАНИЕ: минало свършено, действие след действие", M + CW / 2, y + 10, 11, RD, "c"); y += 22; H = 142; w = 172; rect(cx, M, y, w, H, GOLD, 1.8, 4); rect(cx, M + 10, y + 10, w - 20, H - 20, (.90, .94, .90), 1.4); cx.save(); cx.rectangle(M + 11, y + 11, w - 22, H - 22); cx.clip(); person(cx, M + 62, y + 142, .48, art.GRANDPA, "smile", legs=False); K.news(cx, M + 92, y + 80, 56, 52, "Вести", z=9); cx.restore()
+    x = M + w + 8; box(cx, x, y, CW - w - 8, H, BLUE, .05, lw=1.6); T(cx, "ОПИСАНИЕ", x + 10, y + 20, 13, BLUE); T(cx, "минало несвършено", x + 10, y + 36, 11.4); [T(cx, s, x + 10, y + 60 + i * 17, 11) for i, s in enumerate(("Имаше сива брада,", "ходеше тихо,", "четеше вестник."))]; T(cx, "Нищо не се случва,", x + 10, y + 114, 10, GRAY); T(cx, "картината стои пред нас.", x + 10, y + 128, 10, GRAY); y += H + 9
+    y = cards(cx, y, [("Около основното време", VIOLET, ["съпътства: издуваше", "по-рано: бяха изстинали", "предстояло: щеше да се влюби"]), ("В диалога може всичко", OK, ["вярваш ли? ходил съм", "остави! чакай!", "бих дошъл"])], [1.15, 1], z=10.6, tz=11.4) + 8
+    return card(cx, M, y, CW, "", ACCENT, [("„…бил чел доста навремето“: предава чужди думи, със съмнение.", INK)], 10.6)
+run("7-bel-ezik-vremena-i-nakloneniya", draw)
