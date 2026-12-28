@@ -57,6 +57,16 @@ class Drop:
             m = -2 * (d[0] * P[0] + d[1] * P[1]); P = (P[0] + d[0] * m, P[1] + d[1] * m); out.append(P)
             if i == 0: c = d[0] * P[0] + d[1] * P[1]; d = (d[0] - 2 * c * P[0], d[1] - 2 * c * P[1])
         return [(s.x + s.R * p[0], s.y + s.R * p[1]) for p in out], snell(d, (-P[0], -P[1]), n)
+    def through(s, u):
+        """частта от светлината, която НЕ се отразява: (точка на задната стена, посока навън)"""
+        n = lerp(1.29, 1.42, u); P = (-math.sqrt(1 - s.b ** 2), -s.b); d = snell((1, 0), P, 1 / n); m = -2 * (d[0] * P[0] + d[1] * P[1]); P = (P[0] + d[0] * m, P[1] + d[1] * m); return (s.x + s.R * P[0], s.y + s.R * P[1]), snell(d, (-P[0], -P[1]), n)
+    def leak(s, cx, f, L=210, k=.34, n=24):
+        """бледото лъчче, което излиза отзад"""
+        if f <= 0: return
+        cx.push_group()
+        for i in range(n):
+            (A, d), (B, e) = s.through(i / n), s.through(min(1, (i + 2) / n)); poly(cx, [A, (A[0] + d[0] * L * f, A[1] + d[1] * L * f), (B[0] + e[0] * L * f, B[1] + e[1] * L * f), B], spec((i + .5) / n))
+        cx.pop_group_to_source(); cx.paint_with_alpha(k)
     def body(s, cx, k=1):
         g = cairo.RadialGradient(s.x - s.R * .3, s.y - s.R * .3, s.R * .1, s.x, s.y, s.R); g.add_color_stop_rgba(0, .60, .84, 1, .30 * k); g.add_color_stop_rgba(1, .25, .55, .90, .42 * k)
         cx.new_path(); cx.arc(s.x, s.y, s.R, 0, TAU); cx.set_source(g); cx.fill_preserve(); cx.set_source_rgba(.75, .92, 1, k); cx.set_line_width(5); cx.stroke()
@@ -148,3 +158,9 @@ def newton(cx, x, y, s, k):
     for i in range(7): b = math.pi * (1.08 + .84 * i / 6); circ(cx, 40 * math.cos(b), -170 + 40 * math.sin(b), 14, H, 1, (.45, .40, .38), 2)
     for sx in (-1, 1): [circ(cx, sx * (45 + 5 * math.sin(i * 1.9)), -178 + 17 * i, 14, H, 1, (.45, .40, .38), 2) for i in range(4)]
     poly(cx, [(-12, -126), (12, -126), (9, -92), (0, -84), (-9, -92)], WHITE, 1, INK, 2); cx.restore(); cx.pop_group_to_source(); cx.paint_with_alpha(k)
+def booknote(cx, k, rows, y=636):
+    """📌 бележка за неточност в учебника: спокойна лента най-долу, отделно от рисунката"""
+    if k <= 0: return
+    cx.push_group(); rect(cx, 70, y, 1140, 78, (1, .98, .90), 1, (.80, .66, .30), 3, 14); cx.save(); cx.translate(108, y + 34); cx.rotate(.5); line(cx, [(0, 6), (0, 30)], (.45, .48, .55), 1, 4); rect(cx, -13, 0, 26, 8, BAD, 1, INK, 2, 3); rect(cx, -8, -18, 16, 18, BAD, 1, INK, 2, 2); rect(cx, -12, -24, 24, 7, BAD, 1, INK, 2, 3); cx.restore()
+    for i, s in enumerate(rows): text(cx, s, 146, y + 32 + 32 * i, 25, INK)
+    cx.pop_group_to_source(); cx.paint_with_alpha(k)

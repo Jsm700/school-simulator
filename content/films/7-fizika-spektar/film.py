@@ -107,15 +107,15 @@ def scene_drop(cx, t, T):
         head(cx, "Капката дъжд"); w = lambda s, n=1: W_(T, "d1", s, n); cx.save(); clip(cx); g = ap(t, w("милиони") - .3, .7)
         if g < 1:
             dark(cx); DR.body(cx, ap(t, .2)); E0 = DR.path(.5)[0][0]; H = (0, E0[1]); f = go(t, w("светлината") - .3, 1.3); glowline(cx, cut([H, E0], plen([H, E0]) * f), WHITE, 1, 11); a, b, c = go(t, w("влиза") + .2, .9), go(t, w("отразява") - .1, .9), go(t, w("излиза") - .1, 1.1)
-            DR.fan(cx, a, b, c, 420); wtext(cx, "бяла светлина", 200, E0[1] + 56, 30, f); tag(cx, "влиза", E0[0] - 110, E0[1] + 62, ap(t, w("влиза") - .1), BLUE, 32); m = DR.path(.5)[0][1]; tag(cx, "отразява се", m[0] + 130, m[1] + 14, ap(t, w("отразява") - .1), ACCENT, 34); tag(cx, "излиза", 960, 540, ap(t, w("излиза") - .1), OK, 32)
+            cx.save(); cx.new_path(); cx.rectangle(0, 106, W, 520); cx.clip(); DR.leak(cx, b); DR.fan(cx, a, b, c, 420); cx.restore(); wtext(cx, "бяла светлина", 200, E0[1] + 56, 30, f); tag(cx, "влиза", E0[0] - 110, E0[1] + 62, ap(t, w("влиза") - .1), BLUE, 32); m = DR.path(.5)[0][1]; tag(cx, "отражение", m[0] + 130, m[1] - 52, ap(t, w("отразява") - .1), ACCENT, 34); tag(cx, "излиза", 950, 530, ap(t, w("излиза") - .1), OK, 32)
             kc = ap(t, w("разделена") - .1)
-            for u, s, dy in ((.92, "виолетово", -20), (.08, "червено", 34)): p, d = DR.path(u); L = (640 - p[2][1]) / d[1]; x = p[2][0] + d[0] * L; text(cx, s, x + (-64 if u > .5 else 40), 650, 34, mix(SPEC[5 if u > .5 else 0], WHITE, .4), kc, "r" if u > .5 else "l")
+            for u, s, dy in ((.92, "виолетово", -20), (.08, "червено", 34)): p, d = DR.path(u); L = (590 - p[2][1]) / d[1]; x = p[2][0] + d[0] * L; text(cx, s, x + (-64 if u > .5 else 40), 602, 34, mix(SPEC[5 if u > .5 else 0], WHITE, .4), kc, "r" if u > .5 else "l")
         def many():
             vgrad(cx, 106, 720, (.42, .56, .74), (.82, .90, .96)); rainbow(cx, 640, 650, 470, 120, ap(t, w("правят") - .3, .9)); r = random.Random(8)
             for i in range(150):
                 x, y, s = 1280 * r.random(), 120 + 520 * r.random(), 5 + 6 * r.random(); y = 112 + (y - 112 + t * 60) % 520; cx.new_path(); cx.move_to(x, y - 1.9 * s); cx.curve_to(x + s * .4, y - s, x + s, y - s * .5, x + s, y); cx.arc(x, y, s, 0, math.pi); cx.curve_to(x - s, y - s * .5, x - s * .4, y - s, x, y - 1.9 * s); cx.set_source_rgba(.88, .96, 1, .75); cx.fill()
             hills(cx, 610); tag(cx, "милиони капки", 640, 520, ap(t, w("милиони")), BLUE, 40)
-        layer(cx, g, many); cx.restore(); return
+        layer(cx, g, many); booknote(cx, ap(t, w("отразява") + .95, .4), ("В учебника (стр. 57) пише „пълно вътрешно отражение“.", "Не е пълно: част от светлината излиза отзад.")); cx.restore(); return
     head(cx, "Как да видиш дъга"); w = lambda s, n=1: W_(T, "d2", s, n); cx.save(); clip(cx); ks, kr = ap(t, w("слънцето") - .1, .7), ap(t, w("дъждът") - .1, .7); warm = ks * .8
     vgrad(cx, 106, 600, mix((.55, .68, .82), (.50, .62, .82), warm), mix((.90, .94, .97), (1, .88, .68), warm)); X, Y, R = 910, 610, 330
     if ks > 0: glow(cx, 110, 500, 260, (1, .85, .45), .7 * ks); sunny(cx, 110, 500, 46, ks)
