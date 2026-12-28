@@ -96,8 +96,8 @@ def scene_why(cx, t, T):
     kl = 1 - ap(t, c2); tag(cx, "по-бавна", 560, 480, ap(t, w("забавя") - .1) * (1 - ap(t, w("виолетовата") - .2, .3)), ACCENT, 36)
     tag(cx, "виолетова: най-силно", 1010, 520, ap(t, w("най-силно") - .2) * kl, (.50, .20, .82), 36); tag(cx, "червена: най-слабо", 1000, 260, ap(t, w("най-слабо") - .2) * kl, (.84, .16, .13), 36); wtext(cx, "най-бавна", 1010, 578, 30, ap(t, w("най-много") - .1) * kl); wtext(cx, "най-бърза", 1000, 318, 30, ap(t, w("най-малко") - .1) * kl)
     if full > .02: ring = ap(t, v("пречупва") - .2) * (1 - ap(t, v("раздалечават") + 1.2)); m = PC.ray(.5)[0]; cx.new_path(); cx.arc(*m, 50, 0, TAU); cx.set_source_rgba(1, 1, 1, ring); cx.set_line_width(5); cx.stroke(); wtext(cx, "второ пречупване", 860, 240, 34, ring)
-    for i, s in enumerate(NAMES):      # един до друг
-        k = ap(t, v("виждаме") - .2 + .12 * i); a = PC.ray((i + .5) / 6); L = 480; x, y = a[0][0] + a[2][0] * L, a[0][1] + a[2][1] * L; circ(cx, x, y, 17, SPEC[i], k, WHITE, 4)
+    for i, s in enumerate(NAMES):      # всеки цвят поотделно
+        k = ap(t, v("виждаме") - .2 + .12 * i); a = PC.ray((i + .5) / 6); L = 500; x, y = a[0][0] + a[2][0] * L, a[0][1] + a[2][1] * L; circ(cx, x, y, 13, SPEC[i], k, WHITE, 4)
     cx.restore()
 
 # ---------- 5. Капката и дъгата ----------
