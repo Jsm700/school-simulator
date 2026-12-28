@@ -25,12 +25,18 @@ def scene_open(cx, t, T):
     kk = pop(t, w("братчето") - .1); 
     table(cx); plate(cx, 650, 482, 210, 1, True); a = pop(t, w("празна") - .1); C(cx, 650, 480, 128 , None, a * (1 - pop(t, w("тортата") + 1.6)), ACCENT, 5, .32)
     ghost(cx, 650, 470, 150, pop(t, w("тортата") - .1))
-    kid(cx, 985, 500, .86, kk, "neutral" if t < w("обяснява") else "open", look=(-5, 0), arms={"l": dict(hand=(-58, -96))} if t > w("обяснява") else None)
+    kid(cx, 985, 500, .86, kk, "neutral" if t < w("обяснява") else "open" if t < w("издава") else "sulk" if t < w("„щях") else "happy", look=(-5, 0), arms={"l": dict(hand=(-58, -96))} if t > w("обяснява") else None)
     n = pop(t, w("носа") - .4); C(cx, 986, 364, 24, None, n * (1 - pop(t, w("започва") + .3)), ACCENT, 5)
-    b = pop(t, w("обяснява") - .1); bub(cx, 850, 130, 330, 112, "", b, (990, 270), tail="l")
-    d = pop(t, w("дали") - .1)
-    if b > 0 and d < 1: text(cx, "…", 1015, 205, 70, INK, b * (1 - d), "c")
-    for i, (s, key, x, y) in enumerate((("изядох", "sv", 935, 166), ("ядях", "nesv", 1085, 166), ("щях да…", "bmin", 1010, 212))): text(cx, s, x, y, 30, COL[key], pop(t, w("дали") + .2 + .55 * i), "c")
+    b, q1, q2 = pop(t, w("обяснява") - .1), pop(t, w("„изя") - .1), pop(t, w("„щях") - .1); z = pop(t, w("разлика") - .1)
+    if b > 0 and q1 < 1: bub(cx, 900, 130, 180, 76, "…", b * (1 - q1), (980, 268), 50)
+    bub(cx, 724, 124, 236, 74, "", q1, (966, 268), 32, COL["sv"], "r"); bub(cx, 988, 124, 272, 74, "", q2, (1004, 268), 32, COL["bmin"], "l")
+    for x, y0, key, segs, k_ in ((842, 172, "sv", ("Изядох", " я."), q1), (1124, 172, "bmin", ("Щях да", " я ", "изям"), q2)):
+        W0 = sum(text_w(cx, a, 32) for a in segs); xx = x - W0 / 2
+        for n_, a in enumerate(segs):
+            hot = n_ % 2 == 0; text(cx, a, xx, y0, 32, COL[key] if hot else INK, k_); ww = text_w(cx, a, 32)
+            if hot and z > 0: R(cx, xx, y0 + 8, ww * z, 5, COL[key], k_, None)
+            xx += ww
+    pill(cx, "издава се!", 834, 250, BAD, pop(t, w("издава") - .1), 28); pill(cx, "отървава се?", 1156, 250, OK, pop(t, w("отърве́") - .1), 28)
     mv = pop(t, T["a1"][0] - .2, .5)
     if mv > 0: group(cx, mv, lambda: nine(cx, t, v))
 def nine(cx, t, v):
@@ -127,12 +133,16 @@ def scene_f(cx, t, T):
         cx.set_line_cap(1); P(cx, [(1086, 440), (1138, 492)], None, b, BAD, 11, False); P(cx, [(1138, 440), (1086, 492)], None, b, BAD, 11, False); text(cx, "свършено", 836, 574, 32, COL["sv"], pop(t, w("значи", 2) + .2), "c")
     if sw > 0: group(cx, sw, lambda: she(cx, t, v))
 def she(cx, t, v):
-    R(cx, 0, 106, W, 614, PAPER, 1, None); a, b = pop(t, v("„ти“") - .1), pop(t, v("„той“") - .1); g = pop(t, v("„ше“") - .1)
-    art.person(cx, 200, 490, .9, a, SIS, "open", arms={"r": dict(hand=(80, -104))}); kid(cx, 440, 494, .86, a, "neutral", look=(-5, 0)); kid(cx, 930, 494, .86, b, "neutral"); cx.save(); cx.translate(1090, 480); art.book(cx, 0, 0, 1, 0); cx.restore()
-    pill(cx, "ти", 440, 262, INK, a, 40); pill(cx, "той", 930, 262, INK, b, 40)
-    for x, w1, kk in ((330, "ти яде́ше", pop(t, v("ти яде́ше") - .1)), (930, "той яде́ше", pop(t, v("той яде́ше") - .1))): 
-        s = 66; a1, a2 = text_w(cx, "яде", s), text_w(cx, "ше", s); x0 = x - (a1 + a2) / 2; R(cx, x0 + a1 - 5, 596, a2 + 12, 76, COL["nesv"], kk, None, 0, 12); text(cx, "яде", x0, 652, s, INK, kk); text(cx, "ше", x0 + a1, 652, s, WHITE, kk)
-    pill(cx, "-ше", 640, 200, COL["nesv"], g, 64)
+    R(cx, 0, 106, W, 614, PAPER, 1, None); Q = [("„ти“", "ти", 190), ("„той“", "той", 490), ("„тя“", "тя", 790), ("„то“", "то", 1090)]; ks = [pop(t, v(a) - .1) for a, _, _ in Q]
+    e = pop(t, v("погледнеш") - .1) * (1 - ks[0])
+    if e > 0:
+        z = 120; a1, a2 = text_w(cx, "яде", z), text_w(cx, "ше", z); x0 = 640 - (a1 + a2) / 2; g = pop(t, v("края") - .1) * e; text(cx, "яде", x0, 420, z, INK, e); R(cx, x0 + a1 - 4, 320, a2 + 14, 130, None, e, COL["nesv"], 5, 16); text(cx, "?", x0 + a1 + a2 / 2, 420, z, COL["nesv"], e, "c"); lens(cx, x0 + a1 + a2 / 2, 384, 104, g)
+    art.person(cx, 70, 505, .74, ks[0], art.GRANDPA, "open", arms={"r": dict(hand=(82, -96))}); kid(cx, 200, 505, .74, ks[0], "neutral", look=(-5, 0)); kid(cx, 490, 505, .74, ks[1], "neutral")
+    art.person(cx, 790, 512, .74, ks[2], SIS, "neutral"); kid(cx, 1090, 528, .50, ks[3], "happy", cream=False)
+    for i, (_, s, x) in enumerate(Q):
+        pill(cx, s, x + (10 if i == 0 else 0), 286, INK, ks[i], 38); kk = pop(t, v(s + " яде́ше") - .1); z = 54; a1, a2 = text_w(cx, "яде", z), text_w(cx, "ше", z); x0 = x - (a1 + a2) / 2
+        R(cx, x0 + a1 - 4, 602, a2 + 10, 64, COL["nesv"], kk, None, 0, 10); text(cx, "яде", x0, 650, z, INK, kk); text(cx, "ше", x0 + a1, 650, z, WHITE, kk)
+    pill(cx, "-ше", 640, 190, COL["nesv"], pop(t, v("„ше“") - .1), 60)
 
 # ---------- 6. Опитай сам ----------
 def scene_s(cx, t, T):
