@@ -21,23 +21,20 @@ def scene_open(cx, t, T):
     head(cx); w = lambda s, n=1: W_(T, "a0", s, n); v = lambda s, n=1: W_(T, "a1", s, n)
     kitchen(cx, go(t, w("мама") - .3, .7)); k = go(t, w("мама"), 1.6)
     if t > w("мама") - .3:
-        cx.save(); cx.new_path(); cx.rectangle(84, 106, 1200, 614); cx.clip(); sh = pop(t, w("няма")); art.person(cx, lerp(120, 300, k), 498 - 5 * abs(math.sin(k * 12)) * (k < 1), .95, 1, MOM, "frown" if t > w("няма да") else "open" if sh > .5 else "neutral", arms={"r": dict(hand=(58, -120)), "l": dict(hand=(-46, -60), bend=-1)} if sh > .5 else None, look=(5, 2)); cx.restore()
+        cx.save(); cx.new_path(); cx.rectangle(84, 106, 1200, 614); cx.clip(); sh = pop(t, w("няма")); art.person(cx, lerp(120, 300, k), 498 - 5 * abs(math.sin(k * 12)) * (k < 1), .95, 1, MOM, "frown" if t > w("издаде") else "open" if sh > .5 else "neutral", arms={"r": dict(hand=(58, -120)), "l": dict(hand=(-46, -60), bend=-1)} if sh > .5 else None, look=(5, 2)); cx.restore()
     kk = pop(t, w("братчето") - .1); 
     table(cx); plate(cx, 650, 482, 210, 1, True); a = pop(t, w("празна") - .1); C(cx, 650, 480, 128 , None, a * (1 - pop(t, w("тортата") + 1.6)), ACCENT, 5, .32)
     ghost(cx, 650, 470, 150, pop(t, w("тортата") - .1))
-    kid(cx, 985, 500, .86, kk, "neutral" if t < w("обяснява") else "open" if t < w("признание") else "sulk" if t < w("„щях") else "happy" if t < w("няма да") else "sulk", look=(-5, 0), arms={"l": dict(hand=(-58, -96))} if t > w("обяснява") else None)
-    n = pop(t, w("носа") - .4); C(cx, 986, 364, 24, None, n * (1 - pop(t, w("започва") + .3)), ACCENT, 5)
-    b, q1, q2 = pop(t, w("обяснява") - .1), pop(t, w("„изя") - .1), pop(t, w("„щях") - .1); z = pop(t, w("сменихме") - .1)
-    if b > 0 and q1 < 1: bub(cx, 900, 130, 180, 76, "…", b * (1 - q1), (980, 268), 50)
-    bub(cx, 724, 124, 236, 74, "", q1, (966, 268), 32, COL["sv"], "r"); bub(cx, 988, 124, 272, 74, "", q2, (1004, 268), 32, COL["bmin"], "l")
-    for x, y0, key, segs, k_ in ((842, 172, "sv", ("Изядох", " я."), q1), (1124, 172, "bmin", ("Щях да", " я ", "изям"), q2)):
-        W0 = sum(text_w(cx, a, 32) for a in segs); xx = x - W0 / 2
-        for n_, a in enumerate(segs):
-            hot = n_ % 2 == 0; text(cx, a, xx, y0, 32, COL[key] if hot else INK, k_); ww = text_w(cx, a, 32)
-            if hot and z > 0: R(cx, xx, y0 + 8, ww * z, 5, COL[key], k_, None)
-            xx += ww
-    pill(cx, "признание", 834, 250, BAD, pop(t, w("призна́ние") - .1), 28); pill(cx, "оправдание", 1156, 250, COL["bmin"], pop(t, w("оправда́ние") - .1), 28)
-    bub(cx, 262, 140, 190, 82, "Да бе!", pop(t, w("няма да") - .1), (318, 282), 38)
+    kid(cx, 985, 500, .86, kk, "neutral" if t < w("„щях") - .1 else "open" if t < w("издаде") else "sulk", look=(-5, 0), arms={"l": dict(hand=(-58, -96))} if w("„щях") - .1 < t < w("издаде") else None)
+    n = pop(t, w("носа") - .4); C(cx, 986, 364, 24, None, n * (1 - pop(t, w("пита"))), ACCENT, 5)
+    q0, q, no, z = pop(t, w("„кой") - .1), pop(t, w("„щях") - .1), pop(t, w("„изя́дох") - .1), pop(t, w("издаде") - .1)
+    bub(cx, 96, 118, 400, 70, "Кой изяде тортата?", q0, (318, 282), 34, tail="r"); bub(cx, 762, 118, 480, 74, "", q, (985, 268), 34, tail="l"); xx = 1002 - text_w(cx, "Щях да ти оставя парче!", 34) / 2
+    for a in ("Щях да", " ти ", "оставя", " парче!"):
+        hot = a in ("Щях да", "оставя"); ww = text_w(cx, a, 34); text(cx, a, xx, 167, 34, mix(INK, BAD, z) if hot else INK, q)
+        if hot: R(cx, xx, 175, ww * pop(t, w("времето") - .1), 5, BAD, q, None)
+        xx += ww
+    text(cx, "изядох", 812, 262, 34, MUTED, no, "c"); g = pop(t, w("„изя́дох") + .5); cx.set_line_cap(1); P(cx, [(748, 252), (748 + 128 * g, 248)], None, min(1, g * 5), BAD, 5, False)
+    pill(cx, "издаде се!", 1140, 262, BAD, z, 32)
     mv = pop(t, T["a1"][0] - .2, .5)
     if mv > 0: group(cx, mv, lambda: nine(cx, t, v))
 def nine(cx, t, v):
