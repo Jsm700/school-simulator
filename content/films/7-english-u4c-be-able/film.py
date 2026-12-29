@@ -8,7 +8,6 @@ import film_common
 from film_common import *
 from lines import LINES
 from zoo import *
-from myth_common import ask_signs, reveal_signs
 film_common.timeline = lambda l, d: _tl(l, d, gap=.45)
 SUBJ, TITLE = "Английски език · 7. клас · Unit 4c", "Will I be able to touch a spider?"
 at, W_ = make_sync(LINES, os.path.join(HERE, "audio"))
@@ -34,17 +33,18 @@ def scene_open(cx, t, T):
             text(cx, "мога", 640, 270, 90, INK, a, "c"); arrow(cx, 760, 320, 930, 390, b, WILL, 8); pill(cx, "бъдеще", 1010, 420, WILL, b, 40); arrow(cx, 520, 320, 350, 390, c, PAST, 8); pill(cx, "минало", 270, 420, PAST, c, 40); pill(cx, "can", 640, 420, MUTED, d, 40); bgt(cx, "не стига", 640, 484, d); e = pop(t, v("дума in") - .1); pill(cx, "глагол + in", 640, 610, PERF, e, 44)
         group(cx, mv, plan)
 
-# ---------- 2. Мит или факт ----------
+# ---------- 2. Любопитно ----------
 def claim(cx, t, w):
     room(cx, (.93, .90, .84)); a = pop(t, w("човек") - .1); b = pop(t, w("паяк") - .2); c = pop(t, w("след няколко") - .1); d = pop(t, w("погали") - .3); sh = 3 * math.sin(t * 34) * (b > .5)
     art.person(cx, 170 + sh, 500, .9, a, SAM, "open" if b > .5 else "neutral", look=(5, 0), arms={"l": dict(hand=(-30, -150)), "r": dict(hand=(64, -140))} if b > .5 else None); photo(cx, 350, 330, .95, b)
     art.clock(cx, 560, 300, 54, c, 3, 0); arrow(cx, 480, 420, 650, 420, c, INK, 8); text(cx, "няколко часа", 565, 482, 28, INK, c, "c")
     art.person(cx, 790, 500, .9, d, SAM, "happy", look=(5, 2), arms={"r": dict(hand=(94, -52))}); R(cx, 860, 520, 250, 20, WOOD, d, INK, 3, 6); [R(cx, x, 540, 14, 60, WOOD, d, INK, 3) for x in (880, 1076)]; spider(cx, 975, 484, .85, d, t)
-def scene_myth(cx, t, T): head(cx, "Мит или факт?"); w = wf(T, "m1"); claim(cx, t, w); ask_signs(cx, t, w("мит"), 470, 660, 716, .78)
+def how(cx, t, t0, k=1): text(cx, "как става?", 565, 660, 60 + 4 * math.sin(t * 2.2), VIOLET, pop(t, t0) * k, "c")
+def scene_myth(cx, t, T): head(cx, "Любопитно"); w = wf(T, "m1"); claim(cx, t, w); how(cx, t, w("как мислиш") - .1)
 def scene_fact(cx, t, T):
-    w = wf(T, "m2"); f = w("факт", 2)
-    if t < w("чика́го") - .3: head(cx, "Мит или факт?" if t < f else "Факт!"); claim(cx, t, w); (ask_signs(cx, t, w("мит"), 470, 660, 716, .78) if t < f else reveal_signs(cx, t, f, True, 470, 660, 716, .78)); return
-    head(cx, "Факт!"); room(cx, (.88, .93, .95)); k = pop(t, w("чика́го") - .1); s1, s2, s3 = go(t, w("стъпка") - .1, .8), go(t, w("стъпка", 2) - .1, .8), go(t, w("след два") + .2, 1.2); p = (s1 + s2 + s3) / 3
+    w = wf(T, "m2"); f = w("тайната") - .1
+    if t < w("чика́го") - .3: head(cx, "Любопитно"); claim(cx, t, w); how(cx, t, w("погали"), 1 - pop(t, f)); pill(cx, "малки стъпки", 565, 650, OK, pop(t, w("малките") - .1), 46); return
+    head(cx, "Любопитно"); room(cx, (.88, .93, .95)); k = pop(t, w("чика́го") - .1); s1, s2, s3 = go(t, w("стъпка") - .1, .8), go(t, w("стъпка", 2) - .1, .8), go(t, w("след два") + .2, 1.2); p = (s1 + s2 + s3) / 3
     x = lerp(300, 852, p); touch = pop(t, w("докосват") - .3); half = pop(t, w("половин") - .1); art.person(cx, 110, 500, .84, k, PSY, "smile", look=(5, 0))
     art.person(cx, x, 500 - 5 * abs(math.sin(p * 20)) * (0 < p < 1), .88, k, LEA, "open" if p < .3 else "neutral" if p < .95 else "happy", look=(5, 0), arms={"r": dict(hand=(92, -58))} if touch > .5 else None)
     R(cx, 900, 520, 280, 20, WOOD, k, INK, 3, 6); [R(cx, a, 540, 14, 60, WOOD, k, INK, 3) for a in (922, 1144)]; spider(cx, 1030, 484, .92, k, t); (tank(cx, 890, 386, 290, 134, k * (1 - s3)) if s3 < 1 else None); text(cx, "Флорънс", 1035, 640, 28, INK, k, "c")
