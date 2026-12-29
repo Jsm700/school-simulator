@@ -58,7 +58,7 @@ const L=[
 {say:'Три. Последното е най-капризно.',s:[16,40,1,40],m:[[318,40,20],[300,176,60],[44,182,100]],b:[[0,78,250,56],[104,226,256,58]],t:[68,326]},
 {say:'Бялата линия е перпендикулярът. Върти и гледай двете числа.',s:[36,70],m:[[180,300,12]],b:[],t:[326,150],t2:[236,44],ang:1},
 {say:'Сега отразеният лъч е скрит. Нагласи огледалото и чак тогава го пусни.',s:[330,120],m:[[180,300,-14]],b:[],t:[86,64],ang:2,blind:1},
-{say:'Последно. Някой е сменил огледалото с лист хартия.',s:[36,70],m:[[180,300,0]],b:[],t:[312,110],paper:1}];
+{say:'Последно. Някой е сменил огледалото с лист хартия. Завърти го и виж дали звездата ще светне.',s:[36,70],m:[[180,300,0]],b:[],t:[312,110],paper:1}];
 let n=0,ms,sel=0,done=false,hitT=0,shot=false,turned=0,tgt=0,T,ac=null;
 const el=(t,a)=>'<'+t+Object.entries(a).map(([k,v])=>' '+k+'="'+v+'"').join('')+'/>';
 const ln=(p,c,w,o=1,d='')=>'<polyline points="'+p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" opacity="'+o+'" stroke-linejoin="round" stroke-linecap="round"'+(d?' stroke-dasharray="'+d+'"':'')+'/>';
@@ -111,7 +111,7 @@ function check(h){clearTimeout(hitT);if(h&&!done)hitT=setTimeout(()=>{if(L[n].t2
 function load(i){n=i;const v=L[n];ms=v.m.map(m=>[...m]);handles();$('law').hidden=true;sel=0;done=shot=false;turned=tgt=0;T=v.t;clearTimeout(hitT);$('say').textContent=v.say;$('nx').hidden=true;$('nx').textContent=n===3?'Пробвай сляпо':'Нататък';$('fire').hidden=!v.blind;
  $('dots').innerHTML=L.map((_,j)=>'<i'+(j<=n?' class="on"':'')+'></i>').join('');draw()}
 function turn(i,a){if(done&&!L[n].paper)return;sel=i;const d=a-ms[i][2];ms[i][2]=a;turned+=Math.abs(d);if(L[n].blind)shot=false;const h=draw();
- if(L[n].paper){if(turned>70&&$('aft').hidden){$('say').textContent='Върти колкото искаш. До звездата стига само троха светлина. Виж защо ↓';$('aft').hidden=false;sea()}}else check(h)}
+ if(L[n].paper){if(turned>20&&$('aft').hidden){$('say').textContent='Звездата не светва, както и да въртиш листа. До нея стига само тънък лъч, а останалата светлина се пръска навсякъде. Виж защо ↓';$('aft').hidden=false;sea()}}else check(h)}
 let g=null;const pos=e=>{const b=$('bd').getBoundingClientRect(),k=360/b.width;return[(e.clientX-b.left)*k,(e.clientY-b.top)*k]};
 $('bd').addEventListener('pointerdown',e=>{const h=e.target.closest('.h');if(!h)return;e.preventDefault();snd();const i=+h.dataset.i,p=pos(e),m=ms[i];sel=i;g={i,id:e.pointerId,a:Math.atan2(p[1]-m[1],p[0]-m[0])/R};draw()});
 $('bd').addEventListener('touchstart',e=>{if(e.target.closest('.h'))e.preventDefault()},{passive:false});

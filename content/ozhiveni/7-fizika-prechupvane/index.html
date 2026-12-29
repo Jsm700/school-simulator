@@ -89,10 +89,10 @@ const I={t:c=>'<g transform="translate('+c+') rotate(-18)"><rect x="-10" y="-16"
 k:c=>'<g transform="translate('+c+')" fill="none" stroke="#FFD166" stroke-width="4"><circle cx="-7" r="7"/><path d="M0 0H15M9 0v7M15 0v6" stroke-linecap="round"/></g>',
 o:c=>'<g transform="translate('+c+')" fill="#CFF3EE" stroke="#12313A" stroke-width="3"><circle cx="-9" r="8"/><circle cx="9" r="8"/><path d="M-1 0h2M-17-2l-5-5M17-2l5-5" fill="none"/></g>'};
 const LV=[['t',222,262,'Прави се бързо, батерията е на 9 процента.'],['k',292,232,'Докато се навеждаше, ти паднаха и ключовете. Сега знаеш какво да очакваш.'],['o',182,288,'Очилата на брат ти. Не питай как.']];
-let lv=0,aim=[180,215],st='aim',miss=0,rays=false;
+let lv=0,aim=[320,165],st='aim',miss=0,rays=false;
 const pole=(p,c='#8A5A2B')=>{const d=Math.hypot(p[0]-E[0],p[1]-E[1]),u=[(p[0]-E[0])/d,(p[1]-E[1])/d];return L(E[0]-u[0]*40,E[1]-u[1]*40,p[0],p[1],c,5)+'<circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="none" stroke="'+c+'" stroke-width="4"/>'};
 const line=()=>{const dx=aim[0]-E[0],dy=aim[1]-E[1];return y=>E[0]+dx*(y-E[1])/dy};
-function draw(tip){const[k,x,y]=LV[lv],v=img(x,y),done=st!=='aim',s=surf(x,y);
+function draw(tip){const[k,x,y]=LV[lv],v=img(x,y),done=st==='yes'||(st==='no'&&miss>2),s=surf(x,y);
 $('g').innerHTML='<defs><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#49AFAE"/><stop offset="1" stop-color="#186878"/></linearGradient></defs><rect width="360" height="320" fill="#FFE3B3"/><circle cx="300" cy="52" r="24" fill="#FFB35C"/><rect y="'+W+'" width="360" height="190" fill="url(#wa)"/><path d="M0 306Q90 292 180 304T360 298V320H0Z" fill="#D9B77A"/>'
 +'<path d="M0 104H92V116H0Z" fill="#8A5A2B"/><path d="M20 116V300M76 116V300" stroke="#6E4520" stroke-width="8"/>'
 +'<g stroke="#12313A" stroke-width="2.5" stroke-linejoin="round"><path d="M28 104V84Q28 70 42 70T56 84V104Z" fill="#E4572E"/><circle cx="44" cy="52" r="17" fill="#FFD9B8"/><path d="M27 50Q28 32 46 34Q60 36 60 46Q44 42 40 52Z" fill="#5A3A22"/></g><circle cx="54" cy="54" r="2.4" fill="#12313A"/>'
@@ -108,13 +108,13 @@ $('g').addEventListener('pointermove',e=>{if(!dr)return;const p=pt(e);aim=clamp(
 ['pointerup','pointercancel'].forEach(t=>$('g').addEventListener(t,()=>dr=false));
 $('g').addEventListener('keydown',e=>{const q={ArrowUp:[0,-6],ArrowDown:[0,6],ArrowLeft:[-6,0],ArrowRight:[6,0]}[e.key];if(q&&st==='aim'){aim=clamp(aim[0]+q[0],aim[1]+q[1]);draw();$('h').focus();e.preventDefault()}});
 $('thr').onclick=()=>{if(st==='no'){st='aim';draw();$('thr').textContent='Мушни';$('say').textContent='Пробвай пак. Цели се там, където мислиш, че е наистина.';return}
- if(st!=='aim')return;st='fly';$('thr').disabled=true;const[k,x,y]=LV[lv],f=line(),end=[f(y),y],dx=aim[0]-E[0],dy=aim[1]-E[1],dd=Math.hypot(dx,dy),dist=((x-E[0])*dy-(y-E[1])*dx)/dd,ok=Math.abs(dist)<15,t0=performance.now(),D=still?1:450;
+ if(st!=='aim')return;st='fly';$('thr').disabled=true;const[k,x,y]=LV[lv],f=line(),end=[f(y),y],dx=aim[0]-E[0],dy=aim[1]-E[1],dd=Math.hypot(dx,dy),dist=((x-E[0])*dy-(y-E[1])*dx)/dd,ok=Math.abs(dist)<15,vi=img(x,y),seen=Math.abs(((vi[0]-E[0])*dy-(vi[1]-E[1])*dx)/dd)<12,t0=performance.now(),D=still?1:450;
  const go=n=>{const q=Math.min(1,(n-t0)/D),p=[E[0]+(end[0]-E[0])*q,E[1]+(end[1]-E[1])*q];p[0]=Math.min(p[0],350);
   if(q<1){st='aim';draw(p);st='fly';requestAnimationFrame(go);return}
-  $('thr').disabled=false;st=ok?'yes':'no';if(!ok)miss++;if(miss||ok)rays=lv>0||miss>0||ok;draw(ok?[x,y]:p);
+  $('thr').disabled=false;st=ok?'yes':'no';if(!ok)miss++;rays=ok||miss>2;draw(ok?[x,y]:p);
   if(ok){$('thr').hidden=true;$('nx').hidden=false;$('nx').className='go';$('nx').textContent=lv<2?'Следващото':'Защо става така?';$('say').textContent=['Извади го! Подсуши го и не казвай на никого.','Ключовете са тук. Вече се целиш под това, което виждаш.','Три от три. Брат ти няма да разбере.'][lv]}
-  else{$('thr').textContent='Още веднъж';$('say').textContent=dist>0?'Мина под него. Чак толкова не лъже водата.':miss===1?'Прътът мина през мястото, където го виждаше, а там има само вода. Истинският е по-ниско.':'Мина над него. Цели се още малко по-ниско от това, което виждаш.'}};requestAnimationFrame(go)};
-$('nx').onclick=()=>{if(lv<2){lv++;st='aim';rays=false;aim=[[0,0],[250,190],[150,220]][lv];$('nx').hidden=true;$('thr').hidden=false;$('thr').textContent='Мушни';$('say').textContent=LV[lv][3];draw()}else show('s2','nx')};
+  else{$('thr').textContent='Още веднъж';$('say').textContent=dist>0?'Мина под него. Чак толкова не лъже водата.':miss>2?'Виж жълтия лъч: той показва къде е наистина.':seen?'Прътът мина през мястото, където го виждаше, а там има само вода. Истинският е по-ниско.':'Мина над него. Цели се по-ниско.'}};requestAnimationFrame(go)};
+$('nx').onclick=()=>{if(lv<2){lv++;st='aim';rays=false;miss=0;aim=[[0,0],[130,265],[320,165]][lv];$('nx').hidden=true;$('thr').hidden=false;$('thr').textContent='Мушни';$('say').textContent=LV[lv][3];draw()}else show('s2','nx')};
 draw();
 // ---------- 2. схемата
 {const x=250,y=218,w=110,e=[60,34];let lo=e[0],hi=x;for(let i=0;i<50;i++){const s=(lo+hi)/2;(s-e[0])/Math.hypot(s-e[0],w-e[1])>N*(x-s)/Math.hypot(x-s,y-w)?hi=s:lo=s}const s=(lo+hi)/2,k=(w-e[1])/(s-e[0]),vx=236,vy=w+(vx-s)*k;
